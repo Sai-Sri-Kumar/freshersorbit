@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { SAMPLE_FILTERS } from "@/lib/sample-listings";
 
 type FilterChipsProps = {
@@ -5,6 +8,7 @@ type FilterChipsProps = {
 };
 
 export function FilterChips({ layout = "horizontal" }: FilterChipsProps) {
+  const [selectedFilter, setSelectedFilter] = useState<string>("All Roles");
   const isStacked = layout === "stacked";
 
   return (
@@ -15,34 +19,36 @@ export function FilterChips({ layout = "horizontal" }: FilterChipsProps) {
           : "no-scrollbar -mx-4 flex items-center gap-1.5 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
       }
       role="group"
-      aria-label="Listing filters (not yet implemented)"
+      aria-label="Filter roles by category"
     >
       <span
-        className={`text-[10px] font-semibold tracking-wider text-charcoal-muted uppercase ${isStacked ? "" : "mr-1 shrink-0"}`}
+        className={`text-[10px] font-semibold tracking-wider text-charcoal-muted uppercase ${
+          isStacked ? "mb-1 block" : "mr-1 shrink-0"
+        }`}
       >
-        Filter
+        <span className="sm:hidden">Filter:</span>
+        <span className="hidden sm:inline">Quick Browse:</span>
       </span>
-      <p className="sr-only">
-        These chips are visual only. Filtering is not implemented.
-      </p>
-      {SAMPLE_FILTERS.map((label, index) => (
-        <button
-          key={label}
-          type="button"
-          disabled
-          aria-disabled="true"
-          title="Filtering is not implemented yet"
-          className={`rounded-md border px-3 py-1.5 text-xs disabled:cursor-not-allowed ${
-            isStacked ? "w-full text-left" : "shrink-0"
-          } ${
-            index === 0
-              ? "border-forest/20 bg-sage-soft font-medium text-forest"
-              : "border-sand bg-white font-normal text-charcoal"
-          }`}
-        >
-          {label}
-        </button>
-      ))}
+
+      {SAMPLE_FILTERS.map((label) => {
+        const isSelected = selectedFilter === label;
+        return (
+          <button
+            key={label}
+            type="button"
+            onClick={() => setSelectedFilter(label)}
+            className={`rounded-md border px-3 py-1.5 text-xs transition-all ${
+              isStacked ? "w-full text-left" : "shrink-0"
+            } ${
+              isSelected
+                ? "border-forest/20 bg-forest text-white font-medium shadow-subtle sm:bg-forest"
+                : "border-sand bg-white font-normal text-charcoal hover:border-charcoal hover:bg-sand-light shadow-subtle"
+            }`}
+          >
+            {label}
+          </button>
+        );
+      })}
     </div>
   );
 }

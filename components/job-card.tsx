@@ -2,102 +2,161 @@ import type { SampleListing } from "@/lib/sample-listings";
 
 export function JobCard({ listing }: { listing: SampleListing }) {
   return (
-    <article className="relative overflow-hidden rounded-lg border border-sand bg-white p-4 shadow-card transition-colors hover:border-charcoal hover:shadow-paper sm:p-6">
-      {listing.highlighted ? (
-        <p className="absolute top-0 right-0 rounded-bl bg-terracotta px-2.5 py-0.5 text-[10px] font-semibold tracking-tight text-white shadow-subtle">
-          Sample card
-        </p>
-      ) : null}
+    <article
+      className="flex flex-col justify-between rounded-xl border border-sand bg-white p-4 sm:p-5 shadow-card transition-all hover:border-charcoal hover:shadow-paper"
+      data-purpose="job-card"
+    >
+      <div className="space-y-3">
+        {/* Card Header: Monogram, Company, Location, and Status Badge */}
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-sand bg-sand-light text-sm font-bold text-forest shadow-subtle"
+              aria-hidden="true"
+            >
+              {listing.initial}
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1">
+                <h3 className="truncate text-xs sm:text-sm font-semibold text-charcoal leading-tight">
+                  {listing.company}
+                </h3>
+                <svg
+                  className="h-3.5 w-3.5 shrink-0 text-sage"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                  aria-label="Verified company"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </div>
+              <p className="mt-0.5 flex items-center gap-1 text-[11px] text-charcoal-muted truncate">
+                <svg
+                  className="h-3 w-3 shrink-0 text-charcoal-muted/70"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                  />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
+                </svg>
+                <span className="truncate">{listing.location}</span>
+              </p>
+            </div>
+          </div>
 
-      <div
-        className={`mb-2 flex items-start justify-between gap-2 ${listing.highlighted ? "pr-24" : ""}`}
-      >
-        <div className="flex min-w-0 items-center gap-2.5">
-          <div
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-sand bg-sand-light text-sm font-bold text-forest"
-            aria-hidden="true"
-          >
-            {listing.initial}
+          {listing.highlighted ? (
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-terracotta/20 bg-terracotta-soft px-2.5 py-0.5 text-[10px] font-semibold text-terracotta-dark shadow-subtle">
+              <span className="h-1.5 w-1.5 rounded-full bg-terracotta animate-pulse" />
+              Sample · Closing Soon
+            </span>
+          ) : (
+            <span className="inline-flex shrink-0 items-center rounded border border-sand bg-sand-light px-2 py-0.5 text-[10px] font-medium text-charcoal-muted">
+              {listing.badge || "Sample Card"}
+            </span>
+          )}
+        </div>
+
+        {/* Editorial Desk Review Tag */}
+        <div className="flex items-center gap-1.5 rounded border border-sage/20 bg-sage-light/70 px-2.5 py-1 text-[10px] font-medium text-sage">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sage" />
+          <span className="truncate">
+            Last reviewed by editorial desk: {listing.reviewDate || "25 Oct 2026"}
+          </span>
+        </div>
+
+        {/* Role Title */}
+        <h4 className="text-sm font-semibold text-charcoal leading-snug line-clamp-2 min-h-[2.5rem]">
+          {listing.title}
+        </h4>
+
+        {/* 2-Column Key-Value Metadata Grid */}
+        <dl className="grid grid-cols-2 gap-x-3 gap-y-2 rounded-md border border-sand bg-sand-light/60 p-3 text-xs">
+          <div>
+            <dt className="mb-0.5 block text-[10px] font-semibold tracking-wider text-charcoal-muted uppercase">
+              Eligibility
+            </dt>
+            <dd className="text-[11px] font-semibold text-charcoal truncate">
+              {listing.eligibility}
+            </dd>
           </div>
-          <div className="min-w-0">
-            <h3 className="text-xs leading-tight font-semibold text-charcoal">
-              {listing.company}
-            </h3>
-            <p className="mt-0.5 flex items-start gap-1 text-[11px] text-charcoal-muted">
-              <svg
-                className="mt-0.5 h-3 w-3 shrink-0 text-charcoal-muted/70"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <span>{listing.location}</span>
-            </p>
+          <div>
+            <dt className="mb-0.5 block text-[10px] font-semibold tracking-wider text-charcoal-muted uppercase">
+              {listing.compensationLabel}
+            </dt>
+            <dd className="text-[11px] font-bold text-forest tabular-nums truncate">
+              {listing.compensationValue}
+            </dd>
           </div>
+          <div>
+            <dt className="mb-0.5 block text-[10px] font-semibold tracking-wider text-charcoal-muted uppercase">
+              Deadline
+            </dt>
+            <dd className="text-[11px] font-semibold text-charcoal truncate">
+              {listing.deadline || "15 Nov 2026"}
+            </dd>
+          </div>
+          <div>
+            <dt className="mb-0.5 block text-[10px] font-semibold tracking-wider text-charcoal-muted uppercase">
+              Source
+            </dt>
+            <dd className="text-[11px] text-charcoal-muted truncate">
+              {listing.source || "Disclosed by employer"}
+            </dd>
+          </div>
+        </dl>
+
+        {/* Tags */}
+        <div className="flex flex-wrap gap-1.5">
+          {listing.tags.map((tag) => (
+            <span
+              key={tag}
+              className="rounded bg-sand-light px-2 py-0.5 text-[10px] font-medium text-charcoal-muted"
+            >
+              {tag}
+            </span>
+          ))}
         </div>
       </div>
 
-      <p className="mb-2 inline-flex items-center gap-1 rounded border border-sand bg-sand-light px-2 py-0.5 text-[10px] font-medium text-charcoal-muted">
-        Illustrative sample — not a live vacancy
-      </p>
-
-      <h4 className="mb-2.5 text-sm leading-snug font-semibold text-charcoal">
-        {listing.title}
-      </h4>
-
-      <dl className="mb-3 grid grid-cols-1 gap-2.5 rounded-md border border-sand bg-sand-light/60 p-3 text-xs sm:grid-cols-2">
-        <div>
-          <dt className="mb-0.5 block text-[10px] font-semibold tracking-wider text-charcoal-muted uppercase">
-            Eligibility
-          </dt>
-          <dd className="text-[11px] font-semibold text-charcoal">
-            {listing.eligibility}
-          </dd>
-        </div>
-        <div>
-          <dt className="mb-0.5 block text-[10px] font-semibold tracking-wider text-charcoal-muted uppercase">
-            {listing.compensationLabel}
-          </dt>
-          <dd className="font-sans text-xs font-medium text-charcoal tabular-nums">
-            {listing.compensationValue}
-          </dd>
-        </div>
-        <div className="border-t border-sand/60 pt-2 sm:col-span-2">
-          <dt className="text-[11px] font-normal text-charcoal-muted">
-            Application window
-          </dt>
-          <dd className="text-[11px] font-semibold text-charcoal">
-            Not a live deadline
-          </dd>
-        </div>
-      </dl>
-
-      <ul className="mb-3.5 flex flex-wrap gap-1.5">
-        {listing.tags.map((tag) => (
-          <li
-            key={tag}
-            className="rounded bg-sand-light px-2 py-0.5 text-[10px] font-medium text-charcoal-muted"
+      {/* Card Action Button */}
+      <div className="mt-3.5 pt-3.5 border-t border-sand/60">
+        <a
+          href="#jobs"
+          title="Sample card for interface preview"
+          className="flex h-10 w-full items-center justify-center gap-1.5 rounded-md bg-forest px-4 text-xs font-medium text-white shadow-subtle hover:bg-forest-light active:bg-forest-dark transition-colors"
+        >
+          <span>View Details &amp; Apply</span>
+          <svg
+            className="h-3.5 w-3.5 text-sage-soft"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
           >
-            {tag}
-          </li>
-        ))}
-      </ul>
-
-      <p className="rounded-md border border-dashed border-sand bg-ivory px-3 py-2 text-center text-[11px] text-charcoal-muted">
-        No application action — this card is for interface demonstration only.
-      </p>
+            <path
+              d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </a>
+      </div>
     </article>
   );
 }

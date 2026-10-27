@@ -4,45 +4,71 @@ export function ResourceGuides() {
   return (
     <section
       id="guides"
-      className="border-t border-sand bg-white px-4 py-6 sm:px-6 lg:px-8"
+      className="border-t border-sand bg-white px-4 py-6 sm:px-6 lg:px-8 lg:py-10"
       aria-labelledby="guides-heading"
+      data-purpose="career-guides"
     >
       <div className="mx-auto max-w-[1200px]">
-        <div className="mb-4 max-w-2xl">
-          <p className="text-[10px] font-semibold tracking-wider text-charcoal-muted uppercase">
-            Placement intelligence
-          </p>
-          <h2
-            id="guides-heading"
-            className="font-serif text-base font-medium tracking-tight text-charcoal md:text-xl"
+        {/* Section Header */}
+        <div className="mb-4 flex items-end justify-between lg:mb-6">
+          <div>
+            <span className="text-[10px] font-semibold tracking-wider text-charcoal-muted uppercase">
+              Placement Intelligence
+            </span>
+            <h2
+              id="guides-heading"
+              className="mt-0.5 font-serif text-lg font-medium tracking-tight text-charcoal md:text-2xl lg:text-3xl"
+            >
+              Career &amp; Placement Guides
+            </h2>
+          </div>
+          <a
+            href="#guides"
+            className="text-xs font-semibold text-forest hover:underline inline-flex items-center gap-1"
           >
-            Career and prep guides
-          </h2>
-          <p className="mt-1 text-[11px] text-charcoal-muted md:text-sm">
-            Topics we plan to cover. Full guides are not published on this
-            preview, so there are no article links yet.
-          </p>
+            <span>All Guides</span>
+            <span aria-hidden="true">→</span>
+          </a>
         </div>
-        <div className="grid gap-3 md:grid-cols-3">
+
+        {/* 3-Column Responsive Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-6">
           {SAMPLE_GUIDES.map((guide) => (
             <article
               key={guide.id}
-              className="rounded-md border border-sand bg-ivory/40 p-3.5 shadow-subtle"
+              className="group flex flex-col justify-between rounded-xl border border-sand bg-ivory/40 p-4 sm:p-5 shadow-subtle hover:bg-white hover:border-forest/40 hover:shadow-paper transition-all"
             >
-              <p className="mb-1.5">
-                <span className="rounded border border-sand bg-sand-light px-2 py-0.5 text-[10px] font-semibold tracking-wider text-forest uppercase">
-                  {guide.kicker}
-                </span>
-              </p>
-              <h3 className="text-xs leading-snug font-semibold text-charcoal md:text-sm">
-                {guide.title}
-              </h3>
-              <p className="mt-1 line-clamp-3 text-[11px] text-charcoal-muted">
-                {guide.summary}
-              </p>
-              <p className="mt-2 text-[11px] text-charcoal-muted">
-                Guide not published yet
-              </p>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-[10px]">
+                  <span className="rounded border border-sand bg-sand-light px-2 py-0.5 font-semibold tracking-wider text-forest uppercase">
+                    {guide.kicker}
+                  </span>
+                  <span className="text-charcoal-muted font-medium">
+                    {guide.readTime}
+                  </span>
+                </div>
+                <h3 className="text-xs sm:text-sm font-semibold text-charcoal leading-snug group-hover:text-forest transition-colors">
+                  {guide.title}
+                </h3>
+                <p className="line-clamp-3 text-[11px] sm:text-xs text-charcoal-muted leading-relaxed">
+                  {guide.summary}
+                </p>
+              </div>
+
+              <div className="mt-4 pt-3 border-t border-sand/60">
+                <a
+                  href="#guides"
+                  className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-forest group-hover:underline"
+                >
+                  <span>Read Complete Guide</span>
+                  <span
+                    aria-hidden="true"
+                    className="transition-transform group-hover:translate-x-1"
+                  >
+                    →
+                  </span>
+                </a>
+              </div>
             </article>
           ))}
         </div>

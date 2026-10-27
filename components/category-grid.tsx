@@ -26,39 +26,44 @@ function CategoryIcon({
 export function CategoryGrid() {
   return (
     <section
-      className="border-y border-sand bg-white px-4 py-6 sm:px-6 lg:px-8"
+      className="border-y border-sand bg-white px-4 py-6 sm:px-6 lg:px-8 lg:py-10"
       aria-labelledby="categories-heading"
+      data-purpose="popular-categories"
     >
       <div className="mx-auto max-w-[1200px]">
-        <div className="mb-3.5">
+        {/* Section Header */}
+        <div className="mb-4 lg:mb-6">
           <div className="mb-0.5 flex items-center justify-between gap-3">
-            <p className="text-[10px] font-semibold tracking-wider text-charcoal-muted uppercase">
-              Explore career pathways
-            </p>
-            <p className="text-[10px] text-charcoal-muted">
-              Sample index — browsing not live
-            </p>
+            <span className="text-[10px] font-semibold tracking-wider text-charcoal-muted uppercase">
+              Explore Career Pathways
+            </span>
+            <span className="text-[10px] text-charcoal-muted">
+              Sample Curated Index
+            </span>
           </div>
           <h2
             id="categories-heading"
-            className="font-serif text-base font-medium tracking-tight text-charcoal md:text-xl"
+            className="font-serif text-lg font-medium tracking-tight text-charcoal md:text-2xl lg:text-3xl"
           >
-            Popular categories
+            Popular Categories
           </h2>
         </div>
-        <ul className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+
+        {/* 2-col on Mobile, 4-col on Desktop */}
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4 lg:gap-6">
           {SAMPLE_CATEGORIES.map((category) => (
-            <li
+            <a
               key={category.id}
-              className="flex flex-col justify-between rounded-md border border-sand bg-white p-3 shadow-subtle"
+              href="#jobs"
+              className="group flex flex-col justify-between rounded-xl border border-sand bg-white p-3.5 sm:p-5 shadow-subtle hover:border-forest/50 hover:shadow-paper transition-all"
             >
               <div>
                 <div
-                  className="mb-2 flex h-7 w-7 items-center justify-center rounded bg-sand-light text-forest"
+                  className="mb-2.5 flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-lg bg-sand-light text-forest group-hover:bg-forest group-hover:text-white transition-colors"
                   aria-hidden="true"
                 >
                   <svg
-                    className="h-4 w-4"
+                    className="h-4 w-4 sm:h-5 sm:w-5"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="1.8"
@@ -67,19 +72,25 @@ export function CategoryGrid() {
                     <CategoryIcon icon={category.icon} />
                   </svg>
                 </div>
-                <h3 className="text-xs leading-tight font-semibold text-charcoal">
+                <h3 className="text-xs sm:text-sm font-semibold text-charcoal leading-tight group-hover:text-forest transition-colors">
                   {category.title}
                 </h3>
-                <p className="mt-0.5 line-clamp-2 text-[10px] text-charcoal-muted">
+                <p className="mt-1 line-clamp-2 text-[10px] sm:text-xs text-charcoal-muted leading-relaxed">
                   {category.description}
                 </p>
               </div>
-              <p className="mt-2 text-[11px] font-medium text-charcoal-muted">
-                Filter not available yet
-              </p>
-            </li>
+              <div className="mt-3 flex items-center justify-between text-[11px] font-medium text-forest">
+                <span>{category.count}</span>
+                <span
+                  aria-hidden="true"
+                  className="transition-transform group-hover:translate-x-1"
+                >
+                  →
+                </span>
+              </div>
+            </a>
           ))}
-        </ul>
+        </div>
       </div>
     </section>
   );
