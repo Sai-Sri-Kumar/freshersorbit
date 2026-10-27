@@ -1,0 +1,618 @@
+<!DOCTYPE html><html class="h-full bg-[#F7F5EF]" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
+<title>FreshersOrbit - Curated IT Jobs &amp; Internships</title>
+<!-- Google Fonts: Newsreader (Editorial Serif) & Inter (UI Sans) -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration -->
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              DEFAULT: '#243D32',
+              dark: '#1A2D25',
+              deep: '#0E271D',
+              light: '#334C40',
+            },
+            charcoal: {
+              DEFAULT: '#343A35',
+              dark: '#171D19',
+              muted: '#6D746D',
+            },
+            ivory: '#F7F5EF',
+            sand: {
+              DEFAULT: '#E9E4D9',
+              light: '#F2EFE8',
+              surface: '#FDFBF7',
+            },
+            sage: {
+              DEFAULT: '#286344',
+              soft: '#DCE6DA',
+              light: '#EEF3EC',
+            },
+            terracotta: {
+              DEFAULT: '#B66A45',
+              soft: '#F8EDE7',
+              dark: '#733514',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+          },
+          boxShadow: {
+            'subtle': '0 1px 2px 0 rgba(23, 29, 25, 0.04)',
+            'card': '0 1px 3px 0 rgba(23, 29, 25, 0.05), 0 1px 2px -1px rgba(23, 29, 25, 0.03)',
+            'elevated': '0 4px 12px 0 rgba(23, 29, 25, 0.06)',
+          }
+        }
+      }
+    }
+  </script>
+<!-- Custom Typography & Utilities -->
+<style data-purpose="base-typography">
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #343A35;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background-color: #F7F5EF;
+    }
+    .font-newsreader {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-full flex flex-col justify-between selection:bg-sage-soft selection:text-forest">
+<!-- BEGIN: Top Editorial Meta Bar -->
+<aside aria-label="Reference Period Banner" class="bg-forest-deep text-sand-light text-[11px] py-1.5 px-4 font-normal flex items-center justify-between border-b border-forest/30">
+<div class="flex items-center gap-2">
+<span class="inline-block w-1.5 h-1.5 rounded-full bg-sage-soft"></span>
+<span class="font-medium tracking-tight text-white">Reference Period: October 2026</span>
+<span class="text-sand-light/60 hidden xs:inline">• Curated Independent Directory</span>
+</div>
+<span class="text-sand-light/75 font-mono text-[10px]">Directory v2.6</span>
+</aside>
+<!-- END: Top Editorial Meta Bar -->
+<!-- BEGIN: Header -->
+<header class="sticky top-0 z-40 bg-ivory/95 backdrop-blur-md border-b border-sand px-4 py-3 flex items-center justify-between" data-purpose="main-header">
+<!-- Brand Logo -->
+<a aria-label="FreshersOrbit Homepage" class="flex items-center gap-2.5 group" href="#">
+<div class="w-8 h-8 rounded-md bg-forest flex items-center justify-center text-white shadow-subtle">
+<svg class="w-4 h-4 text-sage-soft" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="7" stroke-dasharray="24 6" stroke-linecap="round" stroke-width="2"></circle>
+<circle cx="12" cy="12" fill="currentColor" r="2.2"></circle>
+</svg>
+</div>
+<div class="flex flex-col">
+<span class="text-[17px] font-semibold text-charcoal tracking-tight leading-tight">Freshers<span class="text-forest font-bold">Orbit</span></span>
+<span class="text-[10px] text-charcoal-muted font-normal tracking-wide leading-none">Curated IT Jobs &amp; Internships</span>
+</div>
+</a>
+<!-- Header Actions: Search & Menu -->
+<div class="flex items-center gap-1">
+<button aria-label="Open Search Field" class="w-9 h-9 flex items-center justify-center rounded-md text-charcoal-muted hover:text-charcoal hover:bg-sand/60 active:bg-sand transition-colors" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<button aria-label="Toggle Navigation Drawer" class="w-9 h-9 flex items-center justify-center rounded-md text-charcoal-muted hover:text-charcoal hover:bg-sand/60 active:bg-sand transition-colors" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+<path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+</header>
+<!-- END: Header -->
+<main class="flex-grow">
+<!-- BEGIN: Hero Section -->
+<section class="bg-ivory px-4 pt-6 pb-6 border-b border-sand" data-purpose="hero-section"><!-- Editorial Curated Badge -->
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-sage-soft text-forest text-[11px] font-medium mb-3 border border-sage/20">
+<span class="w-1.5 h-1.5 rounded-full bg-forest"></span>
+<span class="">Curated IT Jobs &amp; Internships for Freshers</span>
+</div>
+<!-- Hero Heading (Warm Editorial Serif) -->
+<h1 class="text-[28px] font-newsreader font-medium text-charcoal tracking-tight leading-[1.2] mb-3">
+  Find Your Next <br><span class="italic text-forest">Verified Opportunity.</span>
+</h1>
+<!-- Subhead Description -->
+<p class="text-[13px] text-charcoal-muted leading-relaxed mb-5 max-w-md">
+  Independent discovery platform linking Indian engineering &amp; degree freshers directly to official employer application portals.
+</p>
+<!-- Search Box -->
+<form action="#" class="bg-white p-2.5 rounded-lg shadow-card border border-sand flex flex-col gap-2.5" method="GET">
+<div class="relative flex items-center">
+<svg class="w-4 h-4 text-charcoal-muted absolute left-3 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<input aria-label="Job title, company or skill" class="w-full pl-9 pr-3 py-2 text-xs text-charcoal placeholder:text-charcoal-muted/70 bg-white border border-sand rounded-md focus:outline-none focus:ring-1 focus:ring-forest focus:border-forest h-10 transition-colors" placeholder="Job title, company or skill..." type="text">
+</div>
+<button class="w-full h-11 bg-forest hover:bg-forest-light active:bg-forest-dark text-white font-medium text-xs rounded-md flex items-center justify-center gap-1.5 shadow-subtle transition-colors tracking-wide" type="submit">
+<span class="">Search Jobs</span>
+<svg class="w-3.5 h-3.5 text-sage-soft" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<path d="M14 5l7 7m0 0l-7 7m7-7H3" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</form>
+<!-- Quick Filter Chips -->
+<div class="mt-4 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 -mx-4 px-4">
+<span class="text-[10px] font-semibold text-charcoal-muted uppercase tracking-wider flex-shrink-0 mr-1">Filter:</span>
+<button class="flex-shrink-0 px-3 py-1.5 rounded-md text-xs font-medium bg-sage-soft text-forest border border-forest/20" type="button">All Roles</button>
+<button class="flex-shrink-0 px-3 py-1.5 rounded-md text-xs font-normal bg-white text-charcoal border border-sand hover:border-charcoal-muted transition-colors" type="button">IT &amp; Software</button>
+<button class="flex-shrink-0 px-3 py-1.5 rounded-md text-xs font-normal bg-white text-charcoal border border-sand hover:border-charcoal-muted transition-colors" type="button">Internships</button>
+<button class="flex-shrink-0 px-3 py-1.5 rounded-md text-xs font-normal bg-white text-charcoal border border-sand hover:border-charcoal-muted transition-colors" type="button">2026 Batch</button>
+<button class="flex-shrink-0 px-3 py-1.5 rounded-md text-xs font-normal bg-white text-charcoal border border-sand hover:border-charcoal-muted transition-colors" type="button">2027 Batch</button>
+<button class="flex-shrink-0 px-3 py-1.5 rounded-md text-xs font-normal bg-white text-charcoal border border-sand hover:border-charcoal-muted transition-colors mr-2" type="button">Remote</button>
+</div></section>
+<!-- END: Hero Section -->
+<!-- BEGIN: Radar Barometer Minimal Indicator -->
+<section class="px-4 py-2 bg-sand-light/60 border-b border-sand flex items-center justify-between text-[11px] text-charcoal-muted"><div class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-forest"></span><span class="font-medium text-charcoal">Reference Date: 26 Oct 2026</span></div><span class="text-charcoal-muted font-normal">Independent Editorial Directory</span></section>
+<!-- END: Radar Barometer Minimal Indicator -->
+<!-- BEGIN: Recently Reviewed Opportunities Feed -->
+<section class="px-4 py-6" data-purpose="job-feed-section" id="jobs">
+<!-- Section Header -->
+<div class="flex items-end justify-between mb-4">
+<div>
+<div class="flex items-center gap-1.5 text-sage text-[10px] font-semibold uppercase tracking-wider mb-0.5">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="">Reference Date: 26 Oct 2026</span>
+</div>
+<h2 class="text-lg font-newsreader font-medium text-charcoal tracking-tight">Recently Reviewed Opportunities</h2>
+</div>
+<button class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-white border border-sand text-xs font-medium text-charcoal shadow-subtle hover:bg-sand-light active:bg-sand transition-colors" type="button">
+<svg class="w-3.5 h-3.5 text-forest" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+<path d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="">Filter &amp; Sort</span>
+</button>
+</div>
+<!-- Job Cards List -->
+<div class="space-y-3.5">
+<!-- CARD 1: Cognizant -->
+<article class="bg-white rounded-lg border border-sand p-4 shadow-card hover:border-forest/40 transition-colors" data-purpose="job-card">
+<div class="flex items-start justify-between gap-2 mb-2">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-md bg-sand-light border border-sand font-bold text-forest text-sm flex items-center justify-center flex-shrink-0">
+  C
+</div>
+<div>
+<h3 class="text-xs font-semibold text-charcoal leading-tight">Cognizant</h3>
+<p class="text-[11px] text-charcoal-muted flex items-center gap-1 mt-0.5">
+<svg class="w-3 h-3 text-charcoal-muted/70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" stroke-linecap="round" stroke-linejoin="round"></path><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+Bengaluru • Hybrid • Full-Time
+</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-sage text-[10px] font-medium bg-sage-light border border-sage/20"><span class="w-1.5 h-1.5 rounded-full bg-sage"></span> Last reviewed by editorial desk: 25 Oct 2026</span>
+</div>
+<h4 class="text-sm font-semibold text-charcoal mb-2.5 leading-snug">
+Graduate Trainee Engineer - Cloud Systems
+</h4>
+<div class="bg-sand-light/60 rounded-md p-3 mb-3 grid grid-cols-2 gap-2.5 text-xs border border-sand">
+<div>
+<span class="text-[10px] uppercase font-semibold text-charcoal-muted block tracking-wider mb-0.5">Eligibility</span>
+<span class="font-semibold text-charcoal text-[11px]">B.E / B.Tech (2026/2027)</span>
+</div>
+<div>
+<span class="text-[10px] uppercase font-semibold text-charcoal-muted block tracking-wider mb-0.5">CTC Package</span>
+<span class="font-bold text-forest text-xs">₹4.2 - ₹5.0 LPA</span>
+</div>
+<div class="col-span-2 pt-2 border-t border-sand/60 flex items-center justify-between text-[11px]">
+<span class="text-charcoal-muted font-normal">Application Deadline:</span>
+<span class="font-semibold text-charcoal">15 Nov 2026</span>
+</div>
+</div>
+<div class="flex flex-wrap gap-1.5 mb-3.5">
+<span class="px-2 py-0.5 rounded bg-sand-light text-charcoal-muted text-[10px] font-medium">Cloud Infrastructure</span>
+<span class="px-2 py-0.5 rounded bg-sand-light text-charcoal-muted text-[10px] font-medium">AWS / Azure</span>
+<span class="px-2 py-0.5 rounded bg-sand text-forest text-[10px] font-medium">Disclosed by employer</span>
+</div>
+<a class="w-full py-2.5 rounded-md bg-forest hover:bg-forest-light active:bg-forest-dark text-white font-medium text-xs text-center flex items-center justify-center gap-1.5 transition-colors shadow-subtle" href="#">
+<span class="">View Details &amp; Apply</span>
+<svg class="w-3.5 h-3.5 text-sage-soft" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</a>
+</article>
+<!-- CARD 2: Oracle India -->
+<article class="bg-white rounded-lg border border-sand p-4 shadow-card hover:border-forest/40 transition-colors" data-purpose="job-card">
+<div class="flex items-start justify-between gap-2 mb-2">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-md bg-sand-light border border-sand font-bold text-charcoal text-sm flex items-center justify-center flex-shrink-0">
+  O
+</div>
+<div>
+<h3 class="text-xs font-semibold text-charcoal leading-tight">Oracle India</h3>
+<p class="text-[11px] text-charcoal-muted flex items-center gap-1 mt-0.5">
+<svg class="w-3 h-3 text-charcoal-muted/70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" stroke-linecap="round" stroke-linejoin="round"></path><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+Hyderabad • Hybrid
+</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-sage text-[10px] font-medium bg-sage-light border border-sage/20"><span class="w-1.5 h-1.5 rounded-full bg-sage"></span> Last reviewed by editorial desk: 24 Oct 2026</span>
+</div>
+<h4 class="text-sm font-semibold text-charcoal mb-2.5 leading-snug">
+Associate Software Engineer
+</h4>
+<div class="bg-sand-light/60 rounded-md p-3 mb-3 grid grid-cols-2 gap-2.5 text-xs border border-sand">
+<div>
+<span class="text-[10px] uppercase font-semibold text-charcoal-muted block tracking-wider mb-0.5">Eligibility</span>
+<span class="font-semibold text-charcoal text-[11px]">B.Tech / MCA (2026 Batch)</span>
+</div>
+<div>
+<span class="text-[10px] uppercase font-semibold text-charcoal-muted block tracking-wider mb-0.5">Salary Guidance</span>
+<span class="font-medium text-charcoal text-[11px]">Salary Undisclosed</span>
+</div>
+<div class="col-span-2 pt-2 border-t border-sand/60 flex items-center justify-between text-[11px]">
+<span class="text-charcoal-muted font-normal">Application Deadline:</span>
+<span class="font-semibold text-charcoal">20 Nov 2026</span>
+</div>
+</div>
+<div class="flex flex-wrap gap-1.5 mb-3.5">
+<span class="px-2 py-0.5 rounded bg-sand-light text-charcoal-muted text-[10px] font-medium">Java</span>
+<span class="px-2 py-0.5 rounded bg-sand-light text-charcoal-muted text-[10px] font-medium">SQL Database</span>
+<span class="px-2 py-0.5 rounded bg-sand text-charcoal-muted text-[10px] font-medium">Oracle ATS</span>
+</div>
+<a class="w-full py-2.5 rounded-md bg-forest hover:bg-forest-light active:bg-forest-dark text-white font-medium text-xs text-center flex items-center justify-center gap-1.5 transition-colors shadow-subtle" href="#">
+<span class="">View Details &amp; Apply</span>
+<svg class="w-3.5 h-3.5 text-sage-soft" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</a>
+</article>
+<!-- CARD 3: Zoho Corporation -->
+<article class="bg-white rounded-lg border border-sand p-4 shadow-card hover:border-forest/40 transition-colors" data-purpose="job-card">
+<div class="flex items-start justify-between gap-2 mb-2">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-md bg-sand-light border border-sand font-bold text-forest text-sm flex items-center justify-center flex-shrink-0">
+  Z
+</div>
+<div>
+<h3 class="text-xs font-semibold text-charcoal leading-tight">Zoho Corporation</h3>
+<p class="text-[11px] text-charcoal-muted flex items-center gap-1 mt-0.5">
+<svg class="w-3 h-3 text-charcoal-muted/70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" stroke-linecap="round" stroke-linejoin="round"></path><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+Chennai • On-site
+</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-sage text-[10px] font-medium bg-sage-light border border-sage/20"><span class="w-1.5 h-1.5 rounded-full bg-sage"></span> Last reviewed by editorial desk: 26 Oct 2026</span>
+</div>
+<h4 class="text-sm font-semibold text-charcoal mb-2.5 leading-snug">
+Front-End Developer Intern (6 Months)
+</h4>
+<div class="bg-sand-light/60 rounded-md p-3 mb-3 grid grid-cols-2 gap-2.5 text-xs border border-sand">
+<div>
+<span class="text-[10px] uppercase font-semibold text-charcoal-muted block tracking-wider mb-0.5">Eligibility</span>
+<span class="font-semibold text-charcoal text-[11px]">Any Graduate (2026, 2027)</span>
+</div>
+<div>
+<span class="text-[10px] uppercase font-semibold text-charcoal-muted block tracking-wider mb-0.5">Stipend</span>
+<span class="font-bold text-forest text-xs">₹25,000 / month</span>
+</div>
+<div class="col-span-2 pt-2 border-t border-sand/60 flex items-center justify-between text-[11px]">
+<span class="text-charcoal-muted font-normal">Application Deadline:</span>
+<span class="font-semibold text-charcoal">10 Nov 2026</span>
+</div>
+</div>
+<div class="flex flex-wrap gap-1.5 mb-3.5">
+<span class="px-2 py-0.5 rounded bg-sand-light text-charcoal-muted text-[10px] font-medium">JavaScript / React</span>
+<span class="px-2 py-0.5 rounded bg-sand-light text-charcoal-muted text-[10px] font-medium">CSS3 / DOM</span>
+<span class="px-2 py-0.5 rounded bg-sage-light text-sage text-[10px] font-medium"><span class="w-1.5 h-1.5 rounded-full bg-sage"></span> Last reviewed by editorial desk: 26 Oct 2026</span>
+</div>
+<a class="w-full py-2.5 rounded-md bg-forest hover:bg-forest-light active:bg-forest-dark text-white font-medium text-xs text-center flex items-center justify-center gap-1.5 transition-colors shadow-subtle" href="#">
+<span class="">View Details &amp; Apply</span>
+<svg class="w-3.5 h-3.5 text-sage-soft" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</a>
+</article>
+<!-- CARD 4: Cisco Systems (Terracotta Closing Soon) -->
+<article class="bg-white rounded-lg border border-sand p-4 shadow-card hover:border-forest/40 transition-colors relative overflow-hidden" data-purpose="job-card">
+<!-- Terracotta Closing Soon Ribbon -->
+<div class="absolute top-0 right-0 bg-terracotta text-white text-[10px] font-semibold px-2.5 py-0.5 rounded-bl tracking-tight shadow-subtle">
+Closing Soon • 31 Oct 2026
+</div>
+<div class="flex items-start justify-between gap-2 mb-2 pr-28">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-md bg-sand-light border border-sand font-bold text-charcoal text-sm flex items-center justify-center flex-shrink-0">
+  C
+</div>
+<div>
+<h3 class="text-xs font-semibold text-charcoal leading-tight">Cisco Systems</h3>
+<p class="text-[11px] text-charcoal-muted flex items-center gap-1 mt-0.5">
+<svg class="w-3 h-3 text-charcoal-muted/70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" stroke-linecap="round" stroke-linejoin="round"></path><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+Bengaluru / Remote Option
+</p>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 mb-2">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-sage text-[10px] font-medium bg-sage-light border border-sage/20"><span class="w-1.5 h-1.5 rounded-full bg-sage"></span> Last reviewed by editorial desk: 23 Oct 2026</span>
+</div>
+<h4 class="text-sm font-semibold text-charcoal mb-2.5 leading-snug">
+Off-Campus SDE 1 Drive
+</h4>
+<div class="bg-sand-light/60 rounded-md p-3 mb-3 grid grid-cols-2 gap-2.5 text-xs border border-sand">
+<div>
+<span class="text-[10px] uppercase font-semibold text-charcoal-muted block tracking-wider mb-0.5">Eligibility</span>
+<span class="font-semibold text-charcoal text-[11px]">2026 Grads (B.Tech / M.Tech)</span>
+</div>
+<div>
+<span class="text-[10px] uppercase font-semibold text-charcoal-muted block tracking-wider mb-0.5">CTC Package</span>
+<span class="font-bold text-forest text-xs">₹12.0 - ₹14.5 LPA</span>
+</div>
+<div class="col-span-2 pt-2 border-t border-sand/60 flex items-center justify-between text-[11px]">
+<span class="text-charcoal-muted font-normal">Application Deadline:</span>
+<span class="font-semibold text-terracotta flex items-center gap-1">
+<svg class="w-3 h-3 text-terracotta" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" fill-rule="evenodd"></path></svg>
+31 Oct 2026 (Closing Soon)
+</span>
+</div>
+</div>
+<div class="flex flex-wrap gap-1.5 mb-3.5">
+<span class="px-2 py-0.5 rounded bg-sand-light text-charcoal-muted text-[10px] font-medium">C++ / Java / Python</span>
+<span class="px-2 py-0.5 rounded bg-sand-light text-charcoal-muted text-[10px] font-medium">Data Structures</span>
+<span class="px-2 py-0.5 rounded bg-terracotta-soft text-terracotta-dark text-[10px] font-medium border border-terracotta/20">Fast-Track Test</span>
+</div>
+<a class="w-full py-2.5 rounded-md bg-forest hover:bg-forest-light active:bg-forest-dark text-white font-medium text-xs text-center flex items-center justify-center gap-1.5 transition-colors shadow-subtle" href="#">
+<span class="">View Details &amp; Apply</span>
+<svg class="w-3.5 h-3.5 text-sage-soft" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</a>
+</article>
+</div>
+<!-- View All Jobs Secondary Trigger -->
+<div class="mt-5 text-center">
+<a class="w-full h-11 bg-white hover:bg-sand-light text-charcoal border border-sand text-xs font-medium rounded-md flex items-center justify-center gap-2 shadow-subtle transition-colors" href="#">
+<span class="">View All Jobs</span>
+<svg class="w-4 h-4 text-charcoal-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<path d="M17 8l4 4m0 0l-4 4m4-4H3" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</a>
+<p class="text-[10px] text-charcoal-muted mt-2">Sample listings shown for interface demonstration. Dates set to October 2026 reference period.</p>
+</div>
+</section>
+<!-- END: Recently Reviewed Opportunities Feed -->
+<!-- BEGIN: Popular Categories (Neutral 2x2 Grid) -->
+<section class="px-4 py-6 bg-white border-y border-sand" data-purpose="popular-categories">
+<div class="mb-3.5"><div class="flex items-center justify-between mb-0.5"><span class="text-charcoal-muted text-[10px] font-semibold uppercase tracking-wider">Explore Career Pathways</span><span class="text-[10px] text-charcoal-muted">Sample Curated Index</span></div><h2 class="text-base font-newsreader font-medium text-charcoal tracking-tight">Popular Categories</h2></div>
+<div class="grid grid-cols-2 gap-2.5">
+<!-- Category 1 -->
+<a class="p-3 rounded-md bg-white border border-sand hover:border-forest/50 flex flex-col justify-between transition-colors shadow-subtle" href="#">
+<div class="w-7 h-7 rounded bg-sand-light text-forest flex items-center justify-center mb-2">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+<path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div>
+<h3 class="text-xs font-semibold text-charcoal leading-tight">IT &amp; Software</h3>
+<p class="text-[10px] text-charcoal-muted mt-0.5 line-clamp-2">SDE, Web, Cloud &amp; QA roles</p>
+</div>
+<span class="text-[11px] font-medium text-forest mt-2 flex items-center gap-0.5">84 curated listings <span aria-hidden="true" class="">→</span></span>
+</a>
+<!-- Category 2 -->
+<a class="p-3 rounded-md bg-white border border-sand hover:border-forest/50 flex flex-col justify-between transition-colors shadow-subtle" href="#">
+<div class="w-7 h-7 rounded bg-sand-light text-forest flex items-center justify-center mb-2">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+<path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div>
+<h3 class="text-xs font-semibold text-charcoal leading-tight">Graduate Internships</h3>
+<p class="text-[10px] text-charcoal-muted mt-0.5 line-clamp-2">Direct stipend conversion</p>
+</div>
+<span class="text-[11px] font-medium text-forest mt-2 flex items-center gap-0.5">38 curated listings <span aria-hidden="true" class="">→</span></span>
+</a>
+<!-- Category 3 -->
+<a class="p-3 rounded-md bg-white border border-sand hover:border-forest/50 flex flex-col justify-between transition-colors shadow-subtle" href="#">
+<div class="w-7 h-7 rounded bg-sand-light text-forest flex items-center justify-center mb-2">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+<path d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div>
+<h3 class="text-xs font-semibold text-charcoal leading-tight">2026/2027 Drives</h3>
+<p class="text-[10px] text-charcoal-muted mt-0.5 line-clamp-2">NQTs &amp; National qualifiers</p>
+</div>
+<span class="text-[11px] font-medium text-forest mt-2 flex items-center gap-0.5">26 curated listings <span aria-hidden="true" class="">→</span></span>
+</a>
+<!-- Category 4 -->
+<a class="p-3 rounded-md bg-white border border-sand hover:border-forest/50 flex flex-col justify-between transition-colors shadow-subtle" href="#">
+<div class="w-7 h-7 rounded bg-sand-light text-forest flex items-center justify-center mb-2">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+<path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div>
+<h3 class="text-xs font-semibold text-charcoal leading-tight">Remote Entry</h3>
+<p class="text-[10px] text-charcoal-muted mt-0.5 line-clamp-2">Work-from-anywhere India</p>
+</div>
+<span class="text-[11px] font-medium text-forest mt-2 flex items-center gap-0.5">19 curated listings <span aria-hidden="true" class="">→</span></span>
+</a>
+</div>
+</section>
+<!-- END: Popular Categories -->
+<!-- BEGIN: Editorial Verification Standards -->
+<section class="px-4 py-6" data-purpose="editorial-standards">
+<div class="mb-4">
+<span class="text-charcoal-muted text-[10px] font-semibold uppercase tracking-wider">Integrity Standard</span>
+<h2 class="text-base font-newsreader font-medium text-charcoal tracking-tight mt-0.5">Editorial Verification Standards</h2>
+<p class="text-[11px] text-charcoal-muted mt-1">We review employer portal links and eligibility details before publishing, aiming to reduce misleading listings.</p>
+</div>
+<div class="space-y-2.5">
+<div class="p-3.5 rounded-md bg-white border border-sand shadow-subtle flex items-start gap-3">
+<div class="w-7 h-7 rounded bg-sage-light text-sage flex items-center justify-center flex-shrink-0 mt-0.5">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<path d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div>
+<h3 class="text-xs font-semibold text-charcoal">1. Primary Source Direct Links Only</h3>
+<p class="text-[11px] text-charcoal-muted mt-0.5 leading-snug">Exclusively linking to official Workday, Greenhouse, Taleo, and corporate portal endpoints. No affiliate resume middlemen.</p>
+</div>
+</div>
+<div class="p-3.5 rounded-md bg-white border border-sand shadow-subtle flex items-start gap-3">
+<div class="w-7 h-7 rounded bg-sage-light text-sage flex items-center justify-center flex-shrink-0 mt-0.5">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div>
+<h3 class="text-xs font-semibold text-charcoal">2. Explicit Batch &amp; Backlog Criteria</h3>
+<p class="text-[11px] text-charcoal-muted mt-0.5 leading-snug">Every card explicitly marks passing out year, cutoff percentages, and active backlogs allowance so you avoid wasting application hours.</p>
+</div>
+</div>
+<div class="p-3.5 rounded-md bg-white border border-sand shadow-subtle flex items-start gap-3">
+<div class="w-7 h-7 rounded bg-sage-light text-sage flex items-center justify-center flex-shrink-0 mt-0.5">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div>
+<h3 class="text-xs font-semibold text-charcoal">3. Manual Expiry Auditing</h3>
+<p class="text-[11px] text-charcoal-muted mt-0.5 leading-snug">Expired drives are archived promptly when employer application caps are reached or verified deadlines close.</p>
+</div>
+</div>
+</div>
+<!-- Notice Callout -->
+<div class="mt-3 p-2.5 rounded-md bg-sand-light/60 border border-sand text-center">
+<p class="text-[10px] text-charcoal-muted">
+<strong class="font-semibold text-charcoal">Notice:</strong> Independent editorial directory. Not affiliated with or endorsed by employers.
+</p>
+</div>
+</section>
+<!-- END: Editorial Verification Standards -->
+<!-- BEGIN: WhatsApp Community Container -->
+<section class="px-4 py-4" data-purpose="community-cta">
+<div class="rounded-lg bg-forest p-4 text-white shadow-card border border-forest-dark">
+<div class="flex items-start gap-3 mb-3">
+<div class="w-9 h-9 rounded-md bg-forest-light text-sage-soft border border-forest flex items-center justify-center flex-shrink-0">
+<svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+<path d="M12.031 2c-5.514 0-9.998 4.485-9.998 10 0 1.761.459 3.475 1.332 4.994l-1.365 4.986 5.12-1.343c1.472.802 3.129 1.224 4.811 1.224 5.514 0 10-4.485 10-10 0-5.515-4.486-10-10-10zm0 18.257c-1.503 0-2.977-.404-4.264-1.168l-.305-.181-3.17.831.846-3.088-.198-.316c-.84-1.336-1.284-2.887-1.284-4.485 0-4.551 3.703-8.257 8.258-8.257 4.553 0 8.258 3.706 8.258 8.257 0 4.551-3.705 8.257-8.257 8.257z"></path>
+</svg>
+</div>
+<div>
+<h3 class="text-sm font-semibold text-white leading-tight">FreshersOrbit Job Updates on WhatsApp</h3>
+<p class="text-[11px] text-sand-light/80 mt-1 leading-snug">Periodic digests of verified employer portal links as new listings are reviewed and published by our editorial desk.</p>
+</div>
+</div>
+<a class="w-full h-10 bg-sage hover:bg-forest-light active:bg-forest-dark text-white font-medium text-xs rounded-md flex items-center justify-center gap-2 shadow-subtle transition-colors" href="#">
+<svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+<path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.174L2 22l4.981-1.306A9.957 9.957 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z"></path>
+</svg>
+<span class="">Join WhatsApp Channel</span>
+</a>
+</div>
+</section>
+<!-- END: WhatsApp Community Container -->
+<!-- BEGIN: Career & Placement Guides Section -->
+<section class="px-4 py-6 bg-white border-t border-sand" data-purpose="career-guides">
+<div class="flex items-center justify-between mb-4">
+<div>
+<span class="text-charcoal-muted text-[10px] font-semibold uppercase tracking-wider">Placement Intelligence</span>
+<h2 class="text-base font-newsreader font-medium text-charcoal tracking-tight">Career &amp; Prep Guides</h2>
+</div>
+<a class="text-xs font-medium text-forest hover:underline flex items-center gap-0.5" href="#">
+<span class="">All Guides</span>
+<span aria-hidden="true" class="">→</span>
+</a>
+</div>
+<div class="space-y-3">
+<!-- Guide 1 -->
+<article class="p-3.5 rounded-md border border-sand bg-ivory/40 hover:bg-white hover:border-forest/40 transition-colors shadow-subtle">
+<div class="flex items-center justify-between text-[10px] mb-1.5">
+<span class="px-2 py-0.5 rounded bg-sand-light text-forest font-semibold uppercase tracking-wider border border-sand">TCS NQT Blueprint</span>
+<span class="text-charcoal-muted">8 min read</span>
+</div>
+<h3 class="text-xs font-semibold text-charcoal leading-snug">
+How to Prepare for TCS NQT 2026/2027
+</h3>
+<p class="text-[11px] text-charcoal-muted mt-1 line-clamp-2">
+Section-wise weightage breakdown, cognitive syllabus, and recurring pattern questions from recent recruitment batches.
+</p>
+<a class="inline-block mt-2 text-[11px] font-medium text-forest hover:underline" href="#">Read Complete Guide →</a>
+</article>
+<!-- Guide 2 -->
+<article class="p-3.5 rounded-md border border-sand bg-ivory/40 hover:bg-white hover:border-forest/40 transition-colors shadow-subtle">
+<div class="flex items-center justify-between text-[10px] mb-1.5">
+<span class="px-2 py-0.5 rounded bg-sand-light text-forest font-semibold uppercase tracking-wider border border-sand">Fresher Resume Checklist</span>
+<span class="text-charcoal-muted">5 min read</span>
+</div>
+<h3 class="text-xs font-semibold text-charcoal leading-snug">
+Fresher Resume Checklist Without Experience
+</h3>
+<p class="text-[11px] text-charcoal-muted mt-1 line-clamp-2">
+Structure academic capstone projects, open-source GitHub commits, and coursework to reliably clear enterprise ATS filters.
+</p>
+<a class="inline-block mt-2 text-[11px] font-medium text-forest hover:underline" href="#">Read Complete Guide →</a>
+</article>
+<!-- Guide 3 -->
+<article class="p-3.5 rounded-md border border-sand bg-ivory/40 hover:bg-white hover:border-forest/40 transition-colors shadow-subtle">
+<div class="flex items-center justify-between text-[10px] mb-1.5">
+<span class="px-2 py-0.5 rounded bg-sand-light text-forest font-semibold uppercase tracking-wider border border-sand">Off-Campus Coding</span>
+<span class="text-charcoal-muted">11 min read</span>
+</div>
+<h3 class="text-xs font-semibold text-charcoal leading-snug">
+Cracking Off-Campus Coding Rounds
+</h3>
+<p class="text-[11px] text-charcoal-muted mt-1 line-clamp-2">
+Battle-tested test cases for HackerRank, Codility, and Mettl assessments with typical time constraints.
+</p>
+<a class="inline-block mt-2 text-[11px] font-medium text-forest hover:underline" href="#">Read Complete Guide →</a>
+</article>
+</div>
+</section>
+<!-- END: Career & Placement Guides Section -->
+</main>
+<!-- BEGIN: Footer -->
+<footer class="bg-ivory border-t border-sand px-4 pt-7 pb-10 text-charcoal" data-purpose="main-footer">
+<div class="mb-5">
+<div class="flex items-center gap-2 mb-2">
+<div class="w-6 h-6 rounded bg-forest flex items-center justify-center text-white">
+<svg class="w-3.5 h-3.5 text-sage-soft" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="7"></circle>
+<circle cx="12" cy="12" fill="currentColor" r="2.2"></circle>
+</svg>
+</div>
+<span class="text-base font-semibold text-charcoal tracking-tight">Freshers<span class="text-forest font-bold">Orbit</span></span>
+</div>
+<p class="text-xs text-charcoal-muted leading-relaxed">
+Authoritative, verified early-career intelligence for Indian engineers, MCA graduates, and freshers. Direct official application links.
+</p>
+</div>
+<!-- Nav Links -->
+<div class="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-sand pt-4 mb-5">
+<a class="h-10 flex items-center text-xs font-medium text-charcoal hover:text-forest" href="#">Editorial Mission</a>
+<a class="h-10 flex items-center text-xs font-medium text-charcoal hover:text-forest" href="#">Verification Standards</a>
+<a class="h-10 flex items-center text-xs font-medium text-charcoal hover:text-forest" href="#">Privacy Policy</a>
+<a class="h-10 flex items-center text-xs font-medium text-charcoal hover:text-forest" href="#">Terms of Service</a>
+<a class="h-10 flex items-center text-xs font-medium text-charcoal hover:text-forest" href="#">Report Incorrect Listing</a>
+<a class="h-10 flex items-center text-xs font-medium text-charcoal hover:text-forest" href="#">Corrections Policy</a>
+</div>
+<!-- Editorial Disclaimer -->
+<div class="border-t border-sand pt-4 text-[10px] text-charcoal-muted space-y-1.5 leading-normal">
+<p class="">FreshersOrbit is an independent publication. We are not affiliated with, sponsored by, or endorsed by employers or recruitment portals referenced herein.</p>
+<p class="">Data reference timeline: <strong>October 2026 Reference Period</strong>. Company names and trademarks are property of their respective owners.</p>
+<p class="">© 2026 FreshersOrbit. Information verified from official corporate career endpoints.</p>
+</div>
+</footer>
+<!-- END: Footer -->
+
+
+</body></html>
