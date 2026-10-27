@@ -1,0 +1,86 @@
+import { SAMPLE_CATEGORIES } from "@/lib/sample-listings";
+
+function CategoryIcon({
+  icon,
+}: {
+  icon: (typeof SAMPLE_CATEGORIES)[number]["icon"];
+}) {
+  const paths = {
+    code: "M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4",
+    briefcase:
+      "M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10",
+    megaphone:
+      "M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z",
+    home: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6",
+  };
+
+  return (
+    <path
+      d={paths[icon]}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  );
+}
+
+export function CategoryGrid() {
+  return (
+    <section
+      className="border-y border-sand bg-white px-4 py-6 sm:px-6 lg:px-8"
+      aria-labelledby="categories-heading"
+    >
+      <div className="mx-auto max-w-[1200px]">
+        <div className="mb-3.5">
+          <div className="mb-0.5 flex items-center justify-between gap-3">
+            <p className="text-[10px] font-semibold tracking-wider text-charcoal-muted uppercase">
+              Explore career pathways
+            </p>
+            <p className="text-[10px] text-charcoal-muted">
+              Sample index — browsing not live
+            </p>
+          </div>
+          <h2
+            id="categories-heading"
+            className="font-serif text-base font-medium tracking-tight text-charcoal md:text-xl"
+          >
+            Popular categories
+          </h2>
+        </div>
+        <ul className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+          {SAMPLE_CATEGORIES.map((category) => (
+            <li
+              key={category.id}
+              className="flex flex-col justify-between rounded-md border border-sand bg-white p-3 shadow-subtle"
+            >
+              <div>
+                <div
+                  className="mb-2 flex h-7 w-7 items-center justify-center rounded bg-sand-light text-forest"
+                  aria-hidden="true"
+                >
+                  <svg
+                    className="h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    viewBox="0 0 24 24"
+                  >
+                    <CategoryIcon icon={category.icon} />
+                  </svg>
+                </div>
+                <h3 className="text-xs leading-tight font-semibold text-charcoal">
+                  {category.title}
+                </h3>
+                <p className="mt-0.5 line-clamp-2 text-[10px] text-charcoal-muted">
+                  {category.description}
+                </p>
+              </div>
+              <p className="mt-2 text-[11px] font-medium text-charcoal-muted">
+                Filter not available yet
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
