@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta content="web_standard" name="shell-type" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <style>
+        @layer base {
+
+            html,
+            body {
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                overscroll-behavior: none;
+            }
+
+            main>:first-child {
+                margin-top: 0 !important;
+            }
+
+            main>:last-child {
+                margin-bottom: 0 !important;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script
+        id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "primary-fixed": "#cce9d9", "on-tertiary": "#ffffff", "surface-container-high": "#e4eae2", "on-surface": "#171d19", "on-background": "#171d19", "on-secondary-fixed-variant": "#404940", "primary": "#0e271d", "error-container": "#ffdad6", "surface-bright": "#f5fbf3", "surface-container-highest": "#dee4dd", "surface-container-low": "#eff5ee", "on-primary": "#ffffff", "surface": "#f5fbf3", "outline": "#727974", "tertiary-fixed-dim": "#ffb694", "inverse-surface": "#2c322d", "primary-fixed-dim": "#b1cdbe", "on-primary-fixed": "#062016", "on-secondary-container": "#5d675d", "tertiary-fixed": "#ffdbcc", "on-secondary": "#ffffff", "secondary-fixed-dim": "#bfc9be", "error": "#ba1a1a", "on-primary-container": "#8ca899", "on-surface-variant": "#424844", "secondary-fixed": "#dbe5d9", "background": "#f5fbf3", "on-tertiary-fixed-variant": "#733514", "on-error-container": "#93000a", "tertiary": "#411500", "secondary": "#576157", "outline-variant": "#c2c8c3", "surface-variant": "#dee4dd", "on-tertiary-container": "#e08d65", "inverse-primary": "#b1cdbe", "on-error": "#ffffff", "surface-tint": "#4a6457", "secondary-container": "#dbe5d9", "inverse-on-surface": "#edf2eb", "surface-container-lowest": "#ffffff", "primary-container": "#243d32", "tertiary-container": "#602707", "surface-container": "#eaefe8", "on-secondary-fixed": "#151e16", "on-primary-fixed-variant": "#334c40", "on-tertiary-fixed": "#351000", "surface-dim": "#d6dcd4" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-xs": "0.25rem", "gutter": "1.5rem", "space-lg": "1.5rem", "space-md": "1rem", "margin-sm": "1rem", "gutter-sm": "1rem", "margin": "2rem", "space-sm": "0.5rem", "space-xl": "2.5rem" }, "fontFamily": { "title-lg": ["Inter"], "headline-sm": ["Newsreader"], "label-sm": ["Inter"], "body-lg": ["Inter"], "display-hero-mobile": ["Newsreader"], "headline-lg": ["Newsreader"], "label-md": ["Inter"], "headline-lg-mobile": ["Newsreader"], "body-md": ["Inter"], "caption": ["Inter"], "display-hero": ["Newsreader"], "title-md": ["Inter"], "headline-md": ["Newsreader"], "body-sm": ["Inter"] }, "fontSize": { "title-lg": ["1.125rem", { "lineHeight": "1.625rem", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-sm": ["1.25rem", { "lineHeight": "1.75rem", "fontWeight": "600" }], "label-sm": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.025em", "fontWeight": "600" }], "body-lg": ["1.125rem", { "lineHeight": "1.75rem", "fontWeight": "400" }], "display-hero-mobile": ["2.25rem", { "lineHeight": "2.75rem", "letterSpacing": "-0.015em", "fontWeight": "500" }], "headline-lg": ["2.25rem", { "lineHeight": "2.75rem", "letterSpacing": "-0.015em", "fontWeight": "500" }], "label-md": ["0.875rem", { "lineHeight": "1.25rem", "fontWeight": "500" }], "headline-lg-mobile": ["1.75rem", { "lineHeight": "2.25rem", "letterSpacing": "-0.01em", "fontWeight": "500" }], "body-md": ["0.9375rem", { "lineHeight": "1.5rem", "fontWeight": "400" }], "caption": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.04em", "fontWeight": "500" }], "display-hero": ["3.25rem", { "lineHeight": "3.75rem", "letterSpacing": "-0.02em", "fontWeight": "500" }], "title-md": ["1rem", { "lineHeight": "1.5rem", "fontWeight": "600" }], "headline-md": ["1.75rem", { "lineHeight": "2.25rem", "letterSpacing": "-0.01em", "fontWeight": "500" }], "body-sm": ["0.8125rem", { "lineHeight": "1.25rem", "fontWeight": "400" }] } } } };</script>
+</head>
+
+<body class="bg-surface font-body-md text-on-surface antialiased">
+    <header class="fixed top-0 left-0 right-0 z-50 bg-surface/95 backdrop-blur-md border-b border-outline-variant">
+        <div class="h-16 max-w-[1200px] mx-auto px-margin flex items-center justify-between">
+            <div class="flex items-center gap-space-md"><a class="flex items-baseline gap-space-xs text-primary"
+                    data-path="home" href="#"><span
+                        class="font-headline-sm text-headline-sm tracking-tight text-primary">FreshersOrbit</span><span
+                        class="font-caption text-caption uppercase text-on-surface-variant tracking-wider font-semibold">Gazette</span></a>
+            </div>
+            <nav class="hidden lg:flex items-center gap-space-lg"
+                data-active-classes="text-primary font-title-md border-b-2 border-primary"><a aria-current="page"
+                    class="transition-colors py-space-sm text-primary font-title-md border-b-2 border-primary"
+                    data-path="home" href="#">Home</a><a
+                    class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors py-space-sm"
+                    data-path="it-and-software" href="#">IT &amp; Software</a><a
+                    class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors py-space-sm"
+                    data-path="internships" href="#">Internships</a><a
+                    class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors py-space-sm"
+                    data-path="off-campus-drives" href="#">Off-Campus Drives</a><a
+                    class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors py-space-sm"
+                    data-path="career-guides" href="#">Career Guides</a></nav>
+            <div class="flex items-center gap-space-md"><a
+                    class="hidden sm:inline-flex items-center bg-surface-container-lowest border border-outline-variant hover:border-on-surface text-on-surface font-label-md text-label-md px-space-md py-space-xs rounded-lg transition-colors shadow-[0_2px_0_0_#c2c8c3]"
+                    data-path="whatsapp-digest" href="#">Join WhatsApp Digest</a>
+                <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span
+                        class="material-symbols-outlined text-on-primary text-[18px]">person</span></div>
+            </div>
+        </div>
+    </header>
+    <main class="w-full pt-16 bg-surface">
+        <div class="flex flex-col w-full">
+            <!-- REFERENCE HEADER BAR & METADATA BANNER -->
+            <section class="w-full bg-surface-container-low">
+                <div
+                    class="max-w-[1200px] mx-auto px-margin py-space-sm flex flex-col sm:flex-row items-center justify-between gap-space-xs text-on-surface-variant">
+                    <div class="flex items-center gap-space-sm">
+                        <span
+                            class="inline-flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed font-caption text-caption uppercase tracking-wider font-semibold">
+                            <span class="w-1.5 h-1.5 rounded-full bg-surface-tint"></span>
+                            Curated IT Jobs &amp; Internships for Freshers
+                        </span>
+                    </div>
+                    <div class="font-caption text-caption text-secondary flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[15px]">verified</span>
+                        <span>Reference Date: 26 Oct 2026 • Independent Editorial Directory</span>
+                    </div>
+                </div>
+            </section>
+            <!-- HERO SECTION -->
+            <section class="w-full bg-surface pt-space-xl pb-space-lg">
+                <div class="max-w-[1200px] mx-auto px-margin">
+                    <!-- Headline & Subtitle -->
+                    <div class="max-w-3xl mb-space-lg">
+                        <h1
+                            class="font-display-hero text-display-hero text-on-surface tracking-tight mb-space-sm leading-tight">
+                            Find Your Next Verified Opportunity.
+                        </h1>
+                        <p class="font-body-lg text-body-lg text-secondary leading-relaxed">
+                            Independent discovery platform linking Indian engineering &amp; degree freshers directly to
+                            official employer application portals.
+                        </p>
+                    </div>
+                    <!-- Desktop Search Bar -->
+                    <div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-xs mb-space-md">
+                        <form class="flex flex-col md:flex-row items-center gap-space-xs w-full"
+                            onsubmit="event.preventDefault();">
+                            <!-- Job/Role Input -->
+                            <div class="flex-1 flex items-center gap-space-sm px-space-md py-space-sm w-full">
+                                <span class="material-symbols-outlined text-outline">search</span>
+                                <input
+                                    class="w-full bg-transparent font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none"
+                                    id="job-search-input" placeholder="Job title, role, company, or tech stack..."
+                                    type="text" />
+                            </div>
+                            <div class="hidden md:block w-px h-8 bg-surface-container-high"></div>
+                            <!-- Location Selector -->
+                            <div
+                                class="flex items-center gap-space-sm px-space-md py-space-sm w-full md:w-72 bg-surface-container-low rounded-lg md:bg-transparent">
+                                <span class="material-symbols-outlined text-outline text-[20px]">location_on</span>
+                                <select
+                                    class="w-full bg-transparent font-body-md text-body-md text-on-surface focus:outline-none cursor-pointer"
+                                    id="location-filter">
+                                    <option value="all">All Locations / Pan-India</option>
+                                    <option value="bengaluru">Bengaluru, KA</option>
+                                    <option value="hyderabad">Hyderabad, TG</option>
+                                    <option value="pune">Pune, MH</option>
+                                    <option value="chennai">Chennai, TN</option>
+                                    <option value="remote">Remote / Flexible</option>
+                                </select>
+                            </div>
+                            <!-- Search Button -->
+                            <button
+                                class="w-full md:w-auto px-space-xl py-space-md bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md rounded-lg flex items-center justify-center gap-space-sm transition-all shadow-sm"
+                                type="submit">
+                                <span>Search Jobs</span>
+                                <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                            </button>
+                        </form>
+                    </div>
+                    <!-- Filter Chips Row -->
+                    <div class="flex flex-wrap items-center gap-space-xs pt-space-xs" id="quick-filter-chips">
+                        <span class="font-caption text-caption text-secondary uppercase font-semibold mr-space-xs">Quick
+                            Browse:</span>
+                        <button
+                            class="filter-chip px-space-md py-1.5 rounded-full font-label-md text-label-md bg-primary text-on-primary transition-all shadow-sm"
+                            data-filter="all" type="button">
+                            All Roles
+                        </button>
+                        <button
+                            class="filter-chip px-space-md py-1.5 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant hover:bg-secondary-container transition-all"
+                            data-filter="it-software" type="button">
+                            IT &amp; Software
+                        </button>
+                        <button
+                            class="filter-chip px-space-md py-1.5 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant hover:bg-secondary-container transition-all"
+                            data-filter="internships" type="button">
+                            Graduate Internships
+                        </button>
+                        <button
+                            class="filter-chip px-space-md py-1.5 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant hover:bg-secondary-container transition-all"
+                            data-filter="batch-2026" type="button">
+                            2026 Batch
+                        </button>
+                        <button
+                            class="filter-chip px-space-md py-1.5 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant hover:bg-secondary-container transition-all"
+                            data-filter="batch-2027" type="button">
+                            2027 Batch
+                        </button>
+                        <button
+                            class="filter-chip px-space-md py-1.5 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant hover:bg-secondary-container transition-all"
+                            data-filter="remote" type="button">
+                            Remote Entry
+                        </button>
+                    </div>
+                </div>
+            </section>
+            <!-- OPPORTUNITIES DIRECTORY GRID -->
+            <section class="w-full bg-surface pb-space-xl">
+                <div class="max-w-[1200px] mx-auto px-margin">
+                    <!-- Section Title & Meta Bar -->
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-space-md pb-space-lg">
+                        <div>
+                            <div
+                                class="flex items-center gap-space-xs font-caption text-caption text-secondary uppercase tracking-widest font-semibold mb-1">
+                                <span>Verified Postings</span>
+                                <span>•</span>
+                                <span>Pan-India Recruitment</span>
+                            </div>
+                            <h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">
+                                Recently Reviewed Opportunities
+                            </h2>
+                        </div>
+                        <!-- Sort & Controls -->
+                        <div class="flex items-center gap-space-sm">
+                            <div
+                                class="flex items-center gap-1.5 bg-surface-container-lowest px-space-md py-space-xs rounded-lg text-secondary font-label-md text-label-md shadow-sm">
+                                <span class="material-symbols-outlined text-[18px]">sort</span>
+                                <span class="text-on-surface-variant font-medium">Sort:</span>
+                                <select
+                                    class="bg-transparent font-medium text-on-surface focus:outline-none cursor-pointer">
+                                    <option>Newest First</option>
+                                    <option>Deadline (Ascending)</option>
+                                    <option>CTC (High to Low)</option>
+                                </select>
+                            </div>
+                            <button
+                                class="flex items-center gap-1.5 bg-surface-container-lowest hover:bg-surface-container px-space-md py-space-xs rounded-lg text-on-surface-variant font-label-md text-label-md transition-colors shadow-sm">
+                                <span class="material-symbols-outlined text-[18px]">tune</span>
+                                <span>Refine</span>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- 3-Column Balanced Desktop Job Cards Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter items-stretch">
+                        <!-- CARD 1: Cognizant -->
+                        <article
+                            class="flex flex-col justify-between bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-all">
+                            <div class="space-y-space-md">
+                                <!-- Header: Monogram & Company Meta -->
+                                <div class="flex items-start justify-between gap-space-sm">
+                                    <div class="flex items-center gap-space-sm">
+                                        <div
+                                            class="w-11 h-11 rounded-lg bg-surface-container-high flex items-center justify-center font-title-lg text-title-lg text-primary font-bold shadow-sm">
+                                            C
+                                        </div>
+                                        <div>
+                                            <div class="flex items-center gap-1">
+                                                <span
+                                                    class="font-title-md text-title-md text-on-surface leading-tight">Cognizant</span>
+                                                <span class="material-symbols-outlined text-surface-tint text-[16px]"
+                                                    title="Verified Recruiter">verified</span>
+                                            </div>
+                                            <p class="font-caption text-caption text-secondary">Bengaluru • Hybrid •
+                                                Full-Time</p>
+                                        </div>
+                                    </div>
+                                    <span
+                                        class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-caption text-caption font-medium">
+                                        Active
+                                    </span>
+                                </div>
+                                <!-- Review Tag -->
+                                <div
+                                    class="px-space-sm py-1 rounded bg-secondary-container text-on-secondary-fixed font-caption text-caption flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-[14px]">fact_check</span>
+                                    <span>Last reviewed by editorial desk: 25 Oct 2026</span>
+                                </div>
+                                <!-- Role Title -->
+                                <h3 class="font-title-lg text-title-lg text-on-surface leading-snug">
+                                    Graduate Trainee Engineer - Cloud Systems
+                                </h3>
+                                <!-- 2-Column Key-Value Metadata Grid -->
+                                <div
+                                    class="grid grid-cols-2 gap-x-space-md gap-y-space-sm p-space-md bg-surface-container-low rounded-lg text-on-surface">
+                                    <div>
+                                        <span class="font-caption text-caption text-secondary block">Eligibility</span>
+                                        <span class="font-label-md text-label-md font-semibold text-on-surface">B.E /
+                                            B.Tech (2026/27)</span>
+                                    </div>
+                                    <div>
+                                        <span class="font-caption text-caption text-secondary block">CTC Package</span>
+                                        <span class="font-label-md text-label-md font-semibold text-primary">₹4.2 - ₹5.0
+                                            LPA</span>
+                                    </div>
+                                    <div>
+                                        <span class="font-caption text-caption text-secondary block">Deadline</span>
+                                        <span class="font-label-md text-label-md font-semibold text-on-surface">15 Nov
+                                            2026</span>
+                                    </div>
+                                    <div>
+                                        <span class="font-caption text-caption text-secondary block">Disclosure</span>
+                                        <span class="font-label-md text-label-md text-secondary">By employer</span>
+                                    </div>
+                                </div>
+                                <!-- Tags -->
+                                <div class="flex flex-wrap gap-1.5">
+                                    <span
+                                        class="px-2 py-0.5 rounded bg-surface-container-high font-caption text-caption text-on-surface-variant font-medium">Cloud
+                                        Infrastructure</span>
+                                    <span
+                                        class="px-2 py-0.5 rounded bg-surface-container-high font-caption text-caption text-on-surface-variant font-medium">AWS
+                                        / Azure</span>
+                                </div>
+                            </div>
+                            <!-- Card Footer Action -->
+                            <div class="pt-space-md mt-space-md">
+                                <a class="w-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md py-space-sm px-space-md rounded-lg flex items-center justify-center gap-space-xs transition-colors shadow-sm"
+                                    href="#">
+                                    <span>View Details &amp; Apply</span>
+                                    <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+                                </a>
+                            </div>
+                        </article>
+                        <!-- CARD 2: Oracle India -->
+                        <article
+                            class="flex flex-col justify-between bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-all">
+                            <div class="space-y-space-md">
+                                <!-- Header: Monogram & Company Meta -->
+                                <div class="flex items-start justify-between gap-space-sm">
+                                    <div class="flex items-center gap-space-sm">
+                                        <div
+                                            class="w-11 h-11 rounded-lg bg-surface-container-high flex items-center justify-center font-title-lg text-title-lg text-primary font-bold shadow-sm">
+                                            O
+                                        </div>
+                                        <div>
+                                            <div class="flex items-center gap-1">
+                                                <span
+                                                    class="font-title-md text-title-md text-on-surface leading-tight">Oracle
+                                                    India</span>
+                                                <span class="material-symbols-outlined text-surface-tint text-[16px]"
+                                                    title="Verified Recruiter">verified</span>
+                                            </div>
+                                            <p class="font-caption text-caption text-secondary">Hyderabad • Hybrid</p>
+                                        </div>
+                                    </div>
+                                    <span
+                                        class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-caption text-caption font-medium">
+                                        Enterprise
+                                    </span>
+                                </div>
+                                <!-- Review Tag -->
+                                <div
+                                    class="px-space-sm py-1 rounded bg-secondary-container text-on-secondary-fixed font-caption text-caption flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-[14px]">fact_check</span>
+                                    <span>Last reviewed by editorial desk: 24 Oct 2026</span>
+                                </div>
+                                <!-- Role Title -->
+                                <h3 class="font-title-lg text-title-lg text-on-surface leading-snug">
+                                    Associate Software Engineer
+                                </h3>
+                                <!-- 2-Column Key-Value Metadata Grid -->
+                                <div
+                                    class="grid grid-cols-2 gap-x-space-md gap-y-space-sm p-space-md bg-surface-container-low rounded-lg text-on-surface">
+                                    <div>
+                                        <span class="font-caption text-caption text-secondary block">Eligibility</span>
+                                        <span class="font-label-md text-label-md font-semibold text-on-surface">B.Tech /
+                                            MCA (2026)</span>
+                                    </div>
+                                    <div>
+                                        <span class="font-caption text-caption text-secondary block">Salary
+                                            Guidance</span>
+                                        <span
+                                            class="font-label-md text-label-md font-semibold text-secondary">Undisclosed</span>
+                                    </div>
+                                    <div>
+                                        <span class="font-caption text-caption text-secondary block">Deadline</span>
+                                        <span class="font-label-md text-label-md font-semibold text-on-surface">20 Nov
+                                            2026</span>
+                                    </div>
+                                    <div>
+                                        <span class="font-caption text-caption text-secondary block">Source</span>
+                                        <span class="font-label-md text-label-md text-secondary">Oracle ATS
+                                            Direct</span>
+                                    </div>
+                                </div>
+                                <!-- Tags -->
+                                <div class="flex flex-wrap gap-1.5">
+                                    <span
+                                        class="px-2 py-0.5 rounded bg-surface-container-high font-caption text-caption text-on-surface-variant font-medium">Java</span>
+                                    <span
+                                        class="px-2 py-0.5 rounded bg-surface-container-high font-caption text-caption text-on-surface-variant font-medium">SQL
+                                        Database</span>
+                                    <span
+                                        class="px-2 py-0.5 rounded bg-surface-container-high font-caption text-caption text-on-surface-variant font-medium">Enterprise
+                                        Core</span>
+                                </div>
+                            </div>
+                            <!-- Card Footer Action -->
+                            <div class="pt-space-md mt-space-md">
+                                <a class="w-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md py-space-sm px-space-md rounded-lg flex items-center justify-center gap-space-xs transition-colors shadow-sm"
+                                    href="#">
+                                    <span>View Details &amp; Apply</span>
+                                    <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+                                </a>
+                            </div>
+                        </article>
+                        <!-- CARD 3: Zoho Corporation -->
+                        <article
+                            class="flex flex-col justify-between bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-all">
+                            <div class="space-y-space-md">
+                                <!-- Header: Monogram & Company Meta -->
+                                <div class="flex items-start justify-between gap-space-sm">
+                                    <div class="flex items-center gap-space-sm">
+                                        <div
+                                            class="w-11 h-11 rounded-lg bg-surface-container-high flex items-center justify-center font-title-lg text-title-lg text-primary font-bold shadow-sm">
+                                            Z
+                                        </div>
+                                        <div>
+                                            <div class="flex items-center gap-1">
+                                                <span
+                                                    class="font-title-md text-title-md text-on-surface leading-tight">Zoho
+                                                    Corporation</span>
+                                                <span class="material-symbols-outlined text-surface-tint text-[16px]"
+                                                    title="Verified Recruiter">verified</span>
+                                            </div>
+                                            <p class="font-caption text-caption text-secondary">Chennai • On-site</p>
+                                        </div>
+                                    </div>
+                                    <span
+                                        class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-caption text-caption font-medium">
+                                        Internship
+                                    </span>
+                                </div>
+                                <!-- Review Tag -->
+                                <div
+                                    class="px-space-sm py-1 rounded bg-secondary-container text-on-secondary-fixed font-caption text-caption flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-[14px]">fact_check</span>
+                                    <span>Last reviewed by editorial desk: 26 Oct 2026</span>
+                                </div>
+                                <!-- Role Title -->
+                                <h3 class="font-title-lg text-title-lg text-on-surface leading-snug">
+                                    Front-End Developer Intern (6 Months)
+                                </h3>
+                                <!-- 2-Column Key-Value Metadata Grid -->
+                                <div
+                                    class="grid grid-cols-2 gap-x-space-md gap-y-space-sm p-space-md bg-surface-container-low rounded-lg text-on-surface">
+                                    <div>
+                                        <span class="font-caption text-caption text-secondary block">Eligibility</span>
+                                        <span class="font-label-md text-label-md font-semibold text-on-surface">Any Grad
+                                            (2026, 2027)</span>
+                                    </div>
+                                    <div>
+                                        <span class="font-caption text-caption text-secondary block">Stipend</span>
+                                        <span class="font-label-md text-label-md font-semibold text-primary">₹25,000 /
+                                            month</span>
+                                    </div>
+                                    <div>
+                                        <span class="font-caption text-caption text-secondary block">Deadline</span>
+                                        <span class="font-label-md text-label-md font-semibold text-on-surface">10 Nov
+                                            2026</span>
+                                    </div>
+                                    <div>
+                                        <span class="font-caption text-caption text-secondary block">Conversion</span>
+                                        <span class="font-label-md text-label-md text-secondary">PPO Opportunity</span>
+                                    </div>
+                                </div>
+                                <!-- Tags -->
+                                <div class="flex flex-wrap gap-1.5">
+                                    <span
+                                        class="px-2 py-0.5 rounded bg-surface-container-high font-caption text-caption text-on-surface-variant font-medium">JavaScript
+                                        / React</span>
+                                    <span
+                                        class="px-2 py-0.5 rounded bg-surface-container-high font-caption text-caption text-on-surface-variant font-medium">CSS3
+                                        / DOM</span>
+                                </div>
+                            </div>
+                            <!-- Card Footer Action -->
+                            <div class="pt-space-md mt-space-md">
+                                <a class="w-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md py-space-sm px-space-md rounded-lg flex items-center justify-center gap-space-xs transition-colors shadow-sm"
+                                    href="#">
+                                    <span>View Details &amp; Apply</span>
+                                    <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+                                </a>
+                            </div>
+                        </article>
+                        <!-- CARD 4: Cisco Systems (Closing Soon Terracotta Accent) -->
+                        <article
+                            class="flex flex-col justify-between bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-all">
+                            <div class="space-y-space-md">
+                                <!-- Header: Monogram, Company & Urgency Badge -->
+                                <div class="flex items-start justify-between gap-space-sm">
+                                    <div class="flex items-center gap-space-sm">
+                                        <div
+                                            class="w-11 h-11 rounded-lg bg-surface-container-high flex items-center justify-center font-title-lg text-title-lg text-primary font-bold shadow-sm">
+                                            C
+                                        </div>
+                                        <div>
+                                            <div class="flex items-center gap-1">
+                                                <span
+                                                    class="font-title-md text-title-md text-on-surface leading-tight">Cisco
+                                                    Systems</span>
+                                                <span
+                                                    class="material-symbols-outlined text-surface-tint text-[16px]">verified</span>
+                                            </div>
+                                            <p class="font-caption text-caption text-secondary">Bengaluru / Remote
+                                                Option</p>
+                                        </div>
+                                    </div>
+                                    <span
+                                        class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-caption text-caption font-semibold">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></span>
+                                        Closing Soon • 31 Oct
+                                    </span>
+                                </div>
+                                <!-- Review Tag -->
+                                <div
+                                    class="px-space-sm py-1 rounded bg-secondary-container text-on-secondary-fixed font-caption text-caption flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-[14px]">fact_check</span>
+                                    <span>Last reviewed by editorial desk: 23 Oct 2026</span>
+                                </div>
+                                <!-- Role Title -->
+                                <h3 class="font-title-lg text-title-lg text-on-surface leading-snug">
+                                    Off-Campus SDE 1 Drive
+                                </h3>
+                                <!-- 2-Column Key-Value Metadata Grid -->
+                                <div
+                                    class="grid grid-cols-2 gap-x-space-md gap-y-space-sm p-space-md bg-surface-container-low rounded-lg text-on-surface">
+                                    <div>
+                                        <span class="font-caption text-caption text-secondary block">Eligibility</span>
+                                        <span class="font-label-md text-label-md font-semibold text-on-surface">2026
+                                            Grads (B.Tech/M.Tech)</span>
+                                    </div>
+                                    <div>
+                                        <span class="font-caption text-caption text-secondary block">CTC Package</span>
+                                        <span class="font-label-md text-label-md font-semibold text-primary">₹12.0 -
+                                            ₹14.5 LPA</span>
+                                    </div>
+                                    <div>
+                                        <span class="font-caption text-caption text-secondary block">Application
+                                            Deadline</span>
+                                        <span class="font-label-md text-label-md font-semibold text-error">31 Oct
+                                            2026</span>
+                                    </div>
+                                    <div>
+                                        <span class="font-caption text-caption text-secondary block">Test Mode</span>
+                                        <span class="font-label-md text-label-md text-secondary">Online
+                                            Assessment</span>
+                                    </div>
+                                </div>
+                                <!-- Tags -->
+                                <div class="flex flex-wrap gap-1.5">
+                                    <span
+                                        class="px-2 py-0.5 rounded bg-surface-container-high font-caption text-caption text-on-surface-variant font-medium">C++
+                                        / Java / Python</span>
+                                    <span
+                                        class="px-2 py-0.5 rounded bg-surface-container-high font-caption text-caption text-on-surface-variant font-medium">Data
+                                        Structures</span>
+                                </div>
+                            </div>
+                            <!-- Card Footer Action -->
+                            <div class="pt-space-md mt-space-md">
+                                <a class="w-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md py-space-sm px-space-md rounded-lg flex items-center justify-center gap-space-xs transition-colors shadow-sm"
+                                    href="#">
+                                    <span>View Details &amp; Apply</span>
+                                    <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+                                </a>
+                            </div>
+                        </article>
+                        <!-- CARD 5: Infosys -->
+                        <article
+                            class="flex flex-col justify-between bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-all">
+                            <div class="space-y-space-md">
+                                <!-- Header: Monogram & Company Meta -->
+                                <div class="flex items-start justify-between gap-space-sm">
+                                    <div class="flex items-center gap-space-sm">
+                                        <div
+                                            class="w-11 h-11 rounded-lg bg-surface-container-high flex items-center justify-center font-title-lg text-title-lg text-primary font-bold shadow-sm">
+                                            I
+                                        </div>
+                                        <div>
+                                            <div class="flex items-center gap-1">
+                                                <span
+                                                    class="font-title-md text-title-md text-on-surface leading-tight">Infosys</span>
+                                                <span
+                                                    class="material-symbols-outlined text-surface-tint text-[16px]">verified</span>
+                                            </div>
+                                            <p class="font-caption text-caption text-secondary">Pune / Mysuru • Hybrid
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <span
+                                        class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-caption text-caption font-medium">
+                                        National Drive
+                                    </span>
+                                </div>
+                                <!-- Review Tag -->
+                                <div
+                                    class="px-space-sm py-1 rounded bg-secondary-container text-on-secondary-fixed font-caption text-caption flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-[14px]">fact_check</span>
+                                    <span>Last reviewed by editorial desk: 22 Oct 2026</span>
+                                </div>
+                                <!-- Role Title -->
+                                <h3 class="font-title-lg text-title-lg text-on-surface leading-snug">
+                                    Systems Engineer Trainee
+                                </h3>
+                                <!-- 2-Column Key-Value Metadata Grid -->
+                                <div
+                                    class="grid grid-cols-2 gap-x-space-md gap-y-space-sm p-space-md bg-surface-container-low rounded-lg text-on-surface">
+                                    <div>
+                                        <span class="font-caption text-caption text-secondary block">Eligibility</span>
+                                        <span
+                                            class="font-label-md text-label-md font-semibold text-on-surface">B.E/B.Tech/MCA
+                                            (2026)</span>
+                                    </div>
+                                    <div>
+                                        <span class="font-caption text-caption text-secondary block">CTC Package</span>
+                                        <span class="font-label-md text-label-md font-semibold text-primary">₹3.6 - ₹4.0
+                                            LPA</span>
+                                    </div>
+                                    <div>
+                                        <span class="font-caption text-caption text-secondary block">Deadline</span>
+                                        <span class="font-label-md text-label-md font-semibold text-on-surface">12 Nov
+                                            2026</span>
+                                    </div>
+                                    <div>
+                                        <span class="font-caption text-caption text-secondary block">Model</span>
+                                        <span class="font-label-md text-label-md text-secondary">Pan-India Hiring</span>
+                                    </div>
+                                </div>
+                                <!-- Tags -->
+                                <div class="flex flex-wrap gap-1.5">
+                                    <span
+                                        class="px-2 py-0.5 rounded bg-surface-container-high font-caption text-caption text-on-surface-variant font-medium">Foundation
+                                        Training</span>
+                                    <span
+                                        class="px-2 py-0.5 rounded bg-surface-container-high font-caption text-caption text-on-surface-variant font-medium">Mysuru
+                                        Campus</span>
+                                </div>
+                            </div>
+                            <!-- Card Footer Action -->
+                            <div class="pt-space-md mt-space-md">
+                                <a class="w-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md py-space-sm px-space-md rounded-lg flex items-center justify-center gap-space-xs transition-colors shadow-sm"
+                                    href="#">
+                                    <span>View Details &amp; Apply</span>
+                                    <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+                                </a>
+                            </div>
+                        </article>
+                        <!-- CARD 6: Juspay Technologies -->
+                        <article
+                            class="flex flex-col justify-between bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-all">
+                            <div class="space-y-space-md">
+                                <!-- Header: Monogram & Company Meta -->
+                                <div class="flex items-start justify-between gap-space-sm">
+                                    <div class="flex items-center gap-space-sm">
+                                        <div
+                                            class="w-11 h-11 rounded-lg bg-surface-container-high flex items-center justify-center font-title-lg text-title-lg text-primary font-bold shadow-sm">
+                                            J
+                                        </div>
+                                        <div>
+                                            <div class="flex items-center gap-1">
+                                                <span
+                                                    class="font-title-md text-title-md text-on-surface leading-tight">Juspay
+                                                    Technologies</span>
+                                                <span
+                                                    class="material-symbols-outlined text-surface-tint text-[16px]">verified</span>
+                                            </div>
+                                            <p class="font-caption text-caption text-secondary">Bengaluru • On-site</p>
+                                        </div>
+                                    </div>
+                                    <span
+                                        class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-caption text-caption font-medium">
+                                        Challenge Drive
+                                    </span>
+                                </div>
+                                <!-- Review Tag -->
+                                <div
+                                    class="px-space-sm py-1 rounded bg-secondary-container text-on-secondary-fixed font-caption text-caption flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-[14px]">fact_check</span>
+                                    <span>Last reviewed by editorial desk: 26 Oct 2026</span>
+                                </div>
+                                <!-- Role Title -->
+                                <h3 class="font-title-lg text-title-lg text-on-surface leading-snug">
+                                    Associate Software Engineer (Backend)
+                                </h3>
+                                <!-- 2-Column Key-Value Metadata Grid -->
+                                <div
+                                    class="grid grid-cols-2 gap-x-space-md gap-y-space-sm p-space-md bg-surface-container-low rounded-lg text-on-surface">
+                                    <div>
+                                        <span class="font-caption text-caption text-secondary block">Eligibility</span>
+                                        <span class="font-label-md text-label-md font-semibold text-on-surface">2026 /
+                                            2027 Batches</span>
+                                    </div>
+                                    <div>
+                                        <span class="font-caption text-caption text-secondary block">CTC Package</span>
+                                        <span class="font-label-md text-label-md font-semibold text-primary">₹13.0 -
+                                            ₹17.0 LPA</span>
+                                    </div>
+                                    <div>
+                                        <span class="font-caption text-caption text-secondary block">Deadline</span>
+                                        <span class="font-label-md text-label-md font-semibold text-on-surface">18 Nov
+                                            2026</span>
+                                    </div>
+                                    <div>
+                                        <span class="font-caption text-caption text-secondary block">Format</span>
+                                        <span class="font-label-md text-label-md text-secondary">Hiring Challenge</span>
+                                    </div>
+                                </div>
+                                <!-- Tags -->
+                                <div class="flex flex-wrap gap-1.5">
+                                    <span
+                                        class="px-2 py-0.5 rounded bg-surface-container-high font-caption text-caption text-on-surface-variant font-medium">Functional
+                                        Programming</span>
+                                    <span
+                                        class="px-2 py-0.5 rounded bg-surface-container-high font-caption text-caption text-on-surface-variant font-medium">Haskell
+                                        / PureScript</span>
+                                </div>
+                            </div>
+                            <!-- Card Footer Action -->
+                            <div class="pt-space-md mt-space-md">
+                                <a class="w-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md py-space-sm px-space-md rounded-lg flex items-center justify-center gap-space-xs transition-colors shadow-sm"
+                                    href="#">
+                                    <span>View Details &amp; Apply</span>
+                                    <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+                                </a>
+                            </div>
+                        </article>
+                    </div>
+                    <!-- Footer Action & Sample Notice -->
+                    <div class="mt-space-xl flex flex-col items-center justify-center gap-space-xs">
+                        <a class="inline-flex items-center gap-space-xs px-space-xl py-space-md bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md rounded-lg shadow-sm transition-all"
+                            href="#">
+                            <span>View All Jobs</span>
+                            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                        </a>
+                        <p class="font-caption text-caption text-secondary mt-1">
+                            Sample listings shown for interface demonstration. Dates set to October 2026 reference
+                            period.
+                        </p>
+                    </div>
+                </div>
+            </section>
+            <!-- POPULAR CATEGORIES SECTION -->
+            <section class="w-full bg-surface-container-low py-space-xl">
+                <div class="max-w-[1200px] mx-auto px-margin">
+                    <!-- Section Header -->
+                    <div class="mb-space-lg">
+                        <span
+                            class="font-caption text-caption text-secondary uppercase font-semibold tracking-widest block mb-1">
+                            EXPLORE CAREER PATHWAYS
+                        </span>
+                        <h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">
+                            Popular Categories
+                        </h2>
+                    </div>
+                    <!-- 4-Column Horizontal Cards Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
+                        <!-- Category 1 -->
+                        <a class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
+                            href="#">
+                            <div>
+                                <div
+                                    class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-primary mb-space-md group-hover:bg-primary group-hover:text-on-primary transition-colors">
+                                    <span class="material-symbols-outlined text-[26px]">terminal</span>
+                                </div>
+                                <h3
+                                    class="font-title-lg text-title-lg text-on-surface group-hover:text-primary transition-colors mb-space-xs">
+                                    IT &amp; Software
+                                </h3>
+                                <p class="font-body-sm text-body-sm text-secondary leading-relaxed mb-space-md">
+                                    SDE, Web, Cloud &amp; QA roles across established enterprises.
+                                </p>
+                            </div>
+                            <div
+                                class="flex items-center justify-between pt-space-xs text-secondary font-label-sm text-label-sm">
+                                <span>84 curated listings</span>
+                                <span
+                                    class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                            </div>
+                        </a>
+                        <!-- Category 2 -->
+                        <a class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
+                            href="#">
+                            <div>
+                                <div
+                                    class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-primary mb-space-md group-hover:bg-primary group-hover:text-on-primary transition-colors">
+                                    <span class="material-symbols-outlined text-[26px]">school</span>
+                                </div>
+                                <h3
+                                    class="font-title-lg text-title-lg text-on-surface group-hover:text-primary transition-colors mb-space-xs">
+                                    Graduate Internships
+                                </h3>
+                                <p class="font-body-sm text-body-sm text-secondary leading-relaxed mb-space-md">
+                                    Direct stipend positions with documented PPO conversion paths.
+                                </p>
+                            </div>
+                            <div
+                                class="flex items-center justify-between pt-space-xs text-secondary font-label-sm text-label-sm">
+                                <span>38 curated listings</span>
+                                <span
+                                    class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                            </div>
+                        </a>
+                        <!-- Category 3 -->
+                        <a class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
+                            href="#">
+                            <div>
+                                <div
+                                    class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-primary mb-space-md group-hover:bg-primary group-hover:text-on-primary transition-colors">
+                                    <span class="material-symbols-outlined text-[26px]">hub</span>
+                                </div>
+                                <h3
+                                    class="font-title-lg text-title-lg text-on-surface group-hover:text-primary transition-colors mb-space-xs">
+                                    2026/2027 Drives
+                                </h3>
+                                <p class="font-body-sm text-body-sm text-secondary leading-relaxed mb-space-md">
+                                    National qualifiers, off-campus challenges, and bulk assessments.
+                                </p>
+                            </div>
+                            <div
+                                class="flex items-center justify-between pt-space-xs text-secondary font-label-sm text-label-sm">
+                                <span>26 curated listings</span>
+                                <span
+                                    class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                            </div>
+                        </a>
+                        <!-- Category 4 -->
+                        <a class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
+                            href="#">
+                            <div>
+                                <div
+                                    class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-primary mb-space-md group-hover:bg-primary group-hover:text-on-primary transition-colors">
+                                    <span class="material-symbols-outlined text-[26px]">laptop_mac</span>
+                                </div>
+                                <h3
+                                    class="font-title-lg text-title-lg text-on-surface group-hover:text-primary transition-colors mb-space-xs">
+                                    Remote Tech Roles
+                                </h3>
+                                <p class="font-body-sm text-body-sm text-secondary leading-relaxed mb-space-md">
+                                    Distributed positions open for graduates across India.
+                                </p>
+                            </div>
+                            <div
+                                class="flex items-center justify-between pt-space-xs text-secondary font-label-sm text-label-sm">
+                                <span>19 curated listings</span>
+                                <span
+                                    class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </section>
+            <!-- EDITORIAL VERIFICATION STANDARDS -->
+            <section class="w-full bg-surface py-space-xl">
+                <div class="max-w-[1200px] mx-auto px-margin">
+                    <!-- Section Header -->
+                    <div class="max-w-2xl mb-space-lg">
+                        <span
+                            class="font-caption text-caption text-secondary uppercase font-semibold tracking-widest block mb-1">
+                            INTEGRITY STANDARD
+                        </span>
+                        <h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight mb-space-xs">
+                            Editorial Verification Standards
+                        </h2>
+                        <p class="font-body-lg text-body-lg text-secondary">
+                            We review employer portal links and eligibility details before publishing, aiming to reduce
+                            misleading listings.
+                        </p>
+                    </div>
+                    <!-- 3-Column Verification Pillars -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter mb-space-lg">
+                        <!-- Pillar 1 -->
+                        <div
+                            class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+                            <div class="space-y-space-md">
+                                <div
+                                    class="w-10 h-10 rounded-lg bg-secondary-container text-on-secondary-fixed flex items-center justify-center font-title-lg text-title-lg font-bold">
+                                    1
+                                </div>
+                                <h3 class="font-title-lg text-title-lg text-on-surface">
+                                    Primary Source Direct Links Only
+                                </h3>
+                                <p class="font-body-md text-body-md text-secondary leading-relaxed">
+                                    Exclusively linking to official Workday, Greenhouse, Taleo, and corporate portal
+                                    endpoints. No affiliate resume middlemen or ad-walled redirect walls.
+                                </p>
+                            </div>
+                            <div
+                                class="pt-space-md text-surface-tint flex items-center gap-1 font-caption text-caption font-semibold uppercase">
+                                <span class="material-symbols-outlined text-[16px]">link</span>
+                                <span>Zero Intermediaries</span>
+                            </div>
+                        </div>
+                        <!-- Pillar 2 -->
+                        <div
+                            class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+                            <div class="space-y-space-md">
+                                <div
+                                    class="w-10 h-10 rounded-lg bg-secondary-container text-on-secondary-fixed flex items-center justify-center font-title-lg text-title-lg font-bold">
+                                    2
+                                </div>
+                                <h3 class="font-title-lg text-title-lg text-on-surface">
+                                    Explicit Batch &amp; Backlog Criteria
+                                </h3>
+                                <p class="font-body-md text-body-md text-secondary leading-relaxed">
+                                    Every card explicitly marks passing out year, cutoff percentages, and active
+                                    backlogs allowance so you avoid wasting application hours on disqualified
+                                    submissions.
+                                </p>
+                            </div>
+                            <div
+                                class="pt-space-md text-surface-tint flex items-center gap-1 font-caption text-caption font-semibold uppercase">
+                                <span class="material-symbols-outlined text-[16px]">checklist</span>
+                                <span>Precision Filters</span>
+                            </div>
+                        </div>
+                        <!-- Pillar 3 -->
+                        <div
+                            class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+                            <div class="space-y-space-md">
+                                <div
+                                    class="w-10 h-10 rounded-lg bg-secondary-container text-on-secondary-fixed flex items-center justify-center font-title-lg text-title-lg font-bold">
+                                    3
+                                </div>
+                                <h3 class="font-title-lg text-title-lg text-on-surface">
+                                    Manual Expiry Auditing
+                                </h3>
+                                <p class="font-body-md text-body-md text-secondary leading-relaxed">
+                                    Expired drives are archived promptly when employer application caps are reached or
+                                    verified deadlines close, preserving fresh results across all tags.
+                                </p>
+                            </div>
+                            <div
+                                class="pt-space-md text-surface-tint flex items-center gap-1 font-caption text-caption font-semibold uppercase">
+                                <span class="material-symbols-outlined text-[16px]">update</span>
+                                <span>Daily Reconciliation</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Legal / Editorial Note -->
+                    <div
+                        class="p-space-md bg-surface-container-low rounded-lg flex items-center justify-between text-secondary">
+                        <p class="font-caption text-caption">
+                            <strong class="text-on-surface">Notice:</strong> Independent editorial directory. Not
+                            affiliated with or endorsed by employers.
+                        </p>
+                        <a class="font-caption text-caption text-primary hover:underline font-semibold flex items-center gap-1"
+                            href="#">
+                            <span>Read Full Methodology</span>
+                            <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+                        </a>
+                    </div>
+                </div>
+            </section>
+            <!-- WHATSAPP DIGEST CALLOUT -->
+            <section class="w-full bg-surface pb-space-xl">
+                <div class="max-w-[1200px] mx-auto px-margin">
+                    <div
+                        class="bg-primary rounded-xl p-space-xl text-on-primary shadow-sm flex flex-col lg:flex-row items-center justify-between gap-space-lg">
+                        <div class="max-w-2xl space-y-space-xs text-center lg:text-left">
+                            <div
+                                class="inline-flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-caption text-caption uppercase tracking-wider font-semibold">
+                                <span class="material-symbols-outlined text-[14px]">notifications_active</span>
+                                <span>Real-time Recruitment Broadcast</span>
+                            </div>
+                            <h2 class="font-headline-lg text-headline-lg text-on-primary tracking-tight">
+                                FreshersOrbit Job Updates on WhatsApp
+                            </h2>
+                            <p class="font-body-md text-body-md text-on-primary-container leading-relaxed">
+                                Periodic digests of verified employer portal links as new listings are reviewed and
+                                published by our editorial desk. No spam, no forward chains.
+                            </p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-center gap-space-md w-full lg:w-auto">
+                            <a class="w-full sm:w-auto px-space-xl py-space-md bg-surface-container-lowest hover:bg-surface-bright text-on-surface font-label-md text-label-md rounded-lg flex items-center justify-center gap-space-sm transition-all shadow-sm"
+                                href="#">
+                                <span class="material-symbols-outlined text-[20px] text-surface-tint">chat</span>
+                                <span>Join WhatsApp Channel</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- CAREER & PLACEMENT GUIDES -->
+            <section class="w-full bg-surface-container-low py-space-xl">
+                <div class="max-w-[1200px] mx-auto px-margin">
+                    <!-- Section Header -->
+                    <div class="flex items-end justify-between pb-space-lg">
+                        <div>
+                            <span
+                                class="font-caption text-caption text-secondary uppercase font-semibold tracking-widest block mb-1">
+                                PLACEMENT INTELLIGENCE
+                            </span>
+                            <h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">
+                                Career &amp; Placement Guides
+                            </h2>
+                        </div>
+                        <a class="hidden sm:inline-flex items-center gap-1 text-primary hover:text-primary-container font-label-md text-label-md font-semibold transition-colors"
+                            href="#">
+                            <span>All Guides</span>
+                            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                        </a>
+                    </div>
+                    <!-- 3-Column Editorial Guides Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+                        <!-- Guide 1 -->
+                        <article
+                            class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+                            <div class="space-y-space-md">
+                                <div class="flex items-center justify-between text-secondary">
+                                    <span
+                                        class="px-2 py-0.5 rounded bg-surface-container-high font-caption text-caption text-on-surface-variant font-semibold">
+                                        TCS NQT BLUEPRINT
+                                    </span>
+                                    <span class="font-caption text-caption">8 min read</span>
+                                </div>
+                                <h3
+                                    class="font-title-lg text-title-lg text-on-surface group-hover:text-primary transition-colors leading-snug">
+                                    How to Prepare for TCS NQT 2026/2027
+                                </h3>
+                                <p class="font-body-md text-body-md text-secondary leading-relaxed">
+                                    Section-wise weightage breakdown, cognitive syllabus, and recurring pattern
+                                    questions from recent recruitment batches.
+                                </p>
+                            </div>
+                            <div class="pt-space-md mt-space-md">
+                                <a class="inline-flex items-center gap-1 text-primary font-label-md text-label-md font-semibold group-hover:underline"
+                                    href="#">
+                                    <span>Read Complete Guide</span>
+                                    <span
+                                        class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                                </a>
+                            </div>
+                        </article>
+                        <!-- Guide 2 -->
+                        <article
+                            class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+                            <div class="space-y-space-md">
+                                <div class="flex items-center justify-between text-secondary">
+                                    <span
+                                        class="px-2 py-0.5 rounded bg-surface-container-high font-caption text-caption text-on-surface-variant font-semibold">
+                                        FRESHER RESUME CHECKLIST
+                                    </span>
+                                    <span class="font-caption text-caption">5 min read</span>
+                                </div>
+                                <h3
+                                    class="font-title-lg text-title-lg text-on-surface group-hover:text-primary transition-colors leading-snug">
+                                    Fresher Resume Checklist Without Experience
+                                </h3>
+                                <p class="font-body-md text-body-md text-secondary leading-relaxed">
+                                    Structure academic capstone projects, open-source GitHub commits, and coursework to
+                                    reliably clear enterprise ATS filters.
+                                </p>
+                            </div>
+                            <div class="pt-space-md mt-space-md">
+                                <a class="inline-flex items-center gap-1 text-primary font-label-md text-label-md font-semibold group-hover:underline"
+                                    href="#">
+                                    <span>Read Complete Guide</span>
+                                    <span
+                                        class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                                </a>
+                            </div>
+                        </article>
+                        <!-- Guide 3 -->
+                        <article
+                            class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+                            <div class="space-y-space-md">
+                                <div class="flex items-center justify-between text-secondary">
+                                    <span
+                                        class="px-2 py-0.5 rounded bg-surface-container-high font-caption text-caption text-on-surface-variant font-semibold">
+                                        OFF-CAMPUS CODING
+                                    </span>
+                                    <span class="font-caption text-caption">11 min read</span>
+                                </div>
+                                <h3
+                                    class="font-title-lg text-title-lg text-on-surface group-hover:text-primary transition-colors leading-snug">
+                                    Cracking Off-Campus Coding Rounds
+                                </h3>
+                                <p class="font-body-md text-body-md text-secondary leading-relaxed">
+                                    Battle-tested test cases for HackerRank, Codility, and Mettl assessments with
+                                    typical time constraints and edge case patterns.
+                                </p>
+                            </div>
+                            <div class="pt-space-md mt-space-md">
+                                <a class="inline-flex items-center gap-1 text-primary font-label-md text-label-md font-semibold group-hover:underline"
+                                    href="#">
+                                    <span>Read Complete Guide</span>
+                                    <span
+                                        class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                                </a>
+                            </div>
+                        </article>
+                    </div>
+                    <!-- Mobile Link Fallback -->
+                    <div class="mt-space-md sm:hidden text-center">
+                        <a class="inline-flex items-center gap-1 text-primary font-label-md text-label-md font-semibold"
+                            href="#">
+                            <span>All Placement Guides</span>
+                            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                        </a>
+                    </div>
+                </div>
+            </section>
+            <!-- CLIENT-SIDE MICRO-INTERACTIONS SCRIPT -->
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    const chips = document.querySelectorAll('#quick-filter-chips .filter-chip');
+                    chips.forEach(chip => {
+                        chip.addEventListener('click', () => {
+                            chips.forEach(c => {
+                                c.classList.remove('bg-primary', 'text-on-primary');
+                                c.classList.add('bg-surface-container-lowest', 'text-on-surface-variant');
+                            });
+                            chip.classList.add('bg-primary', 'text-on-primary');
+                            chip.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant');
+                        });
+                    });
+                });
+            </script>
+        </div>
+    </main>
+    <footer class="w-full bg-surface-container-low border-t border-outline-variant mt-space-xl">
+        <div class="max-w-[1200px] mx-auto px-margin py-space-xl">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-xl mb-space-xl">
+                <div class="space-y-space-md">
+                    <div class="flex items-baseline gap-space-xs text-primary"><span
+                            class="font-headline-sm text-headline-sm tracking-tight text-primary">FreshersOrbit</span><span
+                            class="font-caption text-caption uppercase text-on-surface-variant tracking-wider font-semibold">India</span>
+                    </div>
+                    <p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">An editorial broadsheet
+                        curated for emerging talent, university graduates, and early-career jobseekers across India.
+                        Diligently verified, noise-free recruitment dispatching.</p>
+                    <div class="flex items-center gap-space-sm pt-space-xs"><span
+                            class="inline-flex items-center px-space-sm py-space-xs rounded bg-secondary-container text-on-secondary-fixed font-caption text-caption">Est.
+                            2024</span><span
+                            class="inline-flex items-center px-space-sm py-space-xs rounded bg-surface-container-high text-on-surface-variant font-caption text-caption">Pan-India
+                            Edition</span></div>
+                </div>
+                <div class="space-y-space-md">
+                    <h3 class="font-title-md text-title-md text-on-surface border-b border-outline-variant pb-space-xs">
+                        Categories</h3>
+                    <ul class="space-y-space-sm">
+                        <nav class="flex flex-col space-y-space-sm" data-active-classes="text-primary font-semibold"><a
+                                class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"
+                                data-path="it-and-software" href="#">IT &amp; Software Roles</a><a
+                                class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"
+                                data-path="internships" href="#">Summer &amp; Winter Internships</a><a
+                                class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"
+                                data-path="off-campus-drives" href="#">Off-Campus Mega Drives</a><a
+                                class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"
+                                data-path="core-engineering" href="#">Core Engineering Openings</a><a
+                                class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"
+                                data-path="career-guides" href="#">Interview &amp; Aptitude Guides</a></nav>
+                    </ul>
+                </div>
+                <div class="space-y-space-md">
+                    <h3 class="font-title-md text-title-md text-on-surface border-b border-outline-variant pb-space-xs">
+                        Editorial Standards</h3>
+                    <ul class="space-y-space-sm">
+                        <nav class="flex flex-col space-y-space-sm" data-active-classes="text-primary font-semibold"><a
+                                class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"
+                                data-path="verification-methodology" href="#">Verification Methodology</a><a
+                                class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"
+                                data-path="eligibility-criteria-policy" href="#">Eligibility Criteria Standards</a><a
+                                class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"
+                                data-path="anti-fraud-pledge" href="#">Zero Fee &amp; Anti-Fraud Pledge</a><a
+                                class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"
+                                data-path="corrections-policy" href="#">Corrections &amp; Updates Policy</a><a
+                                class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"
+                                data-path="recruiter-guidelines" href="#">Recruiter Guidelines</a></nav>
+                    </ul>
+                </div>
+                <div class="space-y-space-md">
+                    <h3 class="font-title-md text-title-md text-on-surface border-b border-outline-variant pb-space-xs">
+                        Trust &amp; Governance</h3>
+                    <ul class="space-y-space-sm">
+                        <nav class="flex flex-col space-y-space-sm" data-active-classes="text-primary font-semibold"><a
+                                class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"
+                                data-path="terms-of-service" href="#">Terms of Service</a><a
+                                class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"
+                                data-path="privacy-policy" href="#">Privacy Policy</a><a
+                                class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"
+                                data-path="report-listing" href="#">Report Malpractice / Inaccurate Listing</a><a
+                                class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"
+                                data-path="about-freshersorbit" href="#">About the Publication</a><a
+                                class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"
+                                data-path="editorial-team" href="#">Editorial Board &amp; Contact</a></nav>
+                    </ul>
+                </div>
+            </div>
+            <div
+                class="border-t border-outline-variant pt-space-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md">
+                <div class="font-caption text-caption text-on-surface-variant max-w-2xl leading-normal"><span
+                        class="font-semibold text-on-surface">Public Notice:</span> FreshersOrbit is an independent
+                    publication indexing public job notifications and campus hiring drives across India. We never
+                    solicit placement fees, application handling charges, or refundable security deposits. Verify
+                    official domain credentials before submitting personal transcripts.</div>
+                <div class="font-caption text-caption text-on-surface-variant whitespace-nowrap">© 2024 FreshersOrbit
+                    India. All rights reserved.</div>
+            </div>
+        </div>
+    </footer>
+</body>
+
+</html>
