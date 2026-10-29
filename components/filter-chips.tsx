@@ -1,14 +1,14 @@
 "use client";
 
-import { useState } from "react";
 import { SAMPLE_FILTERS } from "@/lib/sample-listings";
+import { useJobDiscovery } from "@/components/job-discovery";
 
 type FilterChipsProps = {
   layout?: "horizontal" | "stacked";
 };
 
 export function FilterChips({ layout = "horizontal" }: FilterChipsProps) {
-  const [selectedFilter, setSelectedFilter] = useState<string>("All Roles");
+  const { activeFilter, setActiveFilter } = useJobDiscovery();
   const isStacked = layout === "stacked";
 
   return (
@@ -19,7 +19,7 @@ export function FilterChips({ layout = "horizontal" }: FilterChipsProps) {
           : "no-scrollbar -mx-4 flex items-center gap-1.5 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
       }
       role="group"
-      aria-label="Filter roles by category"
+      aria-label="Filter roles by category or batch"
     >
       <span
         className={`text-[10px] font-semibold tracking-wider text-charcoal-muted uppercase ${
@@ -31,17 +31,17 @@ export function FilterChips({ layout = "horizontal" }: FilterChipsProps) {
       </span>
 
       {SAMPLE_FILTERS.map((label) => {
-        const isSelected = selectedFilter === label;
+        const isSelected = activeFilter === label;
         return (
           <button
             key={label}
             type="button"
-            onClick={() => setSelectedFilter(label)}
-            className={`rounded-md border px-3 py-1.5 text-xs transition-all ${
+            onClick={() => setActiveFilter(label)}
+            className={`rounded-md border px-3 py-1.5 text-xs transition-all cursor-pointer ${
               isStacked ? "w-full text-left" : "shrink-0"
             } ${
               isSelected
-                ? "border-forest/20 bg-forest text-white font-medium shadow-subtle sm:bg-forest"
+                ? "border-forest bg-forest text-white font-medium shadow-subtle"
                 : "border-sand bg-white font-normal text-charcoal hover:border-charcoal hover:bg-sand-light shadow-subtle"
             }`}
           >

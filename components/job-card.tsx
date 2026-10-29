@@ -1,6 +1,9 @@
+import Link from "next/link";
 import type { SampleListing } from "@/lib/sample-listings";
 
 export function JobCard({ listing }: { listing: SampleListing }) {
+  const jobUrl = `/jobs/${listing.slug}`;
+
   return (
     <article
       className="flex flex-col justify-between rounded-xl border border-sand bg-white p-4 sm:p-5 shadow-card transition-all hover:border-charcoal hover:shadow-paper"
@@ -79,9 +82,14 @@ export function JobCard({ listing }: { listing: SampleListing }) {
           </span>
         </div>
 
-        {/* Role Title */}
+        {/* Role Title with Link */}
         <h4 className="text-sm font-semibold text-charcoal leading-snug line-clamp-2 min-h-[2.5rem]">
-          {listing.title}
+          <Link
+            href={jobUrl}
+            className="hover:text-forest transition-colors"
+          >
+            {listing.title}
+          </Link>
         </h4>
 
         {/* 2-Column Key-Value Metadata Grid */}
@@ -133,11 +141,10 @@ export function JobCard({ listing }: { listing: SampleListing }) {
         </div>
       </div>
 
-      {/* Card Action Button */}
+      {/* Card Action Link to Detail Page */}
       <div className="mt-3.5 pt-3.5 border-t border-sand/60">
-        <a
-          href="#jobs"
-          title="Sample card for interface preview"
+        <Link
+          href={jobUrl}
           className="flex h-10 w-full items-center justify-center gap-1.5 rounded-md bg-forest px-4 text-xs font-medium text-white shadow-subtle hover:bg-forest-light active:bg-forest-dark transition-colors"
         >
           <span>View Details &amp; Apply</span>
@@ -155,7 +162,7 @@ export function JobCard({ listing }: { listing: SampleListing }) {
               strokeLinejoin="round"
             />
           </svg>
-        </a>
+        </Link>
       </div>
     </article>
   );
