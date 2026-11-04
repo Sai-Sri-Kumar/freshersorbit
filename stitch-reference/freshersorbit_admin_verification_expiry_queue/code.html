@@ -1,0 +1,391 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-surface-variant":"#424844","inverse-surface":"#2c322d","surface-container-lowest":"#ffffff","on-secondary":"#ffffff","primary-fixed":"#cce9d9","on-primary-fixed-variant":"#334c40","on-error-container":"#93000a","on-surface":"#171d19","on-primary":"#ffffff","error":"#ba1a1a","surface-container-low":"#eff5ee","surface-bright":"#f5fbf3","surface-tint":"#4a6457","on-error":"#ffffff","primary-container":"#243d32","surface-variant":"#dee4dd","on-tertiary-fixed-variant":"#733514","background":"#f5fbf3","inverse-on-surface":"#edf2eb","on-background":"#171d19","on-tertiary-fixed":"#351000","tertiary":"#411500","surface-container-highest":"#dee4dd","outline":"#727974","tertiary-fixed-dim":"#ffb694","primary-fixed-dim":"#b1cdbe","outline-variant":"#c2c8c3","on-primary-container":"#8ca899","secondary-container":"#dbe5d9","error-container":"#ffdad6","on-secondary-container":"#5d675d","on-tertiary":"#ffffff","on-primary-fixed":"#062016","surface-container":"#eaefe8","surface-dim":"#d6dcd4","surface":"#f5fbf3","secondary-fixed-dim":"#bfc9be","primary":"#0e271d","surface-container-high":"#e4eae2","inverse-primary":"#b1cdbe","secondary":"#576157","secondary-fixed":"#dbe5d9","tertiary-fixed":"#ffdbcc","on-secondary-fixed-variant":"#404940","on-secondary-fixed":"#151e16","on-tertiary-container":"#e08d65","tertiary-container":"#602707"},borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},spacing:{"space-xl":"2.5rem","space-md":"1rem","gutter":"1.5rem","space-sm":"0.5rem","space-xs":"0.25rem","space-lg":"1.5rem","margin-sm":"1rem","gutter-sm":"1rem","margin":"2rem"},fontFamily:{"title-lg":["Inter"],"title-md":["Inter"],"body-md":["Inter"],"body-sm":["Inter"],"display-hero":["Newsreader"],"label-sm":["Inter"],"body-lg":["Inter"],"headline-lg-mobile":["Newsreader"],"label-md":["Inter"],"headline-lg":["Newsreader"],"display-hero-mobile":["Newsreader"],"caption":["Inter"],"headline-md":["Newsreader"],"headline-sm":["Newsreader"]},fontSize:{"title-lg":["1.125rem",{"lineHeight":"1.625rem","letterSpacing":"-0.01em","fontWeight":"600"}],"title-md":["1rem",{"lineHeight":"1.5rem","fontWeight":"600"}],"body-md":["0.9375rem",{"lineHeight":"1.5rem","fontWeight":"400"}],"body-sm":["0.8125rem",{"lineHeight":"1.25rem","fontWeight":"400"}],"display-hero":["3.25rem",{"lineHeight":"3.75rem","letterSpacing":"-0.02em","fontWeight":"500"}],"label-sm":["0.75rem",{"lineHeight":"1rem","letterSpacing":"0.025em","fontWeight":"600"}],"body-lg":["1.125rem",{"lineHeight":"1.75rem","fontWeight":"400"}],"headline-lg-mobile":["1.75rem",{"lineHeight":"2.25rem","letterSpacing":"-0.01em","fontWeight":"500"}],"label-md":["0.875rem",{"lineHeight":"1.25rem","fontWeight":"500"}],"headline-lg":["2.25rem",{"lineHeight":"2.75rem","letterSpacing":"-0.015em","fontWeight":"500"}],"display-hero-mobile":["2.25rem",{"lineHeight":"2.75rem","letterSpacing":"-0.015em","fontWeight":"500"}],"caption":["0.6875rem",{"lineHeight":"0.875rem","letterSpacing":"0.04em","fontWeight":"500"}],"headline-md":["1.75rem",{"lineHeight":"2.25rem","letterSpacing":"-0.01em","fontWeight":"500"}],"headline-sm":["1.25rem",{"lineHeight":"1.75rem","fontWeight":"600"}]}}}};</script></head><body class="bg-surface font-body-md text-on-surface"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest border-r border-outline-variant z-50 flex flex-col justify-between"><div class="flex flex-col"><div class="h-16 px-space-lg flex items-center justify-between border-b border-outline-variant"><div class="flex items-baseline gap-space-xs"><span class="font-headline-sm text-headline-sm text-primary tracking-tight">FreshersOrbit</span><span class="font-caption text-caption uppercase text-on-surface-variant font-bold">CMS</span></div><span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded bg-surface-container text-on-surface-variant">v2.4</span></div><div class="p-space-md"><a class="flex items-center justify-center gap-space-sm w-full py-2.5 px-space-md rounded bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors shadow-[0_2px_0_0_#E9E4D9]" data-path="create-job" href="#"><span class="material-symbols-outlined text-[18px]">post_add</span><span class="">Create Job Dispatch</span></a></div><nav class="flex flex-col gap-1 px-space-md flex-1" data-active-classes="bg-primary-container text-on-primary font-semibold"><div class="px-space-sm pt-space-xs pb-1 font-caption text-caption uppercase tracking-wider text-secondary font-bold">Core Repository</div><a class="flex items-center justify-between px-space-sm py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors font-label-md text-label-md" data-path="overview" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="">Overview</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors font-label-md text-label-md" data-path="all-jobs" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">ballot</span><span class="">All Jobs</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors font-label-md text-label-md" data-path="published" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">verified</span><span class="">Published</span></div></a><a aria-current="page" class="flex items-center justify-between px-space-sm py-2 rounded transition-colors bg-primary-container text-on-primary font-semibold" data-path="needs-verification" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">pending_actions</span><span class="">Needs Verification</span></div><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-bold">5</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors font-label-md text-label-md" data-path="drafts" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">edit_document</span><span class="">Drafts</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors font-label-md text-label-md" data-path="closed-expired" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">archive</span><span class="">Closed / Expired</span></div></a><div class="px-space-sm pt-space-md pb-1 font-caption text-caption uppercase tracking-wider text-secondary font-bold">Taxonomy &amp; Configuration</div><a class="flex items-center justify-between px-space-sm py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors font-label-md text-label-md" data-path="categories" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">category</span><span class="">Categories</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors font-label-md text-label-md" data-path="settings" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">tune</span><span class="">Settings</span></div></a></nav></div><div class="p-space-md border-t border-outline-variant bg-surface-container-low"><div class="flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="flex flex-col"><span class="font-label-md text-label-md font-semibold text-on-surface leading-tight">Admin Desk</span><span class="font-caption text-caption text-secondary">Solo Operator</span></div></div><a class="text-secondary hover:text-error transition-colors p-1 rounded" data-path="login" href="#" title="Sign out"><span class="material-symbols-outlined text-[20px]">logout</span></a></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest border-b border-outline-variant z-40 px-space-lg flex items-center justify-between"><div class="flex items-center gap-space-md"><span class="font-caption text-caption uppercase tracking-wider px-2 py-1 rounded bg-secondary-container text-on-secondary-fixed-variant font-semibold border border-outline-variant">Editorial Admin Desk (IST)</span><div class="flex items-center gap-2 pl-space-sm"><span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span><span class="font-label-sm text-label-sm text-on-surface-variant">Environment: <strong class="font-semibold text-primary">Production Live</strong></span></div></div><div class="flex items-center gap-space-md"><div class="text-right pr-space-md border-r border-outline-variant hidden sm:block"><span class="block font-caption text-caption text-secondary uppercase">Broadcast Queue</span><span class="font-label-sm text-label-sm text-on-surface font-semibold">14 Active Batches</span></div><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><span class="font-label-md text-label-md text-on-surface hidden md:inline">Admin Desk</span></div></div></header><main class="relative pt-16 min-h-screen bg-surface px-space-lg py-space-xl"><div class="flex flex-col w-full">
+<!-- Top Headline & Editorial Context -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg mb-space-xl">
+<div>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-caption text-caption uppercase tracking-wider mb-space-xs">
+<span class="w-2 h-2 rounded-full bg-tertiary-container"></span>
+<span class="">Catalogue Quality Assurance · Priority Queue</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Verification &amp; Expiry Queue</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1 max-w-2xl">
+        Audit operational health, handle visitor reports, re-verify aging links, and process expired listings to ensure absolute confidence for campus graduates.
+      </p>
+</div>
+<!-- Quick Status Badge Cluster -->
+<div class="flex items-center gap-space-md self-start lg:self-auto bg-surface-container-low px-space-md py-space-sm rounded-xl shadow-sm">
+<div class="flex flex-col">
+<span class="font-caption text-caption uppercase text-secondary">Active Resolution SLA</span>
+<span class="font-title-md text-title-md text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[18px] text-tertiary">timer</span> 11h 24m remaining
+        </span>
+</div>
+<div class="w-px h-8 bg-surface-container-highest"></div>
+<div class="flex flex-col">
+<span class="font-caption text-caption uppercase text-secondary">Pending Flags</span>
+<span class="font-title-md text-title-md text-tertiary font-bold">18 Total</span>
+</div>
+</div>
+</div>
+<!-- Operational Health Metrics & Visual Spark -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-space-md mb-space-xl">
+<!-- Left Hero Banner -->
+<div class="md:col-span-8 bg-surface-container-lowest p-space-lg rounded-xl shadow-sm relative overflow-hidden flex flex-col justify-between">
+<div class="absolute right-0 top-0 translate-x-8 -translate-y-6 opacity-5 pointer-events-none text-primary">
+<span class="material-symbols-outlined text-[160px]">verified_user</span>
+</div>
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-md"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-secondary text-[16px]">flag</span><div class="flex flex-col"><span class="font-caption text-caption text-secondary">Flagged Link Reports</span><span class="font-label-md text-label-md text-on-surface font-semibold">2 Open</span></div></div><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-secondary text-[16px]">hourglass_bottom</span><div class="flex flex-col"><span class="font-caption text-caption text-secondary">Expiring &lt;24h</span><span class="font-label-md text-label-md text-tertiary-container font-semibold">3 Drives</span></div></div><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-secondary text-[16px]">schedule</span><div class="flex flex-col"><span class="font-caption text-caption text-secondary">Avg. Verification Turnaround</span><span class="font-label-md text-label-md text-on-surface font-semibold">4.2 Hours</span></div></div></div>
+<!-- Live Micro-metric Ribbon -->
+<div class="grid grid-cols-3 gap-space-md pt-space-md mt-space-md bg-surface-container-low/50 -mx-space-lg -mb-space-lg px-space-lg py-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[16px]">link</span>
+<div class="flex flex-col">
+<span class="font-caption text-caption text-secondary">Broken Webhooks</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">2 Detected</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[16px]">hourglass_bottom</span>
+<div class="flex flex-col">
+<span class="font-caption text-caption text-secondary">Expiring &lt;24h</span>
+<span class="font-label-md text-label-md text-tertiary-container font-semibold">3 Drives</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[16px]">schedule</span>
+<div class="flex flex-col">
+<span class="font-caption text-caption text-secondary">Avg. Resolution Speed</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">2.8 Hours</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right mini audit sparkline card -->
+<div class="md:col-span-4 bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between"><div class="flex items-center justify-between mb-space-xs"><span class="font-caption text-caption uppercase text-secondary font-bold">Weekly Audit Ledger</span><span class="font-label-sm text-label-sm text-primary font-semibold px-2 py-0.5 rounded bg-primary-fixed">Desk Solo</span></div><div><span class="font-headline-sm text-headline-sm text-primary">18 Items Reviewed</span><p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Manual inspection progress logged across active company portals this week.</p></div><div class="my-space-sm p-space-sm rounded bg-surface-container-low flex flex-col gap-1.5 border border-outline-variant"><div class="flex items-center justify-between text-body-sm"><span class="text-secondary font-medium">Turnaround Average</span><span class="font-semibold text-primary font-mono">4.2h</span></div><div class="flex items-center justify-between text-body-sm"><span class="text-secondary font-medium">Direct Endpoints Re-verified</span><span class="font-semibold text-on-surface font-mono">14 of 16</span></div><div class="flex items-center justify-between text-body-sm"><span class="text-secondary font-medium">Expired Transition SLA</span><span class="font-semibold text-primary font-mono">100% (&lt;15m)</span></div></div><div class="flex items-center justify-between text-on-surface-variant font-caption text-caption pt-1 border-t border-outline-variant"><span class="">Policy: FO-SOP-2026</span><span class="text-primary font-semibold flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-primary"></span> Audit Current</span></div></div>
+</div>
+<!-- Interactive Filter Tabs Bar -->
+<div class="bg-surface-container-lowest rounded-xl p-space-xs shadow-sm mb-space-lg flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex flex-wrap items-center gap-1" id="filterTabGroup"><button class="filter-tab px-space-md py-2 rounded font-label-md text-label-md text-on-surface-variant hover:bg-surface-container transition-colors flex items-center gap-space-xs" onclick="setFilter('all', this)"><span class="">All Flags</span><span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded-full bg-surface-container text-on-surface-variant font-semibold">18</span></button><button class="filter-tab px-space-md py-2 rounded font-label-md text-label-md bg-primary-container text-on-primary font-semibold transition-colors flex items-center gap-space-xs" onclick="setFilter('needs-verification', this)"><span class="">Needs Verification</span><span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded-full bg-primary text-on-primary font-bold">5</span></button><button class="filter-tab px-space-md py-2 rounded font-label-md text-label-md text-on-surface-variant hover:bg-surface-container transition-colors flex items-center gap-space-xs" onclick="setFilter('deadline-approaching', this)"><span class="">Deadline Approaching (&lt;48h)</span><span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded-full bg-secondary-container text-on-secondary-fixed-variant font-semibold">8</span></button><button class="filter-tab px-space-md py-2 rounded font-label-md text-label-md text-on-surface-variant hover:bg-surface-container transition-colors flex items-center gap-space-xs" onclick="setFilter('expired', this)"><span class="">Deadlines Passed / Expired</span><span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded-full bg-surface-container text-on-surface-variant font-semibold">3</span></button><button class="filter-tab px-space-md py-2 rounded font-label-md text-label-md text-on-surface-variant hover:bg-surface-container transition-colors flex items-center gap-space-xs" onclick="setFilter('link-reports', this)"><span class="">Link &amp; Redirect Issues</span><span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-bold">2</span></button></div>
+<div class="flex items-center gap-space-xs px-space-sm text-secondary font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[18px]">sort</span>
+<span class="">Severity &amp; Time Urgency</span>
+</div>
+</div>
+<!-- Queue Card Stream -->
+<div class="flex flex-col gap-space-md" id="queueList">
+<!-- Item 1: Visitor Report Broken ATS -->
+<article class="queue-item bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-shadow duration-200" data-category="link-reports needs-verification">
+<div class="flex flex-col lg:flex-row lg:items-start justify-between gap-space-md">
+<!-- Main Details -->
+<div class="flex-1">
+<div class="flex flex-wrap items-center gap-space-sm mb-space-xs">
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm px-2.5 py-1 rounded bg-tertiary-container text-on-tertiary font-bold uppercase tracking-wider">
+<span class="material-symbols-outlined text-[14px]">report_problem</span>
+              Visitor Report: Broken ATS Redirect
+            </span>
+<span class="font-caption text-caption text-secondary">Logged 3 hours ago · Priority Escalation</span>
+</div>
+<h2 class="font-title-lg text-title-lg text-primary hover:underline cursor-pointer">
+            Cognizant — Graduate Trainee Engineer (Cloud Systems)
+          </h2>
+<div class="flex flex-wrap items-center gap-x-space-md gap-y-1 mt-1 text-on-surface-variant font-body-sm text-body-sm">
+<span class="font-semibold text-on-surface">Company: Cognizant</span>
+<span class="text-secondary">•</span>
+<span class="">Category: Software &amp; Cloud</span>
+<span class="text-secondary">•</span>
+<span class="">Published: 25 Oct 2026</span>
+<span class="text-secondary">•</span>
+<span class="text-tertiary-container font-semibold">Taleo Portal</span>
+</div>
+<!-- Issue Note Box -->
+<div class="mt-space-md p-space-md rounded bg-surface-container-low text-on-surface flex flex-col sm:flex-row sm:items-start gap-space-md">
+<div class="p-1 rounded bg-surface-container text-tertiary shrink-0">
+<span class="material-symbols-outlined text-[20px]">feedback</span>
+</div>
+<div class="flex-1">
+<p class="font-body-md text-body-md font-medium text-on-surface">
+                Candidate report: "Candidate reported Taleo session timeout error 3 hours ago. Clicking 'Apply Now' triggers HTTP 403 or Session Expired loop on Cognizant portal."
+              </p>
+<div class="mt-1 font-caption text-caption font-mono text-secondary truncate">
+                Reported URL: https://cognizant.taleo.net/careersection/cts_india/jobdetail.ftl?job=0005193812
+              </div>
+</div>
+</div>
+<!-- Metadata Ribbon -->
+<div class="flex flex-wrap items-center gap-x-space-lg gap-y-space-xs mt-space-md pt-space-xs text-on-surface-variant font-body-sm text-body-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">verified</span>
+<span class="">Last Verified: <strong class="text-on-surface font-semibold">25 Oct 2026, 14:30 IST</strong> by Editorial Desk</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">lightbulb</span>
+<span class="">Recommended: <strong class="text-primary font-medium">Inspect destination URL and re-verify Taleo requisition.</strong></span>
+</div>
+</div>
+</div>
+<!-- Action Panel -->
+<div class="flex lg:flex-col items-center lg:items-end justify-between gap-space-sm pt-space-sm lg:pt-0 shrink-0"><a class="inline-flex items-center justify-center gap-1 px-space-md py-2 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors w-full sm:w-auto" href="https://cognizant.taleo.net" rel="noopener noreferrer" target="_blank"><span class="">Inspect Source Link</span><span class="material-symbols-outlined text-[16px]">open_in_new</span></a><div class="flex flex-wrap lg:flex-col gap-space-xs w-full sm:w-auto"><button class="px-space-md py-1.5 rounded bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors text-center" onclick="editListing('COG-912')">Edit Listing</button><button class="px-space-md py-1.5 rounded bg-primary-container text-on-primary hover:bg-primary font-label-md text-label-md transition-colors text-center shadow-sm" onclick="resolveItem(this)">Mark Resolved</button><button class="px-space-md py-1.5 rounded bg-surface-container-low hover:bg-error-container hover:text-on-error-container text-secondary font-label-md text-label-md transition-colors text-center" onclick="tempUnpublish(this)">Temporary Unpublish</button></div></div>
+</div>
+</article>
+<!-- Item 2: Application Deadline Approaching -->
+<article class="queue-item bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-shadow duration-200" data-category="deadline-approaching needs-verification"><div class="flex flex-col lg:flex-row lg:items-start justify-between gap-space-md"><div class="flex-1"><div class="flex flex-wrap items-center gap-space-sm mb-space-xs"><span class="inline-flex items-center gap-1 font-label-sm text-label-sm px-2.5 py-1 rounded bg-tertiary-fixed text-on-tertiary-fixed font-bold uppercase tracking-wider"><span class="material-symbols-outlined text-[14px]">alarm</span> Application Deadline Approaching (&lt;48h)</span><span class="font-caption text-caption text-secondary font-semibold">Expires: 31 Oct 2026, 23:59 IST</span></div><h2 class="font-title-lg text-title-lg text-primary hover:underline cursor-pointer">Cisco Systems — Off-Campus SDE 1 Drive (2026 Grads)</h2><div class="flex flex-wrap items-center gap-x-space-md gap-y-1 mt-1 text-on-surface-variant font-body-sm text-body-sm"><span class="font-semibold text-on-surface">Company: Cisco Systems</span><span class="text-secondary">•</span><span class="">Batch: 2026 Passing Out</span><span class="text-secondary">•</span><span class="">Locations: Bengaluru / Chennai</span><span class="text-secondary">•</span><span class="text-primary font-medium">18.5 LPA Package</span></div><div class="mt-space-md p-space-md rounded bg-surface-container-low text-on-surface flex flex-col sm:flex-row sm:items-start gap-space-md"><div class="p-1 rounded bg-surface-container text-on-secondary-fixed-variant shrink-0"><span class="material-symbols-outlined text-[20px]">notification_important</span></div><div class="flex-1"><p class="font-body-md text-body-md text-on-surface">Listed deadline expires in <strong>2 days</strong>. Candidate applications usually close early if applicant quota is reached. Check if Cisco Workday form is still accepting submissions.</p><p class="font-caption text-caption text-secondary mt-1"><strong class="text-on-surface">Mandatory Operator Rule:</strong> Administrator must inspect the employer's careers portal to confirm an official deadline extension before updating.</p></div></div><div class="flex flex-wrap items-center gap-x-space-lg gap-y-space-xs mt-space-md pt-space-xs text-on-surface-variant font-body-sm text-body-sm"><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-secondary">verified</span><span class="">Last Verified: <strong class="text-on-surface font-semibold">23 Oct 2026</strong> (3 days ago)</span></div><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-primary">lightbulb</span><span class="">Recommended: <strong class="text-primary font-medium">Check Cisco careers portal if form is still accepting applications.</strong></span></div></div></div><div class="flex lg:flex-col items-center lg:items-end justify-between gap-space-sm pt-space-sm lg:pt-0 shrink-0"><a class="inline-flex items-center justify-center gap-1 px-space-md py-2 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors w-full sm:w-auto" href="https://jobs.cisco.com" rel="noopener noreferrer" target="_blank"><span class="">Check Careers Page</span><span class="material-symbols-outlined text-[16px]">open_in_new</span></a><div class="flex flex-wrap lg:flex-col gap-space-xs w-full sm:w-auto"><button class="px-space-md py-1.5 rounded bg-primary-container text-on-primary hover:bg-primary font-label-md text-label-md transition-colors text-center shadow-sm" onclick="extendDeadlineModal('CISCO-2026')">Edit Deadline (Recheck Source)</button><button class="px-space-md py-1.5 rounded bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors text-center" onclick="markAsClosed(this)">Mark Closed</button><button class="px-space-md py-1.5 rounded bg-surface-container-low hover:bg-surface-container text-secondary font-label-md text-label-md transition-colors text-center" onclick="dismissItem(this)">Dismiss Warning</button></div></div></div></article>
+<!-- Item 3: Verification Stale (>10 Days) -->
+<article class="queue-item bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-shadow duration-200" data-category="needs-verification"><div class="flex flex-col lg:flex-row lg:items-start justify-between gap-space-md"><div class="flex-1"><div class="flex flex-wrap items-center gap-space-sm mb-space-xs"><span class="inline-flex items-center gap-1 font-label-sm text-label-sm px-2.5 py-1 rounded bg-secondary-container text-on-secondary-fixed-variant font-bold uppercase tracking-wider"><span class="material-symbols-outlined text-[14px]">history</span> Verification Stale (&gt;10 Days)</span><span class="font-caption text-caption text-secondary">Routine Health Schedule Flag</span></div><h2 class="font-title-lg text-title-lg text-primary hover:underline cursor-pointer">Oracle India — Associate Software Engineer</h2><div class="flex flex-wrap items-center gap-x-space-md gap-y-1 mt-1 text-on-surface-variant font-body-sm text-body-sm"><span class="font-semibold text-on-surface">Company: Oracle India</span><span class="text-secondary">•</span><span class="">Category: Software &amp; Cloud</span><span class="text-secondary">•</span><span class="">Published: 14 Oct 2026</span><span class="text-secondary">•</span><span class="">Requisition: #003949</span></div><div class="mt-space-md p-space-md rounded bg-surface-container-low text-on-surface flex flex-col sm:flex-row sm:items-start gap-space-md"><div class="p-1 rounded bg-surface-container text-secondary shrink-0"><span class="material-symbols-outlined text-[20px]">calendar_clock</span></div><div class="flex-1"><p class="font-body-md text-body-md text-on-surface">Last verified 14 Oct 2026 (12 days ago). Standard editorial policy requires systematic re-verification every 7–10 days for high-volume enterprise tech roles.</p><p class="font-caption text-caption text-secondary mt-1"><strong class="text-tertiary font-semibold">Notice:</strong> Opening or inspecting this audit record does NOT automatically mark it verified. The administrator must click "Record Verification Check" after verifying the Taleo endpoint.</p></div></div><div class="flex flex-wrap items-center gap-x-space-lg gap-y-space-xs mt-space-md pt-space-xs text-on-surface-variant font-body-sm text-body-sm"><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-tertiary">warning</span><span class="">Last Verified: <strong class="text-tertiary font-semibold">14 Oct 2026 (12 days ago)</strong></span></div><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-primary">lightbulb</span><span class="">Recommended: <strong class="text-primary font-medium">Verify job requisition 003949 still active on Oracle Taleo.</strong></span></div></div></div><div class="flex lg:flex-col items-center lg:items-end justify-between gap-space-sm pt-space-sm lg:pt-0 shrink-0"><button class="inline-flex items-center justify-center gap-1 px-space-md py-2 rounded bg-primary-container text-on-primary hover:bg-primary font-label-md text-label-md transition-colors w-full sm:w-auto shadow-sm" onclick="quickVerify(this)"><span class="material-symbols-outlined text-[16px]">check_circle</span><span class="">Record Verification Check (Today)</span></button><div class="flex flex-wrap lg:flex-col gap-space-xs w-full sm:w-auto"><button class="px-space-md py-1.5 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors text-center" onclick="openAuditModal('ORA-003949')">Open Full Audit</button><button class="px-space-md py-1.5 rounded bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors text-center" onclick="editListing('ORA-003949')">Edit Job</button></div></div></div></article>
+<!-- Item 4: Deadline Passed - Awaiting Archive -->
+<article class="queue-item bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-shadow duration-200" data-category="expired">
+<div class="flex flex-col lg:flex-row lg:items-start justify-between gap-space-md">
+<!-- Main Details -->
+<div class="flex-1">
+<div class="flex flex-wrap items-center gap-space-sm mb-space-xs">
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm px-2.5 py-1 rounded bg-inverse-surface text-inverse-on-surface font-bold uppercase tracking-wider">
+<span class="material-symbols-outlined text-[14px]">archive</span>
+              Deadline Passed — Awaiting Archive
+            </span>
+<span class="font-caption text-caption text-secondary">Passed on 25 Oct 2026</span>
+</div>
+<h2 class="font-title-lg text-title-lg text-primary hover:underline cursor-pointer">
+            Wipro Limited — Elite National Qualifier Drive (2026 Batch)
+          </h2>
+<div class="flex flex-wrap items-center gap-x-space-md gap-y-1 mt-1 text-on-surface-variant font-body-sm text-body-sm">
+<span class="font-semibold text-on-surface">Company: Wipro Limited</span>
+<span class="text-secondary">•</span>
+<span class="">Category: Off-Campus Drives</span>
+<span class="text-secondary">•</span>
+<span class="text-secondary">Status: Delisted from active catalog</span>
+</div>
+<!-- Issue Note Box -->
+<div class="mt-space-md p-space-md rounded bg-surface-container-low text-on-surface flex flex-col sm:flex-row sm:items-start gap-space-md">
+<div class="p-1 rounded bg-surface-container text-secondary shrink-0">
+<span class="material-symbols-outlined text-[20px]">event_busy</span>
+</div>
+<div class="flex-1">
+<p class="font-body-md text-body-md text-on-surface">
+                Listed deadline 25 Oct 2026 has passed. Listing currently suppressed from candidate-facing feeds and internal search, but requires formal archival or scheduled purge.
+              </p>
+</div>
+</div>
+<!-- Metadata Ribbon -->
+<div class="flex flex-wrap items-center gap-x-space-lg gap-y-space-xs mt-space-md pt-space-xs text-on-surface-variant font-body-sm text-body-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">verified</span>
+<span class="">Last Verified: <strong class="text-on-surface font-semibold">21 Oct 2026</strong></span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">lightbulb</span>
+<span class="">Recommended: <strong class="text-primary font-medium">Archive listing to prevent accidental republication.</strong></span>
+</div>
+</div>
+</div>
+<!-- Action Panel -->
+<div class="flex lg:flex-col items-center lg:items-end justify-between gap-space-sm pt-space-sm lg:pt-0 shrink-0"><button class="inline-flex items-center justify-center gap-1 px-space-md py-2 rounded bg-inverse-surface text-inverse-on-surface hover:bg-on-surface font-label-md text-label-md transition-colors w-full sm:w-auto shadow-sm" onclick="moveToArchive(this)"><span class="material-symbols-outlined text-[16px]">inventory_2</span><span class="">Move to Archived</span></button><div class="flex flex-wrap lg:flex-col gap-space-xs w-full sm:w-auto"><button class="px-space-md py-1.5 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors text-center" onclick="reopenDrive('WIPRO-ENQ')">Reopen with Verified Date</button><button class="px-space-md py-1.5 rounded bg-surface-container-low hover:bg-error-container hover:text-on-error-container text-error font-label-md text-label-md transition-colors text-center" onclick="deleteRecord(this)">Delete Draft Record</button></div></div>
+</div>
+</article>
+<!-- Item 5: Missing Degree or Batch Details -->
+<article class="queue-item bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-shadow duration-200" data-category="needs-verification">
+<div class="flex flex-col lg:flex-row lg:items-start justify-between gap-space-md">
+<!-- Main Details -->
+<div class="flex-1">
+<div class="flex flex-wrap items-center gap-space-sm mb-space-xs">
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm px-2.5 py-1 rounded bg-secondary-fixed text-on-secondary-fixed-variant font-bold uppercase tracking-wider">
+<span class="material-symbols-outlined text-[14px]">edit_note</span>
+              Missing Degree or Batch Details
+            </span>
+<span class="font-caption text-caption text-secondary">Incomplete Spec · Draft State</span>
+</div>
+<h2 class="font-title-lg text-title-lg text-primary hover:underline cursor-pointer">
+            Persistent Systems — Software Engineer Fresher
+          </h2>
+<div class="flex flex-wrap items-center gap-x-space-md gap-y-1 mt-1 text-on-surface-variant font-body-sm text-body-sm">
+<span class="font-semibold text-on-surface">Company: Persistent Systems</span>
+<span class="text-secondary">•</span>
+<span class="">Category: IT Jobs</span>
+<span class="text-secondary">•</span>
+<span class="text-error font-medium">Batch year unspecified</span>
+</div>
+<!-- Issue Note Box -->
+<div class="mt-space-md p-space-md rounded bg-surface-container-low text-on-surface flex flex-col sm:flex-row sm:items-start gap-space-md">
+<div class="p-1 rounded bg-surface-container text-secondary shrink-0">
+<span class="material-symbols-outlined text-[20px]">help_outline</span>
+</div>
+<div class="flex-1">
+<p class="font-body-md text-body-md text-on-surface">
+                Saved as draft with incomplete batch specification (2026 vs 2027 graduation year unclear from raw job poster). Requires degree branch checklist verification.
+              </p>
+</div>
+</div>
+<!-- Metadata Ribbon -->
+<div class="flex flex-wrap items-center gap-x-space-lg gap-y-space-xs mt-space-md pt-space-xs text-on-surface-variant font-body-sm text-body-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">schedule</span>
+<span class="">Last Verified: <strong class="text-secondary font-medium">Never (Draft Stage)</strong></span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">lightbulb</span>
+<span class="">Recommended: <strong class="text-primary font-medium">Complete eligibility fields before publishing.</strong></span>
+</div>
+</div>
+</div>
+<!-- Action Panel -->
+<div class="flex lg:flex-col items-center lg:items-end justify-between gap-space-sm pt-space-sm lg:pt-0 shrink-0"><button class="inline-flex items-center justify-center gap-1 px-space-md py-2 rounded bg-primary-container text-on-primary hover:bg-primary font-label-md text-label-md transition-colors w-full sm:w-auto shadow-sm" onclick="editListing('PER-2026')"><span class="material-symbols-outlined text-[16px]">edit</span><span class="">Complete Draft Eligibility</span></button><div class="flex flex-wrap lg:flex-col gap-space-xs w-full sm:w-auto"><button class="px-space-md py-1.5 rounded bg-surface-container-low hover:bg-error-container hover:text-on-error-container text-error font-label-md text-label-md transition-colors text-center" onclick="deleteRecord(this)">Dismiss Draft</button></div></div>
+</div>
+</article>
+</div>
+<!-- Editorial Guidelines Card (Ground standard) -->
+<section class="mt-space-xl bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
+<div class="flex flex-col md:flex-row md:items-start justify-between gap-space-lg">
+<div class="flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">policy</span>
+</div>
+<div>
+<span class="font-caption text-caption uppercase tracking-wider text-secondary font-bold">Standard Operating Procedure</span>
+<h3 class="font-headline-sm text-headline-sm text-primary tracking-tight mt-0.5">FreshersOrbit Verification Standard</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 max-w-xl">
+            Strict editorial diligence separates trusted guidance from generic scrape boards. Every operator conforms to three non-negotiable verification rules.
+          </p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="font-caption text-caption uppercase text-secondary">Document Ref:</span>
+<span class="font-mono text-body-sm px-2 py-1 rounded bg-surface-container font-semibold">FO-SOP-2026-v4</span>
+</div>
+</div>
+<!-- 3 Pillars Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md mt-space-lg"><div class="p-space-md rounded bg-surface-container-low flex flex-col justify-between border border-outline-variant"><div class="flex items-center gap-space-xs mb-2"><span class="w-6 h-6 rounded-full bg-primary text-on-primary font-caption text-caption font-bold flex items-center justify-center">1</span><span class="font-label-md text-label-md font-bold text-on-surface">Endpoint Authenticity</span></div><p class="font-body-sm text-body-sm text-on-surface-variant">Direct employer Workday, Taleo, Greenhouse, SuccessFactors, or official company subdomain only. <strong>0 third-party intermediaries</strong> or ad-monetized redirects permitted. Requisition links must be tested directly.</p></div><div class="p-space-md rounded bg-surface-container-low flex flex-col justify-between border border-outline-variant"><div class="flex items-center gap-space-xs mb-2"><span class="w-6 h-6 rounded-full bg-primary text-on-primary font-caption text-caption font-bold flex items-center justify-center">2</span><span class="font-label-md text-label-md font-bold text-on-surface">Expiry Preservation</span></div><p class="font-body-sm text-body-sm text-on-surface-variant">Timely archival upon deadline expiration. Deadlines that pass automatically suppress the public listing and trigger mandatory editorial archival within <strong>15 minutes</strong> to protect applicants.</p></div><div class="p-space-md rounded bg-surface-container-low flex flex-col justify-between border border-outline-variant"><div class="flex items-center gap-space-xs mb-2"><span class="w-6 h-6 rounded-full bg-primary text-on-primary font-caption text-caption font-bold flex items-center justify-center">3</span><span class="font-label-md text-label-md font-bold text-on-surface">Honest Manual SLA</span></div><p class="font-body-sm text-body-sm text-on-surface-variant">Broken links or dead apply buttons reported by students receive active human operator review within <strong>12 hours</strong> of receipt, ensuring zero stale or misleading listings remain live.</p></div></div>
+</section>
+<!-- Notification Toast for Client Interactions -->
+<div class="fixed bottom-6 right-6 max-w-md bg-inverse-surface text-inverse-on-surface px-space-md py-space-sm rounded-lg shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-space-sm z-50" id="toastNotification">
+<span class="material-symbols-outlined text-[20px] text-primary-fixed" id="toastIcon">check_circle</span>
+<span class="font-body-sm text-body-sm" id="toastMessage">Action completed successfully.</span>
+</div>
+</div>
+<script>
+  function showToast(message, icon = 'check_circle') {
+    const toast = document.getElementById('toastNotification');
+    const toastMsg = document.getElementById('toastMessage');
+    const toastIcon = document.getElementById('toastIcon');
+    if (!toast || !toastMsg) return;
+    toastMsg.innerText = message;
+    toastIcon.innerText = icon;
+    toast.classList.remove('opacity-0', 'pointer-events-none');
+    setTimeout(() => {
+      toast.classList.add('opacity-0', 'pointer-events-none');
+    }, 3500);
+  }
+
+  function setFilter(filterKey, clickedBtn) {
+    // Update active tab styles
+    const tabs = document.querySelectorAll('#filterTabGroup .filter-tab');
+    tabs.forEach(tab => {
+      tab.classList.remove('bg-primary-container', 'text-on-primary', 'font-semibold');
+      tab.classList.add('text-on-surface-variant', 'hover:bg-surface-container');
+    });
+
+    clickedBtn.classList.add('bg-primary-container', 'text-on-primary', 'font-semibold');
+    clickedBtn.classList.remove('text-on-surface-variant', 'hover:bg-surface-container');
+
+    // Filter items
+    const items = document.querySelectorAll('.queue-item');
+    items.forEach(item => {
+      const categories = item.getAttribute('data-category') || '';
+      if (filterKey === 'all') {
+        item.style.display = 'block';
+      } else if (categories.includes(filterKey)) {
+        item.style.display = 'block';
+      } else {
+        item.style.display = 'none';
+      }
+    });
+
+    showToast(`Showing filtered view: ${clickedBtn.querySelector('span').innerText}`);
+  }
+
+  function runScheduledCheck() {
+    const spinner = document.getElementById('checkSpinner');
+    const label = document.getElementById('checkBtnLabel');
+    const btn = document.getElementById('runCheckBtn');
+    
+    spinner.classList.add('animate-spin');
+    label.innerText = 'Scanning 1,516 Requisitions...';
+    btn.disabled = true;
+
+    setTimeout(() => {
+      spinner.classList.remove('animate-spin');
+      label.innerText = 'Run Scheduled ATS Link Check';
+      btn.disabled = false;
+      showToast('Automated check completed. 2 broken endpoints identified.', 'done_all');
+    }, 1800);
+  }
+
+  function resolveItem(btn) {
+    const card = btn.closest('.queue-item');
+    card.style.opacity = '0.4';
+    card.style.pointerEvents = 'none';
+    showToast('Taleo requisition re-verified and report marked resolved.', 'verified');
+  }
+
+  function tempUnpublish(btn) {
+    const card = btn.closest('.queue-item');
+    card.style.opacity = '0.3';
+    showToast('Listing temporarily unlisted from live catalog.', 'visibility_off');
+  }
+
+  function quickVerify(btn) {
+    const card = btn.closest('.queue-item');
+    btn.classList.remove('bg-primary-container', 'hover:bg-primary');
+    btn.classList.add('bg-primary-fixed', 'text-on-primary-fixed');
+    btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">verified</span> Verified Just Now';
+    btn.disabled = true;
+    showToast('Oracle listing verified active for next 7 days.', 'check_circle');
+  }
+
+  function markAsClosed(btn) {
+    const card = btn.closest('.queue-item');
+    card.style.opacity = '0.35';
+    showToast('Cisco listing marked closed and removed from student feeds.', 'alarm_off');
+  }
+
+  function dismissItem(btn) {
+    const card = btn.closest('.queue-item');
+    card.style.display = 'none';
+    showToast('Warning dismissed until next scheduled interval.', 'info');
+  }
+
+  function moveToArchive(btn) {
+    const card = btn.closest('.queue-item');
+    card.style.display = 'none';
+    showToast('Wipro drive moved to permanent historical archive.', 'inventory_2');
+  }
+
+  function deleteRecord(btn) {
+    if (confirm('Permanently delete this entry from the editorial queue?')) {
+      const card = btn.closest('.queue-item');
+      card.remove();
+      showToast('Record deleted from CMS repository.', 'delete');
+    }
+  }
+
+  function editListing(id) {
+    showToast(`Opening editorial editor for record ${id}...`, 'edit');
+  }
+
+  function extendDeadlineModal(id) {
+    const days = prompt("Extend deadline by how many days?", "3");
+    if (days) {
+      showToast(`Extended ${id} deadline by ${days} days. Audit log updated.`, 'update');
+    }
+  }
+
+  function reopenDrive(id) {
+    const newDate = prompt("Enter new drive deadline (YYYY-MM-DD):", "2026-11-15");
+    if (newDate) {
+      showToast(`Reopened ${id} with revised cutoff: ${newDate}`, 'event_available');
+    }
+  }
+
+  function openAuditModal(id) {
+    showToast(`Loading comprehensive historical crawl logs for ${id}...`, 'terminal');
+  }
+</script></main></div>
+
+</body></html>
