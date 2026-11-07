@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useMemo, useState, useEffect } from "react";
-import { SampleListing } from "@/lib/sample-listings";
+import { PublicListing } from "@/lib/public-listings";
 import { JobCard } from "@/components/job-card";
 
 type JobDiscoveryContextType = {
@@ -15,10 +15,10 @@ type JobDiscoveryContextType = {
   setSortBy: (sort: string) => void;
   resetFilters: () => void;
   isFiltered: boolean;
-  filteredListings: SampleListing[];
+  filteredListings: PublicListing[];
   totalCount: number;
   isLoading: boolean;
-  isFallback: boolean;
+  hasLoadError: boolean;
 };
 
 const JobDiscoveryContext = createContext<JobDiscoveryContextType | null>(null);
@@ -37,9 +37,9 @@ export function JobDiscoveryProvider({
   children: React.ReactNode;
 }) {
   // State for job listings (real or fallback)
-  const [listings, setListings] = useState<SampleListing[]>([]);
+  const [listings, setListings] = useState<PublicListing[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isFallback, setIsFallback] = useState(false);
+  const [hasLoadError, setHasLoadError] = useState(false);
 
   // Fetch jobs from Supabase on client mount
   useEffect(() => {
@@ -47,18 +47,10 @@ export function JobDiscoveryProvider({
       try {
         const { fetchJobs } = await import('@/lib/supabase/client');
         const data = await fetchJobs();
-        if (data && data.length > 0) {
-          setListings(data);
-        } else {
-          const { SAMPLE_LISTINGS } = await import('@/lib/sample-listings');
-          setListings(SAMPLE_LISTINGS);
-          setIsFallback(true);
-        }
+        setListings(data);
       } catch (e) {
         console.error('Error loading jobs:', e);
-        const { SAMPLE_LISTINGS } = await import('@/lib/sample-listings');
-        setListings(SAMPLE_LISTINGS);
-        setIsFallback(true);
+        setHasLoadError(true);
       } finally {
         setIsLoading(false);
       }
@@ -121,12 +113,6 @@ export function JobDiscoveryProvider({
             case "Graduate Internships":
               if (listing.category !== "internships" && listing.employmentType !== "Internship") return false;
               break;
-            case "2026 Batch":
-              if (!listing.batch.includes("2026")) return false;
-              break;
-            case "2027 Batch":
-              if (!listing.batch.includes("2027")) return false;
-              break;
             case "Remote Entry":
               if (listing.city !== "remote" && !listing.location.toLowerCase().includes("remote")) return false;
               break;
@@ -143,7 +129,7 @@ export function JobDiscoveryProvider({
           return da.localeCompare(db);
         }
         if (sortBy === "ctc") {
-          const parse = (val: string) => Number(val.replace(/[^0-9.]/g, ""));
+          const parse = (val: string) => Number(val.replace(/,/g, "").match(/[0-9]+(?:\.[0-9]+)?/)?.[0] ?? 0);
           return parse(b.compensationValue) - parse(a.compensationValue);
         }
         return 0;
@@ -164,7 +150,7 @@ export function JobDiscoveryProvider({
     filteredListings,
     totalCount: listings.length,
     isLoading,
-    isFallback,
+    hasLoadError,
   };
 
   return (
@@ -188,6 +174,8 @@ export function JobFeed() {
     activeFilter,
     sortBy,
     setSortBy,
+    isLoading,
+    hasLoadError,
   } = useJobDiscovery();
 
   return (
@@ -232,7 +220,7 @@ export function JobFeed() {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1 rounded-lg border border-sand bg-sand-light px-2.5 py-1.5 text-xs font-semibold text-terracotta hover:bg-white hover:border-terracotta transition-colors shadow-subtle"
+              className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-sand bg-sand-light px-2.5 py-1.5 text-xs font-semibold text-terracotta hover:bg-white hover:border-terracotta transition-colors shadow-subtle"
             >
               <svg
                 className="h-3 w-3"
@@ -249,7 +237,7 @@ export function JobFeed() {
           ) : null}
 
           {/* Desktop Sort Selector */}
-          <div className="hidden sm:flex items-center gap-1.5 rounded-lg border border-sand bg-white px-3 py-1.5 text-xs text-charcoal shadow-subtle">
+          <div className="hidden sm:flex min-h-11 items-center gap-1.5 rounded-lg border border-sand bg-white px-3 py-1.5 text-xs text-charcoal shadow-subtle">
             <svg
               className="h-3.5 w-3.5 text-charcoal-muted"
               fill="none"
@@ -278,7 +266,7 @@ export function JobFeed() {
           {/* Filter & Sort Button (Mobile) */}
           <a
             href="#search"
-            className="inline-flex sm:hidden items-center gap-1.5 rounded-lg border border-sand bg-white px-3 py-1.5 text-xs font-medium text-charcoal shadow-subtle hover:bg-sand-light active:bg-sand transition-colors"
+            className="inline-flex min-h-11 sm:hidden items-center gap-1.5 rounded-lg border border-sand bg-white px-3 py-1.5 text-xs font-medium text-charcoal shadow-subtle hover:bg-sand-light active:bg-sand transition-colors"
           >
             <svg
               className="h-3.5 w-3.5 text-forest"
@@ -324,7 +312,18 @@ export function JobFeed() {
       ) : null}
 
       {/* Grid of Results or Empty State */}
-      {filteredListings.length > 0 ? (
+      {isLoading ? (
+        <div role="status" aria-live="polite" className="rounded-xl border border-sand bg-white p-8 text-center text-sm text-charcoal-muted">
+          Loading current opportunities…
+        </div>
+      ) : hasLoadError ? (
+        <div role="alert" className="rounded-xl border border-sand bg-white p-8 text-center shadow-subtle">
+          <h3 className="font-serif text-lg font-medium text-charcoal mb-1">Opportunities are temporarily unavailable</h3>
+          <p className="mx-auto max-w-md text-xs sm:text-sm text-charcoal-muted leading-relaxed">
+            We couldn&apos;t load current listings. Please try again later.
+          </p>
+        </div>
+      ) : filteredListings.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6 items-stretch">
           {filteredListings.map((listing) => (
             <JobCard key={listing.id} listing={listing} />
@@ -356,7 +355,7 @@ export function JobFeed() {
             No matching opportunities found
           </h3>
           <p className="mx-auto max-w-md text-xs sm:text-sm text-charcoal-muted leading-relaxed mb-5">
-            We couldn&apos;t find any illustrative listings matching your search query or selected filters. Try broadening your keywords or resetting filters.
+            We couldn&apos;t find any current listings matching your search or selected filters. Try broadening your keywords or resetting filters.
           </p>
           <button
             type="button"

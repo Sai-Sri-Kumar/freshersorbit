@@ -1,7 +1,8 @@
 import Link from "next/link";
-import type { SampleListing } from "@/lib/sample-listings";
+import type { PublicListing } from "@/lib/public-listings";
+import { formatKolkataDate } from "@/lib/helpers/date";
 
-export function JobCard({ listing }: { listing: SampleListing }) {
+export function JobCard({ listing }: { listing: PublicListing }) {
   const jobUrl = `/jobs/${listing.slug}`;
 
   return (
@@ -65,11 +66,11 @@ export function JobCard({ listing }: { listing: SampleListing }) {
           {listing.highlighted ? (
             <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-terracotta/20 bg-terracotta-soft px-2.5 py-0.5 text-[10px] font-semibold text-terracotta-dark shadow-subtle">
               <span className="h-1.5 w-1.5 rounded-full bg-terracotta animate-pulse" />
-              Sample · Closing Soon
+              Closing Soon
             </span>
           ) : (
             <span className="inline-flex shrink-0 items-center rounded border border-sand bg-sand-light px-2 py-0.5 text-[10px] font-medium text-charcoal-muted">
-              {listing.badge || "Sample Card"}
+              {listing.badge || "Verified Posting"}
             </span>
           )}
         </div>
@@ -78,7 +79,7 @@ export function JobCard({ listing }: { listing: SampleListing }) {
         <div className="flex items-center gap-1.5 rounded border border-sage/20 bg-sage-light/70 px-2.5 py-1 text-[10px] font-medium text-sage">
           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sage" />
           <span className="truncate">
-            Last reviewed by editorial desk: {listing.reviewDate || "25 Oct 2026"}
+            Last reviewed by editorial desk: {listing.reviewDate || "Date not available"}
           </span>
         </div>
 
@@ -115,7 +116,7 @@ export function JobCard({ listing }: { listing: SampleListing }) {
               Deadline
             </dt>
             <dd className="text-[11px] font-semibold text-charcoal truncate">
-              {listing.deadline || "15 Nov 2026"}
+              {listing.deadline ? formatKolkataDate(listing.deadline) : "Not disclosed"}
             </dd>
           </div>
           <div>
@@ -123,7 +124,7 @@ export function JobCard({ listing }: { listing: SampleListing }) {
               Source
             </dt>
             <dd className="text-[11px] text-charcoal-muted truncate">
-              {listing.source || "Disclosed by employer"}
+              {listing.source || "Not disclosed"}
             </dd>
           </div>
         </dl>
@@ -145,7 +146,7 @@ export function JobCard({ listing }: { listing: SampleListing }) {
       <div className="mt-3.5 pt-3.5 border-t border-sand/60">
         <Link
           href={jobUrl}
-          className="flex h-10 w-full items-center justify-center gap-1.5 rounded-md bg-forest px-4 text-xs font-medium text-white shadow-subtle hover:bg-forest-light active:bg-forest-dark transition-colors"
+          className="flex h-11 w-full items-center justify-center gap-1.5 rounded-md bg-forest px-4 text-xs font-medium text-white shadow-subtle hover:bg-forest-light active:bg-forest-dark transition-colors"
         >
           <span>View Details &amp; Apply</span>
           <svg

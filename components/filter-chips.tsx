@@ -1,6 +1,6 @@
 "use client";
 
-import { SAMPLE_FILTERS } from "@/lib/sample-listings";
+import { QUICK_FILTERS } from "@/lib/public-listings";
 import { useJobDiscovery } from "@/components/job-discovery";
 
 type FilterChipsProps = {
@@ -30,14 +30,14 @@ export function FilterChips({ layout = "horizontal" }: FilterChipsProps) {
         <span className="hidden sm:inline">Quick Browse:</span>
       </span>
 
-      {SAMPLE_FILTERS.map((label) => {
+      {QUICK_FILTERS.map((label) => {
         const isSelected = activeFilter === label;
         return (
           <button
             key={label}
             type="button"
             onClick={() => setActiveFilter(label)}
-            className={`rounded-md border px-3 py-1.5 text-xs transition-all cursor-pointer ${
+            className={`min-h-11 rounded-md border px-3 py-1.5 text-xs transition-all cursor-pointer ${
               isStacked ? "w-full text-left" : "shrink-0"
             } ${
               isSelected

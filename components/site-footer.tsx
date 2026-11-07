@@ -1,27 +1,18 @@
 import { BrandMark } from "@/components/brand-mark";
 
 const CATEGORY_LINKS = [
-  { href: "#jobs", label: "IT & Software Roles" },
-  { href: "#jobs", label: "Summer & Winter Internships" },
-  { href: "#jobs", label: "Off-Campus Mega Drives" },
-  { href: "#jobs", label: "Core Engineering Openings" },
-  { href: "#guides", label: "Interview & Aptitude Guides" },
+  { href: "/#jobs", label: "IT & Software Roles" },
+  { href: "/#jobs", label: "Summer & Winter Internships" },
+  { href: "/#jobs", label: "Off-Campus Mega Drives" },
+  { href: "/#jobs", label: "Core Engineering Openings" },
 ] as const;
 
 const STANDARDS_LINKS = [
-  { href: "#editorial-standards", label: "Verification Methodology" },
-  { href: "#editorial-standards", label: "Eligibility Criteria Standards" },
-  { href: "#editorial-standards", label: "Zero Fee & Anti-Fraud Pledge" },
-  { href: "#editorial-standards", label: "Corrections & Updates Policy" },
-  { href: "#editorial-standards", label: "Recruiter Guidelines" },
-] as const;
-
-const TRUST_LINKS = [
-  { href: "#about", label: "Terms of Service" },
-  { href: "#about", label: "Privacy Policy" },
-  { href: "#about", label: "Report Malpractice / Inaccurate Listing" },
-  { href: "#about", label: "About the Publication" },
-  { href: "#about", label: "Editorial Board & Contact" },
+  { href: "/#editorial-standards", label: "Verification Methodology" },
+  { href: "/#editorial-standards", label: "Eligibility Criteria Standards" },
+  { href: "/#editorial-standards", label: "Zero Fee & Anti-Fraud Pledge" },
+  { href: "/#editorial-standards", label: "Corrections & Updates Policy" },
+  { href: "/#editorial-standards", label: "Recruiter Guidelines" },
 ] as const;
 
 export function SiteFooter() {
@@ -94,18 +85,9 @@ export function SiteFooter() {
             <h3 className="border-b border-sand pb-1 text-xs font-semibold uppercase tracking-wider text-charcoal">
               Trust &amp; Governance
             </h3>
-            <ul className="space-y-1.5 text-xs text-charcoal-muted">
-              {TRUST_LINKS.map((link) => (
-                <li key={link.label}>
-                  <a
-                    href={link.href}
-                    className="hover:text-forest transition-colors py-0.5 inline-block"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <p className="text-xs leading-relaxed text-charcoal-muted">
+              Job applications are handled on employer portals. FreshersOrbit does not collect application fees or process applications.
+            </p>
           </div>
         </div>
 

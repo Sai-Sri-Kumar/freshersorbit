@@ -1,0 +1,68 @@
+export type PublicListing = {
+  id: string;
+  slug: string;
+  company: string;
+  initial: string;
+  location: string;
+  city: "bengaluru" | "hyderabad" | "pune" | "chennai" | "remote" | "other";
+  employmentType: "Full-Time" | "Part-Time" | "Internship" | "Contract" | "Graduate Trainee" | "Off-Campus Drive";
+  category: "it-software" | "internships" | "drives" | "remote";
+  batch: string[];
+  title: string;
+  eligibility: string;
+  educationCutoff?: string;
+  backlogsAllowed?: string;
+  compensationLabel: string;
+  compensationValue: string;
+  compensationDetails?: string;
+  deadline?: string;
+  source?: string;
+  reviewDate?: string;
+  badge?: string;
+  tags: string[];
+  skills: string[];
+  description: string;
+  responsibilities?: string[];
+  selectionProcess?: string[];
+  officialApplicationUrl: string | null;
+  isOpen: boolean;
+  isVerified: boolean;
+  isIllustrative: boolean;
+  highlighted?: boolean;
+};
+
+/** Live public listings are loaded from Supabase; never substitute invented vacancies. */
+export const QUICK_FILTERS = [
+  "All Roles",
+  "IT & Software",
+  "Graduate Internships",
+  "Remote Entry",
+] as const;
+
+export const PUBLIC_CATEGORIES = [
+  {
+    id: "it-software",
+    title: "IT & Software",
+    description: "SDE, Web, Cloud & QA roles across established enterprises.",
+    icon: "code" as const,
+  },
+  {
+    id: "internships",
+    title: "Graduate Internships",
+    description: "Direct stipend positions with documented PPO conversion paths.",
+    icon: "briefcase" as const,
+  },
+  {
+    id: "drives",
+    title: "2026/2027 Drives",
+    description: "National qualifiers, off-campus challenges, and bulk assessments.",
+    icon: "megaphone" as const,
+  },
+  {
+    id: "remote",
+    title: "Remote Tech Roles",
+    description: "Distributed positions open for graduates across India.",
+    icon: "home" as const,
+  },
+] as const;
+

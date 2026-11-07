@@ -60,7 +60,7 @@ export function SearchForm() {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Job title, role, company, or tech stack..."
-          className="h-10 w-full rounded-md border border-sand bg-white py-2 pr-8 pl-9 text-xs text-charcoal placeholder:text-charcoal-muted/70 focus:outline-none focus:ring-1 focus:ring-forest focus:border-forest md:border-transparent md:bg-transparent md:text-sm md:h-11 transition-colors"
+          className="h-11 w-full rounded-md border border-sand bg-white py-2 pr-8 pl-9 text-xs text-charcoal placeholder:text-charcoal-muted/70 focus:outline-none focus:ring-1 focus:ring-forest focus:border-forest md:border-transparent md:bg-transparent md:text-sm transition-colors"
         />
         {searchQuery ? (
           <button
@@ -115,7 +115,7 @@ export function SearchForm() {
           name="location"
           value={locationFilter}
           onChange={(e) => setLocationFilter(e.target.value)}
-          className="h-10 w-full cursor-pointer bg-transparent text-xs text-charcoal focus:outline-none md:text-sm"
+          className="h-11 w-full cursor-pointer bg-transparent text-xs text-charcoal focus:outline-none md:text-sm"
         >
           <option value="all">All Locations / Pan-India</option>
           <option value="bengaluru">Bengaluru, KA</option>

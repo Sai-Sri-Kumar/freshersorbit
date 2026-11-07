@@ -18,7 +18,7 @@ const newsreader = Newsreader({
 export const metadata: Metadata = {
   title: "FreshersOrbit — Curated IT jobs and internships for Indian freshers",
   description:
-    "Independent editorial directory for early-career IT jobs and internships in India. This homepage preview uses illustrative sample cards, not live vacancies.",
+    "Independent directory for early-career IT jobs and internships in India, linking candidates to official employer application portals.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

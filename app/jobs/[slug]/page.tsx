@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-// Import Supabase fetch utility; fallback to sample listings if Supabase not configured
 import { fetchJobs } from "@/lib/supabase/client";
-import { SAMPLE_LISTINGS } from "@/lib/sample-listings";
 
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { formatKolkataDate } from "@/lib/helpers/date";
 export const dynamic = 'force-dynamic';
+const getPublicJobs = cache(fetchJobs);
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -18,9 +19,8 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const jobs = await fetchJobs();
-  const listings = jobs.length ? jobs : SAMPLE_LISTINGS;
-  const job = listings.find((j) => j.slug === slug);
+  const jobs = await getPublicJobs();
+  const job = jobs.find((j) => j.slug === slug);
 
   if (!job) {
     return {
@@ -31,15 +31,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: `${job.title} at ${job.company} — FreshersOrbit`,
-    description: `Illustrative preview of ${job.title} at ${job.company} (${job.location}) for ${job.eligibility}. Independent directory for Indian freshers.`,
+    description: `${job.title} at ${job.company} in ${job.location}. Eligibility: ${job.eligibility}. Independent directory for Indian freshers.`,
   };
 }
 
 export default async function JobDetailPage({ params }: Props) {
   const { slug } = await params;
-  const jobs = await fetchJobs();
-  const listings = jobs.length ? jobs : SAMPLE_LISTINGS;
-  const job = listings.find((j) => j.slug === slug);
+  const jobs = await getPublicJobs();
+  const job = jobs.find((j) => j.slug === slug);
 
   if (!job) {
     notFound();
@@ -47,30 +46,6 @@ export default async function JobDetailPage({ params }: Props) {
 
   return (
     <div className="flex min-h-full flex-1 flex-col bg-ivory">
-      {/* Top Editorial Notice Bar */}
-      <aside
-        aria-label="Reference Period Banner"
-        className="border-b border-forest/30 bg-forest-deep px-4 py-1.5 text-[11px] font-normal text-sand-light sm:px-6 lg:px-8"
-      >
-        <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2">
-            <span
-              className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-sage-soft"
-              aria-hidden="true"
-            />
-            <span className="font-medium tracking-tight text-white">
-              Reference Period: October 2026
-            </span>
-            <span className="hidden sm:inline text-sand-light/60">
-              • Curated Independent Directory
-            </span>
-          </div>
-          <span className="shrink-0 font-mono text-[10px] text-sand-light/75">
-            Directory v2.6
-          </span>
-        </div>
-      </aside>
-
       {/* Main Header */}
       <SiteHeader />
 
@@ -109,22 +84,6 @@ export default async function JobDetailPage({ params }: Props) {
 
         {/* Content Container */}
         <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
-          {/* Demonstration Notice Advisory */}
-          <div className="mb-6 rounded-lg border border-sand bg-white p-3.5 shadow-subtle flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sand-light font-bold text-forest text-xs">
-                i
-              </span>
-              <p className="text-charcoal leading-snug">
-                <strong className="font-semibold">Illustrative Sample Listing:</strong> This detail card is
-                presented for interface demonstration. It is not an active employer vacancy.
-              </p>
-            </div>
-            <span className="shrink-0 self-start sm:self-center inline-flex items-center rounded bg-sand-light border border-sand px-2 py-0.5 text-[10px] font-semibold text-charcoal-muted uppercase tracking-wider">
-              Preview Mode
-            </span>
-          </div>
-
           {/* Role Header Banner Card */}
           <header className="mb-8 rounded-xl border border-sand bg-white p-5 sm:p-6 lg:p-8 shadow-card">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-sand">
@@ -148,7 +107,7 @@ export default async function JobDetailPage({ params }: Props) {
                           clipRule="evenodd"
                         />
                       </svg>
-                      Verified Recruiter
+                      Verified Employer Posting
                     </span>
                   </div>
                   <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-medium tracking-tight text-charcoal leading-tight">
@@ -227,12 +186,12 @@ export default async function JobDetailPage({ params }: Props) {
                     d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
                   />
                 </svg>
-                <span>Batch: {job.batch.join(", ")}</span>
+                <span>Batch: {job.batch.length ? job.batch.join(", ") : "Not disclosed"}</span>
               </span>
 
               <span className="flex items-center gap-1.5 text-sage">
                 <span className="h-1.5 w-1.5 rounded-full bg-sage" />
-                <span>Reviewed: {job.reviewDate || "25 Oct 2026"}</span>
+                <span>Reviewed: {job.reviewDate || "Date not available"}</span>
               </span>
             </div>
           </header>
@@ -268,6 +227,7 @@ export default async function JobDetailPage({ params }: Props) {
               ) : null}
 
               {/* Skills & Competencies */}
+              {job.skills.length > 0 ? (
               <section className="rounded-xl border border-sand bg-white p-6 shadow-subtle space-y-3">
                 <h2 className="font-serif text-lg font-medium text-charcoal tracking-tight border-b border-sand pb-2">
                   Required Competencies &amp; Skills
@@ -283,6 +243,7 @@ export default async function JobDetailPage({ params }: Props) {
                   ))}
                 </div>
               </section>
+              ) : null}
 
               {/* Selection & Assessment Rounds */}
               {job.selectionProcess && job.selectionProcess.length > 0 ? (
@@ -351,10 +312,10 @@ export default async function JobDetailPage({ params }: Props) {
                       <svg className="h-4 w-4 text-charcoal-muted" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                       </svg>
-                      <span>Application Action Disabled (Sample)</span>
+                      <span>Application link unavailable</span>
                     </button>
                     <p className="text-[11px] text-charcoal-muted leading-snug">
-                      This listing is an illustrative preview. Live application actions are only enabled when a verified corporate career URL is active.
+                      An official application link is not available for this listing.
                     </p>
                   </div>
                 )}
@@ -371,7 +332,7 @@ export default async function JobDetailPage({ params }: Props) {
                       Target Batches
                     </dt>
                     <dd className="font-semibold text-charcoal mt-0.5">
-                      {job.batch.join(", ")} Passing Out
+                      {job.batch.length ? `${job.batch.join(", ")} Passing Out` : "Not disclosed"}
                     </dd>
                   </div>
                   <div>
@@ -425,7 +386,7 @@ export default async function JobDetailPage({ params }: Props) {
                       Application Deadline
                     </dt>
                     <dd className="font-semibold text-charcoal mt-0.5">
-                      {job.deadline || "Sample timeline"}
+                      {job.deadline ? formatKolkataDate(job.deadline) : "Not disclosed"}
                     </dd>
                   </div>
                   <div>
@@ -433,7 +394,7 @@ export default async function JobDetailPage({ params }: Props) {
                       Listing Source
                     </dt>
                     <dd className="text-charcoal mt-0.5">
-                      {job.source || "Disclosed by employer"}
+                      {job.source || "Not disclosed"}
                     </dd>
                   </div>
                 </dl>

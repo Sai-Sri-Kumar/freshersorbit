@@ -1,9 +1,9 @@
-import { SAMPLE_CATEGORIES } from "@/lib/sample-listings";
+import { PUBLIC_CATEGORIES } from "@/lib/public-listings";
 
 function CategoryIcon({
   icon,
 }: {
-  icon: (typeof SAMPLE_CATEGORIES)[number]["icon"];
+  icon: (typeof PUBLIC_CATEGORIES)[number]["icon"];
 }) {
   const paths = {
     code: "M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4",
@@ -37,9 +37,6 @@ export function CategoryGrid() {
             <span className="text-[10px] font-semibold tracking-wider text-charcoal-muted uppercase">
               Explore Career Pathways
             </span>
-            <span className="text-[10px] text-charcoal-muted">
-              Sample Curated Index
-            </span>
           </div>
           <h2
             id="categories-heading"
@@ -51,7 +48,7 @@ export function CategoryGrid() {
 
         {/* 2-col on Mobile, 4-col on Desktop */}
         <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4 lg:gap-6">
-          {SAMPLE_CATEGORIES.map((category) => (
+          {PUBLIC_CATEGORIES.map((category) => (
             <a
               key={category.id}
               href="#jobs"
@@ -79,8 +76,7 @@ export function CategoryGrid() {
                   {category.description}
                 </p>
               </div>
-              <div className="mt-3 flex items-center justify-between text-[11px] font-medium text-forest">
-                <span>{category.count}</span>
+              <div className="mt-3 flex items-center justify-end text-[11px] font-medium text-forest">
                 <span
                   aria-hidden="true"
                   className="transition-transform group-hover:translate-x-1"
