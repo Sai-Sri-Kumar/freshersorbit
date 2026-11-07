@@ -206,7 +206,7 @@ export default async function AdminDashboardOverviewPage() {
             {/* Quick Action Ribbon Buttons */}
             <div className="flex items-center gap-2.5 flex-wrap">
               <Link
-                href="/admin/verification"
+                href="/admin/verification-queue"
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-white border border-sand hover:border-charcoal hover:bg-sand-light transition-colors text-xs font-semibold text-charcoal shadow-subtle"
               >
                 <svg className="h-4 w-4 text-terracotta" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -580,7 +580,7 @@ export default async function AdminDashboardOverviewPage() {
                   </Link>
 
                   <Link
-                    href="/admin/verification"
+                    href="/admin/verification-queue"
                     className="flex items-center justify-between p-3 rounded-lg border border-sand bg-sand-light/40 hover:bg-white hover:border-forest transition-all group"
                   >
                     <div className="flex items-center gap-2.5">

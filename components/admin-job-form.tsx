@@ -256,7 +256,7 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
   };
 
   return (
-    <div className="flex flex-col w-full max-w-[1240px] mx-auto">
+    <div className="flex flex-col w-full max-w-full lg:max-w-[1240px] mx-auto">
       {/* Editorial Page Header: Three Distinct Horizontal Levels */}
       <header className="mb-6">
         {/* Level 1: Breadcrumb */}
@@ -615,7 +615,7 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
             e.preventDefault();
             handleSubmit();
           }}
-          className="max-w-[1240px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-6 pb-16"
+          className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 pb-16"
         >
           {/* MAIN COLUMN (8 cols): Structured Editorial Inputs */}
           <div className="lg:col-span-8 flex flex-col gap-6 min-w-0">
