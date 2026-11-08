@@ -1,4 +1,5 @@
 import { BrandMark } from "@/components/brand-mark";
+import Link from "next/link";
 
 const CATEGORY_LINKS = [
   { href: "/#jobs", label: "IT & Software Roles" },
@@ -13,6 +14,13 @@ const STANDARDS_LINKS = [
   { href: "/#editorial-standards", label: "Zero Fee & Anti-Fraud Pledge" },
   { href: "/#editorial-standards", label: "Corrections & Updates Policy" },
   { href: "/#editorial-standards", label: "Recruiter Guidelines" },
+] as const;
+
+const TRUST_LINKS = [
+  { href: "/about", label: "About Us" },
+  { href: "/contact", label: "Contact Us" },
+  { href: "/privacy", label: "Privacy Policy" },
+  { href: "/terms", label: "Terms & Conditions" },
 ] as const;
 
 export function SiteFooter() {
@@ -88,6 +96,20 @@ export function SiteFooter() {
             <p className="text-xs leading-relaxed text-charcoal-muted">
               Job applications are handled on employer portals. FreshersOrbit does not collect application fees or process applications.
             </p>
+            <nav aria-label="About, contact, privacy and terms">
+              <ul className="space-y-1.5 text-xs text-charcoal-muted">
+                {TRUST_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="inline-flex min-h-10 items-center py-1 hover:text-forest transition-colors"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
         </div>
 

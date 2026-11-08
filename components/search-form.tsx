@@ -10,6 +10,8 @@ export function SearchForm() {
     setSearchQuery,
     locationFilter,
     setLocationFilter,
+    employmentTypeFilter,
+    setEmploymentTypeFilter,
   } = useJobDiscovery();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -30,7 +32,7 @@ export function SearchForm() {
       role="search"
     >
       <p id={helpId} className="sr-only">
-        Search opportunities by job title, role, company, or skills.
+        Search by job title, role, company or skills, and filter by location or employment type.
       </p>
 
       {/* Primary Role/Skill Input */}
@@ -123,6 +125,37 @@ export function SearchForm() {
           <option value="pune">Pune, MH</option>
           <option value="chennai">Chennai, TN</option>
           <option value="remote">Remote / Flexible</option>
+        </select>
+      </div>
+
+      {/* Employment Type Selector */}
+      <div className="flex items-center gap-2 rounded-md bg-sand-light/50 px-3 py-1.5 md:bg-transparent md:px-2 md:py-0 md:w-56 shrink-0">
+        <svg
+          className="h-4 w-4 shrink-0 text-charcoal-muted"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" d="M20 7H4m13 5H7m9 5H9" />
+        </svg>
+        <label htmlFor="employment-type-select" className="sr-only">
+          Filter by employment type
+        </label>
+        <select
+          id="employment-type-select"
+          name="employment_type"
+          value={employmentTypeFilter}
+          onChange={(e) => setEmploymentTypeFilter(e.target.value as typeof employmentTypeFilter)}
+          className="h-11 w-full cursor-pointer bg-transparent text-xs text-charcoal focus:outline-none md:text-sm"
+        >
+          <option value="all">All Employment Types</option>
+          <option value="Full-Time">Full-time</option>
+          <option value="Part-Time">Part-time</option>
+          <option value="Internship">Internship</option>
+          <option value="Contract">Contract</option>
+          <option value="Graduate Trainee">Graduate Trainee</option>
         </select>
       </div>
 

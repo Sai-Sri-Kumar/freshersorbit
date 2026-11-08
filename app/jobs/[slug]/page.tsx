@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import { cache } from "react";
+import { cache, Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { fetchJobs } from "@/lib/supabase/client";
+import { fetchPublicJobBySlug } from "@/lib/supabase/client";
 
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { SimilarJobs, SimilarJobsLoading } from "@/components/similar-jobs";
 import { formatKolkataDate } from "@/lib/helpers/date";
 export const dynamic = 'force-dynamic';
-const getPublicJobs = cache(fetchJobs);
+const getPublicJob = cache(fetchPublicJobBySlug);
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -19,8 +20,7 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const jobs = await getPublicJobs();
-  const job = jobs.find((j) => j.slug === slug);
+  const job = await getPublicJob(slug);
 
   if (!job) {
     return {
@@ -37,8 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function JobDetailPage({ params }: Props) {
   const { slug } = await params;
-  const jobs = await getPublicJobs();
-  const job = jobs.find((j) => j.slug === slug);
+  const job = await getPublicJob(slug);
 
   if (!job) {
     notFound();
@@ -414,6 +413,10 @@ export default async function JobDetailPage({ params }: Props) {
           </div>
         </div>
       </main>
+
+      <Suspense fallback={<SimilarJobsLoading />}>
+        <SimilarJobs job={job} />
+      </Suspense>
 
       {/* Footer */}
       <SiteFooter />

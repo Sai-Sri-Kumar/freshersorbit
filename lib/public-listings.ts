@@ -31,6 +31,8 @@ export type PublicListing = {
   highlighted?: boolean;
 };
 
+export const PUBLIC_JOBS_PAGE_SIZE = 12;
+
 /** Live public listings are loaded from Supabase; never substitute invented vacancies. */
 export const QUICK_FILTERS = [
   "All Roles",

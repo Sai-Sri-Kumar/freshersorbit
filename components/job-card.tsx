@@ -121,6 +121,14 @@ export function JobCard({ listing }: { listing: PublicListing }) {
           </div>
           <div>
             <dt className="mb-0.5 block text-[10px] font-semibold tracking-wider text-charcoal-muted uppercase">
+              Employment Type
+            </dt>
+            <dd className="text-[11px] font-semibold text-charcoal truncate">
+              {listing.employmentType}
+            </dd>
+          </div>
+          <div>
+            <dt className="mb-0.5 block text-[10px] font-semibold tracking-wider text-charcoal-muted uppercase">
               Source
             </dt>
             <dd className="text-[11px] text-charcoal-muted truncate">

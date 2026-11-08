@@ -1,14 +1,23 @@
 "use client";
 
-import React, { createContext, useContext, useMemo, useState, useEffect } from "react";
-import { PublicListing } from "@/lib/public-listings";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { PUBLIC_JOBS_PAGE_SIZE, type PublicListing } from "@/lib/public-listings";
 import { JobCard } from "@/components/job-card";
+import type { JobDiscoveryFilters } from "@/lib/supabase/client";
+import type { RoleFamilyId } from "@/lib/role-matching";
+
+async function fetchJobPage(filters: JobDiscoveryFilters, offset: number) {
+  const { fetchPublicJobsPage } = await import("@/lib/supabase/client");
+  return fetchPublicJobsPage(filters, offset);
+}
 
 type JobDiscoveryContextType = {
   searchQuery: string;
   setSearchQuery: (query: string) => void;
   locationFilter: string;
   setLocationFilter: (location: string) => void;
+  employmentTypeFilter: "all" | PublicListing["employmentType"];
+  setEmploymentTypeFilter: (employmentType: "all" | PublicListing["employmentType"]) => void;
   activeFilter: string;
   setActiveFilter: (filter: string) => void;
   sortBy: string;
@@ -19,6 +28,11 @@ type JobDiscoveryContextType = {
   totalCount: number;
   isLoading: boolean;
   hasLoadError: boolean;
+  loadMore: () => Promise<void>;
+  retryInitialLoad: () => void;
+  isLoadingMore: boolean;
+  hasMore: boolean;
+  loadMoreError: boolean;
 };
 
 const JobDiscoveryContext = createContext<JobDiscoveryContextType | null>(null);
@@ -33,124 +47,154 @@ export function useJobDiscovery() {
 
 export function JobDiscoveryProvider({
   children,
+  roleFamilyId = null,
 }: {
   children: React.ReactNode;
+  roleFamilyId?: RoleFamilyId | null;
 }) {
-  // State for job listings (real or fallback)
+  // The browser holds only the requested page window; all filtering and sorting is applied by Supabase.
   const [listings, setListings] = useState<PublicListing[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [hasLoadError, setHasLoadError] = useState(false);
-
-  // Fetch jobs from Supabase on client mount
-  useEffect(() => {
-    async function load() {
-      try {
-        const { fetchJobs } = await import('@/lib/supabase/client');
-        const data = await fetchJobs();
-        setListings(data);
-      } catch (e) {
-        console.error('Error loading jobs:', e);
-        setHasLoadError(true);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-    load();
-  }, []);
+  const [loadingMoreQueryKey, setLoadingMoreQueryKey] = useState("");
+  const [hasMore, setHasMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState(false);
+  const [totalCount, setTotalCount] = useState(0);
+  const [nextOffset, setNextOffset] = useState(0);
+  const [loadedQueryKey, setLoadedQueryKey] = useState("");
+  const [refreshVersion, setRefreshVersion] = useState(0);
+  const requestIdRef = useRef(0);
+  const loadMoreLockRef = useRef<number | null>(null);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [locationFilter, setLocationFilter] = useState("all");
+  const [employmentTypeFilter, setEmploymentTypeFilter] = useState<"all" | PublicListing["employmentType"]>("all");
   const [activeFilter, setActiveFilter] = useState("All Roles");
   const [sortBy, setSortBy] = useState("newest");
+
+  const queryFilters = useMemo<JobDiscoveryFilters>(() => ({
+    searchQuery,
+    locationFilter,
+    employmentTypeFilter,
+    activeFilter,
+    sortBy,
+    roleFamilyId,
+  }), [searchQuery, locationFilter, employmentTypeFilter, activeFilter, sortBy, roleFamilyId]);
+  const queryKey = useMemo(() => JSON.stringify(queryFilters), [queryFilters]);
+
+  useEffect(() => {
+    const requestId = ++requestIdRef.current;
+    const currentQueryKey = queryKey;
+    loadMoreLockRef.current = null;
+
+    fetchJobPage(queryFilters, 0)
+      .then((page) => {
+        if (requestId !== requestIdRef.current) return;
+        setListings(page.jobs);
+        setTotalCount(page.count);
+        setNextOffset(page.jobs.length);
+        setHasMore(page.jobs.length < page.count);
+        setHasLoadError(false);
+        setLoadMoreError(false);
+        setLoadedQueryKey(currentQueryKey);
+      })
+      .catch((error: unknown) => {
+        if (requestId !== requestIdRef.current) return;
+        console.error("Error loading jobs:", error);
+        setListings([]);
+        setTotalCount(0);
+        setNextOffset(0);
+        setHasMore(false);
+        setHasLoadError(true);
+        setLoadMoreError(false);
+        setLoadedQueryKey(currentQueryKey);
+      })
+      .finally(() => {
+        if (requestId === requestIdRef.current) setIsLoading(false);
+      });
+
+    return () => {
+      if (requestId === requestIdRef.current) requestIdRef.current += 1;
+    };
+  }, [queryKey, queryFilters, refreshVersion]);
+
+  const loadMore = useCallback(async () => {
+    if (!hasMore || loadingMoreQueryKey === queryKey || loadMoreLockRef.current !== null || loadedQueryKey !== queryKey) return;
+    const requestId = requestIdRef.current;
+    const currentQueryKey = queryKey;
+    const offset = nextOffset;
+    loadMoreLockRef.current = requestId;
+    setLoadingMoreQueryKey(currentQueryKey);
+    setLoadMoreError(false);
+    try {
+      const page = await fetchJobPage(queryFilters, offset);
+      if (requestId !== requestIdRef.current) return;
+      setListings((current) => {
+        const knownIds = new Set(current.map((job) => job.id));
+        return [...current, ...page.jobs.filter((job) => !knownIds.has(job.id))];
+      });
+      const next = offset + page.jobs.length;
+      setNextOffset(next);
+      setTotalCount(page.count);
+      setHasMore(next < page.count);
+    } catch (error) {
+      if (requestId !== requestIdRef.current) return;
+      console.error("Error loading more jobs:", error);
+      setLoadMoreError(true);
+    } finally {
+      if (requestId === requestIdRef.current) setLoadingMoreQueryKey("");
+      if (loadMoreLockRef.current === requestId) loadMoreLockRef.current = null;
+    }
+  }, [hasMore, loadingMoreQueryKey, loadedQueryKey, queryKey, nextOffset, queryFilters]);
+
+  const retryInitialLoad = useCallback(() => {
+    setIsLoading(true);
+    setHasLoadError(false);
+    setRefreshVersion((current) => current + 1);
+  }, []);
 
   const isFiltered = useMemo(() => {
     return (
       searchQuery.trim().length > 0 ||
       locationFilter !== "all" ||
+      employmentTypeFilter !== "all" ||
       activeFilter !== "All Roles"
     );
-  }, [searchQuery, locationFilter, activeFilter]);
+  }, [searchQuery, locationFilter, employmentTypeFilter, activeFilter]);
 
   const resetFilters = () => {
     setSearchQuery("");
     setLocationFilter("all");
+    setEmploymentTypeFilter("all");
     setActiveFilter("All Roles");
     setSortBy("newest");
   };
 
-  const filteredListings = useMemo(() => {
-    return listings
-      .filter((listing) => {
-        // 1. Text Search Filter
-        if (searchQuery.trim().length > 0) {
-          const q = searchQuery.toLowerCase().trim();
-          const matchTitle = listing.title.toLowerCase().includes(q);
-          const matchCompany = listing.company.toLowerCase().includes(q);
-          const matchTags = listing.tags.some((t) => t.toLowerCase().includes(q));
-          const matchSkills = listing.skills.some((s) => s.toLowerCase().includes(q));
-          const matchEligibility = listing.eligibility.toLowerCase().includes(q);
-          const matchLocation = listing.location.toLowerCase().includes(q);
-          if (!matchTitle && !matchCompany && !matchTags && !matchSkills && !matchEligibility && !matchLocation) {
-            return false;
-          }
-        }
-        // 2. Location Filter
-        if (locationFilter !== "all") {
-          if (locationFilter === "remote") {
-            const isRemote = listing.city === "remote" || listing.location.toLowerCase().includes("remote");
-            if (!isRemote) return false;
-          } else {
-            const matchesCity = listing.city === locationFilter || listing.location.toLowerCase().includes(locationFilter);
-            if (!matchesCity) return false;
-          }
-        }
-        // 3. Category / Batch Filter Chips
-        if (activeFilter !== "All Roles") {
-          switch (activeFilter) {
-            case "IT & Software":
-              if (listing.category !== "it-software") return false;
-              break;
-            case "Graduate Internships":
-              if (listing.category !== "internships" && listing.employmentType !== "Internship") return false;
-              break;
-            case "Remote Entry":
-              if (listing.city !== "remote" && !listing.location.toLowerCase().includes("remote")) return false;
-              break;
-            default:
-              break;
-          }
-        }
-        return true;
-      })
-      .sort((a, b) => {
-        if (sortBy === "deadline") {
-          const da = a.deadline ?? "";
-          const db = b.deadline ?? "";
-          return da.localeCompare(db);
-        }
-        if (sortBy === "ctc") {
-          const parse = (val: string) => Number(val.replace(/,/g, "").match(/[0-9]+(?:\.[0-9]+)?/)?.[0] ?? 0);
-          return parse(b.compensationValue) - parse(a.compensationValue);
-        }
-        return 0;
-      });
-  }, [listings, searchQuery, locationFilter, activeFilter, sortBy]);
+  const isCurrentQueryLoaded = loadedQueryKey === queryKey;
+  const displayedListings = isCurrentQueryLoaded ? listings : [];
 
   const value = {
     searchQuery,
     setSearchQuery,
     locationFilter,
     setLocationFilter,
+    employmentTypeFilter,
+    setEmploymentTypeFilter,
     activeFilter,
     setActiveFilter,
     sortBy,
     setSortBy,
     resetFilters,
     isFiltered,
-    filteredListings,
-    totalCount: listings.length,
-    isLoading,
-    hasLoadError,
+    filteredListings: displayedListings,
+    totalCount: isCurrentQueryLoaded ? totalCount : 0,
+    isLoading: isLoading || !isCurrentQueryLoaded,
+    hasLoadError: isCurrentQueryLoaded && hasLoadError,
+    loadMore,
+    retryInitialLoad,
+    isLoadingMore: isCurrentQueryLoaded && loadingMoreQueryKey === queryKey,
+    hasMore: isCurrentQueryLoaded && hasMore,
+    loadMoreError: isCurrentQueryLoaded && loadMoreError,
   };
 
   return (
@@ -163,7 +207,7 @@ export function JobDiscoveryProvider({
 /**
  * Interactive Job Feed component rendered in the #jobs section.
  */
-export function JobFeed() {
+export function JobFeed({ heading = "Recently Reviewed Opportunities" }: { heading?: string }) {
   const {
     filteredListings,
     totalCount,
@@ -171,11 +215,17 @@ export function JobFeed() {
     resetFilters,
     searchQuery,
     locationFilter,
+    employmentTypeFilter,
     activeFilter,
     sortBy,
     setSortBy,
     isLoading,
     hasLoadError,
+    loadMore,
+    retryInitialLoad,
+    isLoadingMore,
+    hasMore,
+    loadMoreError,
   } = useJobDiscovery();
 
   return (
@@ -205,9 +255,9 @@ export function JobFeed() {
               id="jobs-heading"
               className="font-serif text-lg font-medium tracking-tight text-charcoal md:text-2xl lg:text-3xl"
             >
-              Recently Reviewed Opportunities
+              {heading}
             </h2>
-            <span className="text-xs font-medium text-charcoal-muted">
+            <span className="text-xs font-medium text-charcoal-muted" aria-live="polite">
               ({filteredListings.length} of {totalCount})
             </span>
           </div>
@@ -303,6 +353,11 @@ export function JobFeed() {
               Location: {locationFilter}
             </span>
           ) : null}
+          {employmentTypeFilter !== "all" ? (
+            <span className="inline-flex items-center gap-1 rounded bg-sand-light border border-sand px-2 py-0.5 text-[11px] text-charcoal">
+              Employment: {employmentTypeFilter}
+            </span>
+          ) : null}
           {activeFilter !== "All Roles" ? (
             <span className="inline-flex items-center gap-1 rounded bg-sand-light border border-sand px-2 py-0.5 text-[11px] text-charcoal">
               Category: {activeFilter}
@@ -322,6 +377,13 @@ export function JobFeed() {
           <p className="mx-auto max-w-md text-xs sm:text-sm text-charcoal-muted leading-relaxed">
             We couldn&apos;t load current listings. Please try again later.
           </p>
+          <button
+            type="button"
+            onClick={retryInitialLoad}
+            className="mt-4 inline-flex min-h-11 items-center justify-center rounded-md bg-forest px-5 py-2.5 text-xs font-semibold text-white shadow-subtle hover:bg-forest-light transition-colors"
+          >
+            Try again
+          </button>
         </div>
       ) : filteredListings.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6 items-stretch">
@@ -366,6 +428,36 @@ export function JobFeed() {
           </button>
         </div>
       )}
+
+      {!isLoading && !hasLoadError && filteredListings.length > 0 ? (
+        <div className="mt-6 flex flex-col items-center gap-3 text-center">
+          {loadMoreError ? (
+            <div role="alert" className="flex flex-col items-center gap-2 text-sm text-charcoal-muted sm:flex-row">
+              <span>More listings could not be loaded. Your current results are still available.</span>
+              <button
+                type="button"
+                onClick={loadMore}
+                className="inline-flex min-h-11 items-center justify-center rounded-md border border-sand bg-white px-4 py-2 text-xs font-semibold text-forest hover:bg-sand-light transition-colors"
+              >
+                Retry
+              </button>
+            </div>
+          ) : hasMore ? (
+            <button
+              type="button"
+              onClick={loadMore}
+              disabled={isLoadingMore}
+              className="inline-flex min-h-11 items-center justify-center rounded-md border border-sand bg-white px-5 py-2.5 text-xs font-semibold text-forest shadow-subtle hover:bg-sand-light transition-colors disabled:cursor-wait disabled:opacity-70"
+            >
+              {isLoadingMore ? "Loading more opportunities…" : `Load ${PUBLIC_JOBS_PAGE_SIZE} more opportunities`}
+            </button>
+          ) : (
+            <p role="status" className="text-xs text-charcoal-muted">
+              You&apos;re viewing all {totalCount} matching opportunities.
+            </p>
+          )}
+        </div>
+      ) : null}
     </div>
   );
 }
