@@ -24,7 +24,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-sand bg-ivory/95 backdrop-blur-md">
-      <div className="mx-auto flex h-14 lg:h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-14 lg:h-16 max-w-[1270px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {/* Brand */}
         <Link
           href="/"
@@ -36,7 +36,7 @@ export function SiteHeader() {
 
         {/* Desktop Primary Navigation */}
         <nav
-          className="hidden min-w-0 items-center gap-6 lg:flex"
+          className="hidden min-w-0 items-center gap-4 lg:flex xl:gap-6"
           aria-label="Primary"
         >
           {NAV_LINKS.map((link) => (
@@ -44,11 +44,10 @@ export function SiteHeader() {
               key={link.label}
               href={link.href}
               aria-current={link.href === "/" && pathname === "/" ? "page" : undefined}
-              className={`text-sm transition-colors py-1 ${
-                link.href === "/" && pathname === "/"
-                  ? "border-b-2 border-forest font-semibold text-forest"
-                  : "font-medium text-charcoal-muted hover:text-charcoal"
-              }`}
+              className={`text-sm transition-colors py-1 ${link.href === "/" && pathname === "/"
+                ? "border-b-2 border-forest font-semibold text-forest"
+                : "font-medium text-charcoal-muted hover:text-charcoal"
+                }`}
             >
               {link.label}
             </Link>
@@ -56,7 +55,7 @@ export function SiteHeader() {
         </nav>
 
         {/* Header Right Actions */}
-        <div className="flex shrink-0 items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-2.5 lg:hidden">
           {/* Mobile Search Jump */}
           <Link
             href="/#search"
@@ -135,11 +134,10 @@ export function SiteHeader() {
               <li key={link.label}>
                 <Link
                   href={link.href}
-                      className={`flex min-h-11 items-center rounded-md px-3 text-sm font-medium ${
-                    link.href === "/" && pathname === "/"
-                      ? "bg-sage-soft text-forest font-semibold"
-                      : "text-charcoal hover:bg-sand/60 hover:text-forest"
-                  }`}
+                  className={`flex min-h-11 items-center rounded-md px-3 text-sm font-medium ${link.href === "/" && pathname === "/"
+                    ? "bg-sage-soft text-forest font-semibold"
+                    : "text-charcoal hover:bg-sand/60 hover:text-forest"
+                    }`}
                   onClick={() => setOpen(false)}
                 >
                   {link.label}

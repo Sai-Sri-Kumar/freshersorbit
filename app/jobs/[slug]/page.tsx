@@ -3,32 +3,26 @@ import { cache, Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { fetchPublicJobBySlug } from "@/lib/supabase/client";
-
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SimilarJobs, SimilarJobsLoading } from "@/components/similar-jobs";
+import { ShareJobButton } from "@/components/share-job-button";
 import { formatKolkataDate } from "@/lib/helpers/date";
-export const dynamic = 'force-dynamic';
+
+export const dynamic = "force-dynamic";
 const getPublicJob = cache(fetchPublicJobBySlug);
 
-type Props = {
-  params: Promise<{ slug: string }>;
-};
-
-
-
+type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const job = await getPublicJob(slug);
-
   if (!job) {
     return {
       title: "Listing Not Found — FreshersOrbit",
       description: "The requested opportunity listing could not be found.",
     };
   }
-
   return {
     title: `${job.title} at ${job.company} — FreshersOrbit`,
     description: `${job.title} at ${job.company} in ${job.location}. Eligibility: ${job.eligibility}. Independent directory for Indian freshers.`,
@@ -38,389 +32,135 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function JobDetailPage({ params }: Props) {
   const { slug } = await params;
   const job = await getPublicJob(slug);
+  if (!job) notFound();
 
-  if (!job) {
-    notFound();
-  }
+  const canApply = Boolean(job.officialApplicationUrl && job.isOpen && !job.isIllustrative);
 
   return (
     <div className="flex min-h-full flex-1 flex-col bg-ivory">
-      {/* Main Header */}
       <SiteHeader />
-
       <main className="flex-grow">
-        {/* Navigation Breadcrumb Bar */}
-        <nav
-          aria-label="Breadcrumb"
-          className="border-b border-sand bg-sand-light/40 px-4 py-3 sm:px-6 lg:px-8"
-        >
+        <nav aria-label="Breadcrumb" className="border-b border-sand bg-sand-light/40 px-4 py-3 sm:px-6 lg:px-8">
           <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 text-xs">
-            <Link
-              href="/#jobs"
-              className="inline-flex items-center gap-1.5 font-semibold text-forest hover:underline"
-            >
-              <svg
-                className="h-3.5 w-3.5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-              </svg>
+            <Link href="/#jobs" className="inline-flex items-center gap-1.5 font-semibold text-forest hover:underline">
+              <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
               <span>Back to all opportunities</span>
             </Link>
-            <div className="hidden sm:flex items-center gap-1.5 text-charcoal-muted truncate">
-              <span>Opportunities</span>
-              <span>/</span>
-              <span className="truncate">{job.company}</span>
-              <span>/</span>
-              <span className="text-charcoal font-medium truncate">{job.title}</span>
+            <div className="hidden truncate sm:flex items-center gap-1.5 text-charcoal-muted">
+              <span>Opportunities</span><span>/</span><span className="truncate">{job.company}</span><span>/</span><span className="truncate font-medium text-charcoal">{job.title}</span>
             </div>
           </div>
         </nav>
 
-        {/* Content Container */}
-        <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
-          {/* Role Header Banner Card */}
-          <header className="mb-8 rounded-xl border border-sand bg-white p-5 sm:p-6 lg:p-8 shadow-card">
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-sand">
-              <div className="flex items-start gap-4">
-                <div
-                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-sand bg-sand-light text-xl font-bold text-forest shadow-subtle"
-                  aria-hidden="true"
-                >
-                  {job.initial}
-                </div>
-                <div>
-                  <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <span className="text-base font-semibold text-charcoal">
-                      {job.company}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-sage">
-                      <svg className="h-3.5 w-3.5 fill-current" viewBox="0 0 20 20" aria-label="Verified">
-                        <path
-                          fillRule="evenodd"
-                          d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                          clipRule="evenodd"
-                        />
-                      </svg>
-                      Verified Employer Posting
-                    </span>
+        <div className="mx-auto grid max-w-[1260px] grid-cols-1 items-start gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,7fr)_minmax(280px,3fr)] lg:gap-8 lg:px-8 lg:py-10">
+          <div className="min-w-0 space-y-5 sm:space-y-6">
+            {/* A. Job Overview */}
+            <header className="rounded-2xl border border-sand bg-white p-5 shadow-card sm:p-7 lg:p-8">
+              <div className="flex flex-col gap-4 border-b border-sand pb-5 sm:flex-row sm:items-start sm:justify-between">
+                <div className="flex min-w-0 items-start gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-sand bg-sand-light text-lg font-bold text-forest" aria-hidden="true">{job.initial}</div>
+                  <div className="min-w-0">
+                    <p className="mb-1 break-words text-sm font-semibold text-charcoal">{job.company}</p>
+                    <h1 className="break-words font-serif text-3xl font-medium leading-tight tracking-tight text-charcoal sm:text-4xl">{job.title}</h1>
                   </div>
-                  <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-medium tracking-tight text-charcoal leading-tight">
-                    {job.title}
-                  </h1>
                 </div>
-              </div>
-
-              {job.highlighted ? (
-                <span className="inline-flex items-center gap-1.5 self-start rounded-full border border-terracotta/20 bg-terracotta-soft px-3 py-1 text-xs font-semibold text-terracotta-dark shadow-subtle">
-                  <span className="h-2 w-2 rounded-full bg-terracotta animate-pulse" />
-                  Closing Soon
-                </span>
-              ) : (
-                <span className="inline-flex items-center self-start rounded-md border border-sand bg-sand-light px-2.5 py-1 text-xs font-medium text-charcoal-muted">
-                  {job.badge || "Verified Posting"}
-                </span>
-              )}
-            </div>
-
-            {/* Quick Metadata Ribbons */}
-            <div className="pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-charcoal-muted">
-              <span className="flex items-center gap-1.5">
-                <svg
-                  className="h-4 w-4 text-charcoal-muted"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                  />
-                </svg>
-                <strong className="text-charcoal font-medium">{job.location}</strong>
-              </span>
-
-              <span className="flex items-center gap-1.5">
-                <svg
-                  className="h-4 w-4 text-charcoal-muted"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                  />
-                </svg>
-                <span>{job.employmentType}</span>
-              </span>
-
-              <span className="flex items-center gap-1.5">
-                <svg
-                  className="h-4 w-4 text-charcoal-muted"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                  />
-                </svg>
-                <span>Batch: {job.batch.length ? job.batch.join(", ") : "Not disclosed"}</span>
-              </span>
-
-              <span className="flex items-center gap-1.5 text-sage">
-                <span className="h-1.5 w-1.5 rounded-full bg-sage" />
-                <span>Reviewed: {job.reviewDate || "Date not available"}</span>
-              </span>
-            </div>
-          </header>
-
-          {/* 2-Column Broadsheet Layout (Desktop 8 / 4) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Main Column: Specifications, Overview, Responsibilities, Selection */}
-            <div className="lg:col-span-8 space-y-6">
-              {/* Role Overview */}
-              <section className="rounded-xl border border-sand bg-white p-6 shadow-subtle space-y-3">
-                <h2 className="font-serif text-lg font-medium text-charcoal tracking-tight border-b border-sand pb-2">
-                  Role Overview
-                </h2>
-                <p className="text-xs sm:text-sm text-charcoal-muted leading-relaxed">
-                  {job.description}
-                </p>
-              </section>
-
-              {/* Responsibilities */}
-              {job.responsibilities && job.responsibilities.length > 0 ? (
-                <section className="rounded-xl border border-sand bg-white p-6 shadow-subtle space-y-3">
-                  <h2 className="font-serif text-lg font-medium text-charcoal tracking-tight border-b border-sand pb-2">
-                    Key Responsibilities
-                  </h2>
-                  <ul className="space-y-2 text-xs sm:text-sm text-charcoal-muted list-disc pl-5">
-                    {job.responsibilities.map((resp, i) => (
-                      <li key={i} className="leading-relaxed">
-                        {resp}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ) : null}
-
-              {/* Skills & Competencies */}
-              {job.skills.length > 0 ? (
-              <section className="rounded-xl border border-sand bg-white p-6 shadow-subtle space-y-3">
-                <h2 className="font-serif text-lg font-medium text-charcoal tracking-tight border-b border-sand pb-2">
-                  Required Competencies &amp; Skills
-                </h2>
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {job.skills.map((skill) => (
-                    <span
-                      key={skill}
-                      className="rounded-md border border-sand bg-sand-light px-3 py-1 text-xs font-medium text-charcoal shadow-subtle"
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </section>
-              ) : null}
-
-              {/* Selection & Assessment Rounds */}
-              {job.selectionProcess && job.selectionProcess.length > 0 ? (
-                <section className="rounded-xl border border-sand bg-white p-6 shadow-subtle space-y-3">
-                  <h2 className="font-serif text-lg font-medium text-charcoal tracking-tight border-b border-sand pb-2">
-                    Selection &amp; Evaluation Process
-                  </h2>
-                  <ol className="space-y-3 text-xs sm:text-sm text-charcoal-muted list-decimal pl-5">
-                    {job.selectionProcess.map((step, idx) => (
-                      <li key={idx} className="leading-relaxed">
-                        <strong className="text-charcoal font-semibold">Stage {idx + 1}:</strong> {step}
-                      </li>
-                    ))}
-                  </ol>
-                </section>
-              ) : null}
-
-              {/* Editorial Verification Audit Information */}
-              <section className="rounded-xl border border-sand bg-sand-light/50 p-6 shadow-subtle space-y-2.5">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-forest">
-                  <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  <span>Editorial Verification Standard</span>
-                </div>
-                <p className="text-xs text-charcoal-muted leading-relaxed">
-                  FreshersOrbit reviews portal link endpoints and criteria disclosures directly from official
-                  corporate career systems. We strictly prohibit affiliate resume collection, referral brokers,
-                  or paywalled registration forms.
-                </p>
-              </section>
-            </div>
-
-            {/* Sidebar Column: Eligibility Matrix, Application Box, & Metrics */}
-            <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
-              {/* Application CTA Card */}
-              <div className="rounded-xl border border-sand bg-white p-5 shadow-card">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted block mb-1">
-                  Application Action
-                </span>
-                <h3 className="font-serif text-lg font-medium text-charcoal mb-2">
-                  Apply for this Role
-                </h3>
-
-                {/* Honest condition: only render functional link if verified official URL exists and is open */}
-                {job.officialApplicationUrl && job.isOpen && !job.isIllustrative ? (
-                  <a
-                    href={job.officialApplicationUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-forest px-4 text-xs font-semibold text-white shadow-subtle hover:bg-forest-light transition-colors"
-                  >
-                    <span>Proceed to Official Portal</span>
-                    <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                    </svg>
-                  </a>
+                {job.highlighted ? (
+                  <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-terracotta/20 bg-terracotta-soft px-3 py-1 text-xs font-semibold text-terracotta-dark"><span className="h-2 w-2 rounded-full bg-terracotta" />Closing Soon</span>
                 ) : (
-                  <div className="space-y-3">
-                    <button
-                      type="button"
-                      disabled
-                      aria-disabled="true"
-                      className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-sand-light border border-sand px-4 text-xs font-medium text-charcoal-muted cursor-not-allowed"
-                    >
-                      <svg className="h-4 w-4 text-charcoal-muted" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                      </svg>
-                      <span>Application link unavailable</span>
-                    </button>
-                    <p className="text-[11px] text-charcoal-muted leading-snug">
-                      An official application link is not available for this listing.
-                    </p>
-                  </div>
+                  <span className="inline-flex shrink-0 self-start rounded-md border border-sand bg-sand-light px-2.5 py-1 text-xs font-medium text-charcoal-muted">{job.badge || "Verified Posting"}</span>
                 )}
               </div>
-
-              {/* Eligibility & Cutoff Matrix */}
-              <div className="rounded-xl border border-sand bg-white p-5 shadow-subtle space-y-3">
-                <h3 className="font-serif text-base font-medium text-charcoal border-b border-sand pb-2">
-                  Eligibility Criteria
-                </h3>
-                <dl className="space-y-2.5 text-xs">
-                  <div>
-                    <dt className="text-[10px] font-semibold text-charcoal-muted uppercase tracking-wider">
-                      Target Batches
-                    </dt>
-                    <dd className="font-semibold text-charcoal mt-0.5">
-                      {job.batch.length ? `${job.batch.join(", ")} Passing Out` : "Not disclosed"}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[10px] font-semibold text-charcoal-muted uppercase tracking-wider">
-                      Academic Cutoff
-                    </dt>
-                    <dd className="text-charcoal mt-0.5 leading-snug">
-                      {job.educationCutoff || "Not disclosed"}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[10px] font-semibold text-charcoal-muted uppercase tracking-wider">
-                      Active Backlogs
-                    </dt>
-                    <dd className="text-charcoal mt-0.5 leading-snug">
-                      {job.backlogsAllowed || "Not disclosed"}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[10px] font-semibold text-charcoal-muted uppercase tracking-wider">
-                      Eligible Degrees
-                    </dt>
-                    <dd className="text-charcoal font-medium mt-0.5">
-                      {job.eligibility}
-                    </dd>
-                  </div>
-                </dl>
+              <p className="pt-4 text-xs text-charcoal-muted">Posted date: Not disclosed <span className="px-1.5">·</span> Reviewed: {job.reviewDate || "Date not available"}</p>
+              <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-sand pt-4 sm:grid-cols-4 sm:gap-5">
+                <div className="min-w-0"><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">Location</dt><dd className="mt-1 break-words text-sm font-semibold text-charcoal">{job.location || "Not disclosed"}</dd></div>
+                <div><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">Experience</dt><dd className="mt-1 text-sm font-semibold text-charcoal">Not disclosed</dd></div>
+                <div className="min-w-0"><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">Salary</dt><dd className="mt-1 break-words text-sm font-semibold text-charcoal">{job.compensationValue || "Not disclosed"}</dd></div>
+                <div><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">Type</dt><dd className="mt-1 text-sm font-semibold text-charcoal">{job.employmentType || "Not disclosed"}</dd></div>
+              </dl>
+              <div className="flex flex-col gap-2 border-t border-sand pt-4 sm:flex-row sm:items-center">
+                {canApply ? (
+                  <a href={job.officialApplicationUrl!} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-forest px-5 py-3 text-sm font-semibold text-white shadow-subtle transition-all duration-150 ease-out hover:-translate-y-0.5 hover:bg-forest-light active:translate-y-0 sm:w-auto sm:min-w-40">Apply Now <span aria-hidden="true">→</span></a>
+                ) : (
+                  <span aria-disabled="true" className="inline-flex min-h-11 w-full cursor-not-allowed items-center justify-center rounded-lg border border-sand bg-sand-light px-5 py-3 text-sm font-medium text-charcoal-muted sm:w-auto sm:min-w-40">Application link unavailable</span>
+                )}
+                <ShareJobButton title={job.title} company={job.company} />
               </div>
+            </header>
 
-              {/* Compensation & Timelines */}
-              <div className="rounded-xl border border-sand bg-white p-5 shadow-subtle space-y-3">
-                <h3 className="font-serif text-base font-medium text-charcoal border-b border-sand pb-2">
-                  Compensation &amp; Timeline
-                </h3>
-                <dl className="space-y-2.5 text-xs">
-                  <div>
-                    <dt className="text-[10px] font-semibold text-charcoal-muted uppercase tracking-wider">
-                      {job.compensationLabel}
-                    </dt>
-                    <dd className="text-sm font-bold text-forest mt-0.5">
-                      {job.compensationValue}
-                    </dd>
-                    {job.compensationDetails ? (
-                      <p className="mt-1 text-[11px] text-charcoal-muted leading-tight">
-                        {job.compensationDetails}
-                      </p>
-                    ) : null}
-                  </div>
-                  <div>
-                    <dt className="text-[10px] font-semibold text-charcoal-muted uppercase tracking-wider">
-                      Application Deadline
-                    </dt>
-                    <dd className="font-semibold text-charcoal mt-0.5">
-                      {job.deadline ? formatKolkataDate(job.deadline) : "Not disclosed"}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[10px] font-semibold text-charcoal-muted uppercase tracking-wider">
-                      Listing Source
-                    </dt>
-                    <dd className="text-charcoal mt-0.5">
-                      {job.source || "Not disclosed"}
-                    </dd>
-                  </div>
-                </dl>
-              </div>
+            {/* B. Skills */}
+            {job.skills.length > 0 ? (
+              <section className="rounded-2xl border border-sand bg-white p-5 shadow-subtle sm:p-7" aria-labelledby="skills-heading">
+                <div className="flex items-center justify-between gap-3 border-b border-sand pb-3">
+                  <h2 id="skills-heading" className="font-serif text-xl font-medium tracking-tight text-charcoal sm:text-2xl">Skills For This Role</h2>
+                  <span className="shrink-0 text-xs font-medium text-charcoal-muted">{job.skills.length} skills</span>
+                </div>
+                <div className="flex flex-wrap gap-2 pt-4">{job.skills.map((skill) => <span key={skill} className="rounded-full border border-sand bg-white px-3.5 py-2 text-xs font-medium text-charcoal">{skill}</span>)}</div>
+              </section>
+            ) : (
+              <section className="rounded-2xl border border-sand bg-white p-5 shadow-subtle sm:p-7" aria-labelledby="skills-heading">
+                <h2 id="skills-heading" className="font-serif text-xl font-medium tracking-tight text-charcoal sm:text-2xl">Skills For This Role</h2>
+                <p className="mt-3 text-sm text-charcoal-muted">No skills were provided for this listing.</p>
+              </section>
+            )}
 
-              {/* Back to Listings Action */}
-              <div className="pt-2">
-                <Link
-                  href="/#jobs"
-                  className="flex h-10 w-full items-center justify-center gap-1.5 rounded-md border border-sand bg-white text-xs font-semibold text-charcoal hover:bg-sand-light transition-colors shadow-subtle"
-                >
-                  <span>Explore Other Opportunities</span>
-                  <span aria-hidden="true">→</span>
-                </Link>
+            {/* C. Job Description and its related detail lists */}
+            <section className="space-y-5 rounded-2xl border border-sand bg-white p-5 shadow-subtle sm:p-7" aria-labelledby="description-heading">
+              <div>
+                <h2 id="description-heading" className="mb-4 border-b border-sand pb-3 font-serif text-xl font-medium tracking-tight text-charcoal sm:text-2xl">Job Description</h2>
+                <div className="whitespace-pre-line break-words text-sm leading-7 text-charcoal-muted sm:text-base">{job.description}</div>
               </div>
-            </aside>
+              {job.responsibilities?.length ? (
+                <div className="border-t border-sand pt-4">
+                  <h3 className="mb-3 text-base font-semibold text-charcoal">Key Responsibilities</h3>
+                  <ul className="list-disc space-y-2 pl-5 text-sm leading-7 text-charcoal-muted">{job.responsibilities.map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}</ul>
+                </div>
+              ) : null}
+              {job.selectionProcess?.length ? (
+                <div className="border-t border-sand pt-4">
+                  <h3 className="mb-3 text-base font-semibold text-charcoal">Selection &amp; Evaluation Process</h3>
+                  <ol className="list-decimal space-y-2 pl-5 text-sm leading-7 text-charcoal-muted">{job.selectionProcess.map((item, index) => <li key={`${index}-${item}`}><strong className="text-charcoal">Stage {index + 1}:</strong> {item}</li>)}</ol>
+                </div>
+              ) : null}
+            </section>
+
+            {/* D. Eligibility */}
+            <section className="rounded-2xl border border-sand bg-white p-5 shadow-subtle sm:p-7" aria-labelledby="eligibility-heading">
+              <h2 id="eligibility-heading" className="mb-4 border-b border-sand pb-3 font-serif text-xl font-medium tracking-tight text-charcoal sm:text-2xl">Eligibility Criteria</h2>
+              <dl className="grid gap-4 text-sm sm:grid-cols-2">
+                <div><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">Target Batches</dt><dd className="mt-1 break-words font-medium text-charcoal">{job.batch.length ? `${job.batch.join(", ")} Passing Out` : "Not disclosed"}</dd></div>
+                <div><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">Academic Cutoff</dt><dd className="mt-1 break-words text-charcoal">{job.educationCutoff || "Not disclosed"}</dd></div>
+                <div><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">Active Backlogs</dt><dd className="mt-1 break-words text-charcoal">{job.backlogsAllowed || "Not disclosed"}</dd></div>
+                <div><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">Eligible Degrees</dt><dd className="mt-1 break-words text-charcoal">{job.eligibility || "Not disclosed"}</dd></div>
+              </dl>
+            </section>
+
+            {/* E. Compensation and timeline */}
+            <section className="rounded-2xl border border-sand bg-white p-5 shadow-subtle sm:p-7" aria-labelledby="compensation-heading">
+              <h2 id="compensation-heading" className="mb-4 border-b border-sand pb-3 font-serif text-xl font-medium tracking-tight text-charcoal sm:text-2xl">Compensation &amp; Timeline</h2>
+              <dl className="grid gap-4 text-sm sm:grid-cols-2">
+                <div><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">{job.compensationLabel}</dt><dd className="mt-1 break-words font-semibold text-forest">{job.compensationValue || "Not disclosed"}</dd>{job.compensationDetails ? <dd className="mt-1 break-words text-xs leading-relaxed text-charcoal-muted">{job.compensationDetails}</dd> : null}</div>
+                <div><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">Application Deadline</dt><dd className="mt-1 font-medium text-charcoal">{job.deadline ? formatKolkataDate(job.deadline) : "Not disclosed"}</dd></div>
+                <div><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">Listing Source</dt><dd className="mt-1 break-words text-charcoal">{job.source || "Not disclosed"}</dd></div>
+              </dl>
+            </section>
+
+            {/* F. Single application action at the bottom of job information */}
+            <div>
+              {canApply ? (
+                <a href={job.officialApplicationUrl!} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-forest px-6 py-3 text-sm font-semibold text-white shadow-subtle transition-colors hover:bg-forest-light sm:w-auto sm:min-w-56">Apply Now <span aria-hidden="true">→</span></a>
+              ) : (
+                <span aria-disabled="true" className="inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center rounded-lg border border-sand bg-sand-light px-6 py-3 text-sm font-medium text-charcoal-muted sm:w-auto sm:min-w-56">Application link unavailable</span>
+              )}
+            </div>
           </div>
+
+          {/* Right column contains Similar Jobs only */}
+          <aside className="min-w-0 lg:col-start-2 lg:row-start-1" aria-label="Related job recommendations">
+            <Suspense fallback={<SimilarJobsLoading />}><SimilarJobs job={job} /></Suspense>
+          </aside>
         </div>
       </main>
-
-      <Suspense fallback={<SimilarJobsLoading />}>
-        <SimilarJobs job={job} />
-      </Suspense>
-
-      {/* Footer */}
       <SiteFooter />
     </div>
   );
 }
-

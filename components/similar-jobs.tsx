@@ -8,15 +8,12 @@ function SimilarJobsFrame({ children }: { children: React.ReactNode }) {
   return (
     <section
       aria-labelledby="similar-jobs-heading"
-      className="border-t border-sand bg-ivory px-4 py-8 sm:px-6 lg:px-8 lg:py-10"
+      className="bg-transparent"
     >
-      <div className="mx-auto max-w-[1200px]">
-        <header className="mb-5">
-          <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-sage">
-            Related opportunities
-          </p>
-          <h2 id="similar-jobs-heading" className="font-serif text-2xl font-medium tracking-tight text-charcoal sm:text-3xl">
-            More jobs like this
+      <div className="w-full">
+        <header className="mb-4">
+          <h2 id="similar-jobs-heading" className="font-serif text-xl font-medium tracking-tight text-charcoal sm:text-2xl">
+            Similar Jobs
           </h2>
         </header>
         {children}
@@ -73,7 +70,7 @@ export async function SimilarJobs({ job }: { job: PublicListing }) {
 
   return (
     <SimilarJobsFrame>
-      <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+      <div className="grid grid-cols-1 items-stretch gap-4">
         {page.jobs.slice(0, 3).map((similarJob) => (
           <JobCard key={similarJob.id} listing={similarJob} />
         ))}
