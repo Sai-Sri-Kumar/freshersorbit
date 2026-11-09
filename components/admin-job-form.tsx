@@ -34,7 +34,8 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
         title: initialJob.title || "",
         company_name: initialJob.company_name || "",
         slug: initialJob.slug || "",
-        description: initialJob.description || "",
+        role_description: initialJob.role_description || "",
+        key_responsibilities: initialJob.key_responsibilities || "",
         location: initialJob.location || "",
         employment_type: initialJob.employment_type || "full_time",
         eligibility: initialJob.eligibility || "",
@@ -53,6 +54,10 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
     }
     return getInitialJobFormData();
   });
+
+  // Structured role details are used by both create and edit flows.
+  const [roleDescription, setRoleDescription] = useState(initialJob?.role_description ?? "");
+  const [keyResponsibilities, setKeyResponsibilities] = useState(initialJob?.key_responsibilities ?? "");
 
   // Skills input field temporary state
   const [skillInput, setSkillInput] = useState("");
@@ -116,6 +121,11 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
 
     try {
       const parsed = JSON.parse(text);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        const fields = parsed as Record<string, unknown>;
+        setRoleDescription(typeof fields.role_description === "string" ? fields.role_description : "");
+        setKeyResponsibilities(typeof fields.key_responsibilities === "string" ? fields.key_responsibilities : "");
+      }
       const res = validateJobData(parsed);
       setJsonValidationResult(res);
     } catch (err: unknown) {
@@ -153,11 +163,17 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
   // Submission Handler
   const handleSubmit = async (overrideData?: JobFormData) => {
     const dataToSave = overrideData || formData;
+    const roleDescriptionToSave = overrideData?.role_description ?? roleDescription;
+    const keyResponsibilitiesToSave = overrideData?.key_responsibilities ?? keyResponsibilities;
     setErrorBanner(null);
     setSuccessBanner(null);
 
     // Validate
-    const validation = validateJobData(dataToSave);
+    const validation = validateJobData({
+      ...dataToSave,
+      role_description: roleDescriptionToSave,
+      key_responsibilities: keyResponsibilitiesToSave,
+    });
     if (!validation.isValid) {
       setFieldErrors(validation.errors);
       setErrorBanner("Please resolve the required fields marked below.");
@@ -191,7 +207,18 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
         title: dataToSave.title.trim(),
         company_name: dataToSave.company_name.trim(),
         slug: finalSlug,
-        description: dataToSave.description.trim(),
+        ...(mode === "edit"
+          ? {
+              role_description: roleDescriptionToSave.length > 0 ? roleDescriptionToSave : null,
+              key_responsibilities: keyResponsibilitiesToSave.length > 0 ? keyResponsibilitiesToSave : null,
+            }
+          : {}),
+        ...(mode === "create"
+          ? {
+              role_description: roleDescriptionToSave.length > 0 ? roleDescriptionToSave : null,
+              key_responsibilities: keyResponsibilitiesToSave.length > 0 ? keyResponsibilitiesToSave : null,
+            }
+          : {}),
         location: dataToSave.location.trim() || null,
         employment_type: dataToSave.employment_type,
         eligibility: dataToSave.eligibility.trim() || null,
@@ -469,7 +496,7 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
                 rows={12}
                 value={jsonText}
                 onChange={(e) => handleValidateJson(e.target.value)}
-                placeholder={`{\n  "title": "Graduate Engineer Trainee - Cloud Systems",\n  "company_name": "Cognizant",\n  "location": "Bengaluru, Karnataka",\n  "employment_type": "full_time",\n  "description": "Enterprise cloud operations and cloud migrations...",\n  "eligibility": "B.E/B.Tech (2026/2027) with 60% aggregate",\n  "skills": ["AWS", "Linux", "Python"],\n  "salary_disclosed": true,\n  "salary_min": 400000,\n  "salary_max": 500000,\n  "salary_currency": "INR",\n  "application_url": "https://careers.cognizant.com/job/123",\n  "publication_status": "draft",\n  "verification_status": "unverified"\n}`}
+                placeholder={`{\n  "title": "Graduate Engineer Trainee - Cloud Systems",\n  "company_name": "Cognizant",\n  "location": "Bengaluru, Karnataka",\n  "employment_type": "full_time",\n  "role_description": "Describe the role, its purpose and what the candidate will be doing...",\n  "key_responsibilities": "Monitor cloud systems\\nSupport cloud migrations\\nDocument operational procedures",\n  "eligibility": "B.E/B.Tech (2026/2027) with 60% aggregate",\n  "skills": ["AWS", "Linux", "Python"],\n  "salary_disclosed": true,\n  "salary_min": 400000,\n  "salary_max": 500000,\n  "salary_currency": "INR",\n  "application_url": "https://careers.cognizant.com/job/123",\n  "publication_status": "draft",\n  "verification_status": "unverified"\n}`}
                 className="w-full font-mono text-xs p-3.5 rounded bg-sand-light/20 border border-sand text-charcoal focus:outline-none focus:border-forest focus:ring-1 focus:ring-forest resize-y"
               />
             </div>
@@ -752,22 +779,30 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
                   </div>
                 </div>
                 <span className="text-[10px] font-mono text-charcoal-muted">
-                  {formData.description.length} chars
+                  {roleDescription.length + keyResponsibilities.length} chars
                 </span>
               </div>
 
               <div className="flex flex-col gap-4">
                 <div>
-                  <label htmlFor="description" className="block text-xs font-semibold text-charcoal mb-1">
-                    Job Description <span className="text-terracotta">*</span>
-                  </label>
+                  <label htmlFor="role_description" className="block text-xs font-semibold text-charcoal mb-1">Role Description</label>
                   <textarea
-                    id="description"
-                    rows={8}
-                    required
-                    value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    placeholder="Enter comprehensive description: about the role, key responsibilities, qualifications, and interview stages..."
+                    id="role_description"
+                    rows={6}
+                    value={roleDescription}
+                    onChange={(e) => setRoleDescription(e.target.value)}
+                    placeholder="Describe the role, its purpose and what the candidate will be doing..."
+                    className="w-full px-3 py-2 rounded bg-white border border-sand text-sm text-charcoal focus:outline-none focus:border-forest focus:ring-1 focus:ring-forest resize-y"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="key_responsibilities" className="block text-xs font-semibold text-charcoal mb-1">Key Responsibilities</label>
+                  <textarea
+                    id="key_responsibilities"
+                    rows={6}
+                    value={keyResponsibilities}
+                    onChange={(e) => setKeyResponsibilities(e.target.value)}
+                    placeholder="Enter each responsibility on a new line..."
                     className="w-full px-3 py-2 rounded bg-white border border-sand text-sm text-charcoal focus:outline-none focus:border-forest focus:ring-1 focus:ring-forest resize-y"
                   />
                 </div>

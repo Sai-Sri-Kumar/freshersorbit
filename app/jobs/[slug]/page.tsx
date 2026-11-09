@@ -35,6 +35,15 @@ export default async function JobDetailPage({ params }: Props) {
   if (!job) notFound();
 
   const canApply = Boolean(job.officialApplicationUrl && job.isOpen && !job.isIllustrative);
+  const roleDescription = job.roleDescription?.trim() ?? "";
+  const roleDescriptionParagraphs = roleDescription
+    .split(/\r?\n\s*\r?\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+  const keyResponsibilities = (job.keyResponsibilities ?? "")
+    .split(/\r\n|\n|\r/)
+    .map((responsibility) => responsibility.trim())
+    .filter(Boolean);
 
   return (
     <div className="flex min-h-full flex-1 flex-col bg-ivory">
@@ -107,13 +116,23 @@ export default async function JobDetailPage({ params }: Props) {
             <section className="space-y-5 rounded-2xl border border-sand bg-white p-5 shadow-subtle sm:p-7" aria-labelledby="description-heading">
               <div>
                 <h2 id="description-heading" className="mb-4 border-b border-sand pb-3 font-serif text-xl font-medium tracking-tight text-charcoal sm:text-2xl">Job Description</h2>
-                <div className="whitespace-pre-line break-words text-sm leading-7 text-charcoal-muted sm:text-base">{job.description}</div>
+                {roleDescription ? (
+                  <div className="space-y-4 break-words text-sm leading-7 text-charcoal-muted sm:text-base">
+                    <h3 className="font-semibold text-charcoal">Role Description</h3>
+                    {roleDescriptionParagraphs.map((paragraph, index) => (
+                      <p key={`${index}-${paragraph}`} className="whitespace-pre-line">{paragraph}</p>
+                    ))}
+                  </div>
+                ) : null}
               </div>
-              {job.responsibilities?.length ? (
+              {keyResponsibilities.length > 0 ? (
                 <div className="border-t border-sand pt-4">
                   <h3 className="mb-3 text-base font-semibold text-charcoal">Key Responsibilities</h3>
-                  <ul className="list-disc space-y-2 pl-5 text-sm leading-7 text-charcoal-muted">{job.responsibilities.map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}</ul>
+                  <ul className="list-disc space-y-2 pl-5 text-sm leading-7 text-charcoal-muted">{keyResponsibilities.map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}</ul>
                 </div>
+              ) : null}
+              {!roleDescription && keyResponsibilities.length === 0 ? (
+                <p className="text-sm leading-relaxed text-charcoal-muted">No job description or responsibilities were provided for this listing.</p>
               ) : null}
               {job.selectionProcess?.length ? (
                 <div className="border-t border-sand pt-4">

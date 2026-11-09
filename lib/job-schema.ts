@@ -38,7 +38,8 @@ export interface JobRecord {
   slug: string;
   title: string;
   company_name: string;
-  description: string;
+  role_description: string | null;
+  key_responsibilities: string | null;
   location: string | null;
   employment_type: EmploymentType;
   eligibility: string | null;
@@ -62,7 +63,8 @@ export interface JobFormData {
   title: string;
   company_name: string;
   slug?: string;
-  description: string;
+  role_description: string;
+  key_responsibilities: string;
   location: string;
   employment_type: EmploymentType;
   eligibility: string;
@@ -135,11 +137,13 @@ export function validateJobData(raw: unknown): ValidationResult {
     errors.company_name = "Company name is required.";
   }
 
-  // 3. Description
-  const rawDescription =
-    typeof obj.description === "string" ? obj.description.trim() : "";
-  if (!rawDescription) {
-    warnings.push("Description is empty. Candidates need role details.");
+  // 3. Structured role details
+  const rawRoleDescription =
+    typeof obj.role_description === "string" ? obj.role_description.trim() : "";
+  const rawKeyResponsibilities =
+    typeof obj.key_responsibilities === "string" ? obj.key_responsibilities : "";
+  if (!rawRoleDescription.trim() && !rawKeyResponsibilities.trim()) {
+    warnings.push("Role description and key responsibilities are empty.");
   }
 
   // 4. Location
@@ -289,7 +293,8 @@ export function validateJobData(raw: unknown): ValidationResult {
     title: rawTitle,
     company_name: rawCompany,
     slug: rawSlug,
-    description: rawDescription,
+    role_description: rawRoleDescription,
+    key_responsibilities: rawKeyResponsibilities,
     location: rawLocation,
     employment_type: rawEmpType as EmploymentType,
     eligibility: rawEligibility,
@@ -319,7 +324,8 @@ export function getInitialJobFormData(): JobFormData {
     title: "",
     company_name: "",
     slug: "",
-    description: "",
+    role_description: "",
+    key_responsibilities: "",
     location: "",
     employment_type: "full_time",
     eligibility: "",

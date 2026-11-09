@@ -202,7 +202,7 @@ export async function extendJobExpiry(
  * - Fetches existing job. If not found, throws error.
  * - If already closed (publication_status === 'closed'), returns the existing record immediately.
  * - Updates ONLY publication_status to 'closed'.
- * - Preserves verification_status, verified_at, expires_at, deadline, description, and other fields.
+ * - Preserves verification_status, verified_at, expires_at, deadline, and other fields.
  * - Returns updated Job record.
  */
 export async function closeJob(id: string): Promise<Job> {

@@ -31,7 +31,8 @@ type SupabaseJobRow = {
     slug: string;
     title: string;
     company_name: string;
-    description: string | null;
+    role_description: string | null;
+    key_responsibilities: string | null;
     location: string | null;
     employment_type: PublicListing["employmentType"];
     eligibility: string | null;
@@ -112,7 +113,8 @@ function mapJob(row: SupabaseJobRow): PublicListing {
     badge: row.verification_status,
     tags: row.skills ?? [],
     skills: row.skills ?? [],
-    description: row.description ?? "The employer did not provide a detailed description for this opportunity.",
+    roleDescription: row.role_description ?? "",
+    keyResponsibilities: row.key_responsibilities ?? "",
     responsibilities: [],
     selectionProcess: [],
     officialApplicationUrl: row.application_url || null,
@@ -166,7 +168,8 @@ function applyDiscoveryFilters(
       `company_name.ilike.${pattern}`,
       `eligibility.ilike.${pattern}`,
       `location.ilike.${pattern}`,
-      `description.ilike.${pattern}`,
+      `role_description.ilike.${pattern}`,
+      `key_responsibilities.ilike.${pattern}`,
       ...[...skillVariants].map((skill) => `skills.cs.{${quotePostgrestValue(skill)}}`),
     ].join(","));
   }

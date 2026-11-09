@@ -21,7 +21,8 @@ export type PublicListing = {
   badge?: string;
   tags: string[];
   skills: string[];
-  description: string;
+  roleDescription?: string;
+  keyResponsibilities?: string;
   responsibilities?: string[];
   selectionProcess?: string[];
   officialApplicationUrl: string | null;

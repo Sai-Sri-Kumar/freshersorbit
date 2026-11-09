@@ -3,7 +3,8 @@ export type Job = {
   title: string;
   slug: string;
   company_name: string;
-  description: string;
+  role_description: string | null;
+  key_responsibilities: string | null;
 
   location: string;
   employment_type: string;
