@@ -16,6 +16,7 @@ import {
   isExpiringSoon,
   isExpiredListing,
   isNoExpirySet,
+  compareJobsByEffectiveExpiry,
 } from "@/lib/helpers/date";
 import { Search, ArrowUpDown, Filter, RotateCcw } from "lucide-react";
 
@@ -193,25 +194,11 @@ export default function ExpiryManagementClient({
 
     list.sort((a, b) => {
       if (sort === "earliest") {
-        // Earliest expiry first; null expires_at placed at the end
-        if (a.expires_at && b.expires_at) {
-          return new Date(a.expires_at).getTime() - new Date(b.expires_at).getTime();
-        }
-        if (a.expires_at && !b.expires_at) return -1;
-        if (!a.expires_at && b.expires_at) return 1;
-        // Fallback to recent
-        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+        return compareJobsByEffectiveExpiry(a, b, "earliest");
       }
 
       if (sort === "latest") {
-        // Latest expiry first; null expires_at placed at the end
-        if (a.expires_at && b.expires_at) {
-          return new Date(b.expires_at).getTime() - new Date(a.expires_at).getTime();
-        }
-        if (a.expires_at && !b.expires_at) return -1;
-        if (!a.expires_at && b.expires_at) return 1;
-        // Fallback to recent
-        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+        return compareJobsByEffectiveExpiry(a, b, "latest");
       }
 
       // Recently created

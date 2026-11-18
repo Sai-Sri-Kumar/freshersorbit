@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { createBrowserClient } from "@supabase/ssr";
 import { PUBLIC_JOBS_PAGE_SIZE, type PublicListing } from "@/lib/public-listings";
 import { formatKolkataDateTime, todayKolkata } from "@/lib/helpers/date";
-import { getRoleFamily, ROLE_FAMILIES, roleFamilyTitleRegex, type RoleFamilyId } from "@/lib/role-matching";
+import { ROLE_FAMILIES, roleFamilyTitleRegex, type RoleFamilyId } from "@/lib/role-matching";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -26,13 +26,14 @@ export const supabase = supabaseUrl && supabaseAnonKey
   ? createClient(supabaseUrl, supabaseAnonKey)
   : null;
 
-type SupabaseJobRow = {
+export type SupabaseJobRow = {
     id: string;
     slug: string;
     title: string;
     company_name: string;
     role_description: string | null;
     key_responsibilities: string | null;
+    additional_qualifications?: string | null;
     location: string | null;
     employment_type: PublicListing["employmentType"];
     eligibility: string | null;
@@ -47,6 +48,8 @@ type SupabaseJobRow = {
     salary_max: number | null;
     salary_currency: string | null;
     salary_disclosed: boolean;
+    date_posted: string | null;
+    published_at: string | null;
     expires_at: string | null;
 };
 
@@ -57,6 +60,7 @@ export type JobDiscoveryFilters = {
   activeFilter: string;
   sortBy: string;
   roleFamilyId?: RoleFamilyId | null;
+  recommendationSourceSlug?: string;
 };
 
 export type PublicJobsPage = {
@@ -86,7 +90,7 @@ function getCity(location: string | null): PublicListing["city"] {
   return "other";
 }
 
-function mapJob(row: SupabaseJobRow): PublicListing {
+export function mapJob(row: SupabaseJobRow): PublicListing {
   return {
     id: row.id,
     slug: row.slug,
@@ -107,14 +111,16 @@ function mapJob(row: SupabaseJobRow): PublicListing {
         ? `${row.salary_currency ?? "INR"} ${row.salary_min}–${row.salary_max}`
         : "Not disclosed",
     compensationDetails: undefined,
+    datePosted: row.date_posted ?? null,
     deadline: row.deadline ?? undefined,
     source: row.source_url ?? "",
-    reviewDate: formatKolkataDateTime(row.created_at),
+    listedDate: formatKolkataDateTime(row.created_at),
     badge: row.verification_status,
     tags: row.skills ?? [],
     skills: row.skills ?? [],
     roleDescription: row.role_description ?? "",
     keyResponsibilities: row.key_responsibilities ?? "",
+    additionalQualifications: row.additional_qualifications ?? null,
     responsibilities: [],
     selectionProcess: [],
     officialApplicationUrl: row.application_url || null,
@@ -133,23 +139,73 @@ function escapeLikeLiteral(value: string): string {
   return value.replace(/[\\%_]/g, "\\$&");
 }
 
-function createPublicJobsQuery() {
+export const PUBLIC_LISTING_COLUMNS = `
+  id,
+  slug,
+  title,
+  company_name,
+  role_description,
+  key_responsibilities,
+  location,
+  employment_type,
+  eligibility,
+  skills,
+  deadline,
+  source_url,
+  application_url,
+  publication_status,
+  verification_status,
+  created_at,
+  salary_min,
+  salary_max,
+  salary_currency,
+  salary_disclosed,
+  date_posted
+`;
+
+export const SIMILAR_CANDIDATE_COLUMNS = `
+  id,
+  slug,
+  title,
+  company_name,
+  location,
+  employment_type,
+  eligibility,
+  skills,
+  deadline,
+  source_url,
+  application_url,
+  publication_status,
+  verification_status,
+  created_at,
+  salary_min,
+  salary_max,
+  salary_currency,
+  salary_disclosed
+`;
+
+type PublicEligibilityContext = { today: string; now: string };
+
+export function createPublicJobsQuery(
+  columns: string = PUBLIC_LISTING_COLUMNS,
+  eligibility: PublicEligibilityContext = { today: todayKolkata(), now: new Date().toISOString() },
+) {
   if (!supabase) {
     throw new Error("Supabase public environment variables are not configured.");
   }
 
   return supabase
     .from("jobs")
-    .select("*", { count: "exact" })
+    .select(columns, { count: "exact" })
     .eq("publication_status", "published")
     .eq("verification_status", "verified")
-    .or(`deadline.is.null,deadline.gte.${todayKolkata()}`)
-    .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`);
+    .or(`deadline.is.null,deadline.gte.${eligibility.today}`)
+    .or(`expires_at.is.null,expires_at.gt.${eligibility.now}`);
 }
 
 type PublicJobsQuery = ReturnType<typeof createPublicJobsQuery>;
 
-function applyDiscoveryFilters(
+export function applyDiscoveryFilters(
   initialQuery: PublicJobsQuery,
   filters: JobDiscoveryFilters,
 ) {
@@ -218,7 +274,7 @@ function applyDiscoveryFilters(
   return query;
 }
 
-function applySort(query: PublicJobsQuery, sortBy: string) {
+export function applySort(query: PublicJobsQuery, sortBy: string) {
   if (sortBy === "deadline") {
     return query
       .order("deadline", { ascending: true, nullsFirst: true })
@@ -253,6 +309,23 @@ export async function fetchPublicJobsPage(
   filters: JobDiscoveryFilters,
   offset: number,
 ): Promise<PublicJobsPage> {
+  if (filters.recommendationSourceSlug) {
+    const params = new URLSearchParams({
+      job: filters.recommendationSourceSlug,
+      offset: String(Math.max(0, Math.floor(offset))),
+      q: filters.searchQuery,
+      location: filters.locationFilter,
+      employment_type: filters.employmentTypeFilter,
+      category: filters.activeFilter,
+      sort: filters.sortBy,
+    });
+    if (filters.roleFamilyId) params.set("role", filters.roleFamilyId);
+
+    const response = await fetch(`/api/public/similar-jobs?${params.toString()}`);
+    if (!response.ok) throw new Error("Unable to load similar public jobs.");
+    return response.json() as Promise<PublicJobsPage>;
+  }
+
   const from = Math.max(0, Math.floor(offset));
   const { data, count, error } = await applySort(
     applyDiscoveryFilters(createPublicJobsQuery(), filters),
@@ -269,29 +342,49 @@ export async function fetchPublicJobsPage(
   };
 }
 
-/** Fetch title-family results using the same public eligibility rules and exact-count pagination. */
-export async function fetchSimilarJobsPage(
-  roleFamilyId: RoleFamilyId,
-  offset: number,
-  pageSize = PUBLIC_JOBS_PAGE_SIZE,
-  excludeJobId?: string,
-): Promise<PublicJobsPage> {
-  if (!getRoleFamily(roleFamilyId)) return { jobs: [], count: 0 };
+export type PublicJobSitemapEntry = {
+  slug: string;
+  updated_at: string | null;
+  created_at: string | null;
+};
 
-  const from = Math.max(0, Math.floor(offset));
-  const size = Math.min(100, Math.max(1, Math.floor(pageSize)));
-  let query = applyRoleFamilyFilter(createPublicJobsQuery(), roleFamilyId);
-  if (excludeJobId) query = query.neq("id", excludeJobId);
+/** Read only publicly eligible job URLs using the anon client and existing RLS. */
+export async function fetchPublicJobSitemapEntries(): Promise<PublicJobSitemapEntry[]> {
+  if (!supabase) return [];
 
-  const { data, count, error } = await applySort(query, "newest").range(from, from + size - 1);
-  if (error) {
-    throw new Error(`Unable to load similar public jobs: ${error.message}`);
+  const pageSize = 500;
+  const today = todayKolkata();
+  const now = new Date().toISOString();
+  const entries: PublicJobSitemapEntry[] = [];
+
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await supabase
+      .from("jobs")
+      .select("id, slug, updated_at, created_at")
+      .eq("publication_status", "published")
+      .eq("verification_status", "verified")
+      .or(`deadline.is.null,deadline.gte.${today}`)
+      .or(`expires_at.is.null,expires_at.gt.${now}`)
+      .order("id", { ascending: true })
+      .range(offset, offset + pageSize - 1);
+
+    if (error) throw new Error(`Unable to load public job sitemap entries: ${error.message}`);
+
+    const page = (data ?? []) as unknown as Array<{
+      slug: string | null;
+      updated_at: string | null;
+      created_at: string | null;
+    }>;
+    entries.push(...page.flatMap((entry) => entry.slug ? [{
+      slug: entry.slug,
+      updated_at: entry.updated_at,
+      created_at: entry.created_at,
+    }] : []));
+
+    if (page.length < pageSize) break;
   }
 
-  return {
-    jobs: ((data ?? []) as unknown as SupabaseJobRow[]).map(mapJob),
-    count: count ?? 0,
-  };
+  return entries;
 }
 
 /** Fetch a single eligible public listing for the existing job detail route. */
@@ -302,7 +395,30 @@ export async function fetchPublicJobBySlug(slug: string): Promise<PublicListing 
 
   const { data, error } = await supabase
     .from("jobs")
-    .select("*")
+    .select(`
+      id,
+      slug,
+      title,
+      company_name,
+      role_description,
+      key_responsibilities,
+      additional_qualifications,
+      location,
+      employment_type,
+      eligibility,
+      skills,
+      deadline,
+      source_url,
+      application_url,
+      publication_status,
+      verification_status,
+      created_at,
+      salary_min,
+      salary_max,
+      salary_currency,
+      salary_disclosed,
+      date_posted
+    `)
     .eq("slug", slug)
     .eq("publication_status", "published")
     .eq("verification_status", "verified")

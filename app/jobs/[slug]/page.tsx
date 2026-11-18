@@ -8,6 +8,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SimilarJobs, SimilarJobsLoading } from "@/components/similar-jobs";
 import { ShareJobButton } from "@/components/share-job-button";
 import { formatKolkataDate } from "@/lib/helpers/date";
+import { buildJobPostingJsonLd, serializeJobPostingJsonLd } from "@/lib/job-posting-jsonld";
 
 export const dynamic = "force-dynamic";
 const getPublicJob = cache(fetchPublicJobBySlug);
@@ -21,11 +22,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
       title: "Listing Not Found — FreshersOrbit",
       description: "The requested opportunity listing could not be found.",
+      robots: { index: false, follow: false },
     };
   }
+  const title = `${job.title} at ${job.company} — FreshersOrbit`;
+  const description = `${job.title} at ${job.company} in ${job.location}. Eligibility: ${job.eligibility}. Independent directory for Indian freshers.`;
+  const canonical = `/jobs/${encodeURIComponent(job.slug)}`;
   return {
-    title: `${job.title} at ${job.company} — FreshersOrbit`,
-    description: `${job.title} at ${job.company} in ${job.location}. Eligibility: ${job.eligibility}. Independent directory for Indian freshers.`,
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      type: "article",
+      siteName: "FreshersOrbit",
+      locale: "en_IN",
+      title,
+      description,
+      url: canonical,
+    },
+    twitter: { card: "summary", title, description },
   };
 }
 
@@ -34,6 +49,7 @@ export default async function JobDetailPage({ params }: Props) {
   const job = await getPublicJob(slug);
   if (!job) notFound();
 
+  const jobPosting = buildJobPostingJsonLd(job);
   const canApply = Boolean(job.officialApplicationUrl && job.isOpen && !job.isIllustrative);
   const roleDescription = job.roleDescription?.trim() ?? "";
   const roleDescriptionParagraphs = roleDescription
@@ -44,9 +60,20 @@ export default async function JobDetailPage({ params }: Props) {
     .split(/\r\n|\n|\r/)
     .map((responsibility) => responsibility.trim())
     .filter(Boolean);
+  const additionalQualificationParagraphs = (job.additionalQualifications ?? "")
+    .trim()
+    .split(/\r?\n\s*\r?\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
 
   return (
     <div className="flex min-h-full flex-1 flex-col bg-ivory">
+      {jobPosting ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJobPostingJsonLd(jobPosting) }}
+        />
+      ) : null}
       <SiteHeader />
       <main className="flex-grow">
         <nav aria-label="Breadcrumb" className="border-b border-sand bg-sand-light/40 px-4 py-3 sm:px-6 lg:px-8">
@@ -65,7 +92,7 @@ export default async function JobDetailPage({ params }: Props) {
           <div className="min-w-0 space-y-5 sm:space-y-6">
             {/* A. Job Overview */}
             <header className="rounded-2xl border border-sand bg-white p-5 shadow-card sm:p-7 lg:p-8">
-              <div className="flex flex-col gap-4 border-b border-sand pb-5 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex flex-col gap-4 border-sand pb-5 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex min-w-0 items-start gap-4">
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-sand bg-sand-light text-lg font-bold text-forest" aria-hidden="true">{job.initial}</div>
                   <div className="min-w-0">
@@ -79,7 +106,6 @@ export default async function JobDetailPage({ params }: Props) {
                   <span className="inline-flex shrink-0 self-start rounded-md border border-sand bg-sand-light px-2.5 py-1 text-xs font-medium text-charcoal-muted">{job.badge || "Verified Posting"}</span>
                 )}
               </div>
-              <p className="pt-4 text-xs text-charcoal-muted">Posted date: Not disclosed <span className="px-1.5">·</span> Reviewed: {job.reviewDate || "Date not available"}</p>
               <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-sand pt-4 sm:grid-cols-4 sm:gap-5">
                 <div className="min-w-0"><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">Location</dt><dd className="mt-1 break-words text-sm font-semibold text-charcoal">{job.location || "Not disclosed"}</dd></div>
                 <div><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">Experience</dt><dd className="mt-1 text-sm font-semibold text-charcoal">Not disclosed</dd></div>
@@ -131,6 +157,16 @@ export default async function JobDetailPage({ params }: Props) {
                   <ul className="list-disc space-y-2 pl-5 text-sm leading-7 text-charcoal-muted">{keyResponsibilities.map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}</ul>
                 </div>
               ) : null}
+              {additionalQualificationParagraphs.length > 0 ? (
+                <div className="border-t border-sand pt-4">
+                  <h3 className="mb-3 text-base font-semibold text-charcoal">Additional Qualifications</h3>
+                  <div className="space-y-3 break-words text-sm leading-7 text-charcoal-muted sm:text-base">
+                    {additionalQualificationParagraphs.map((paragraph, index) => (
+                      <p key={`${index}-${paragraph}`} className="whitespace-pre-line">{paragraph}</p>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
               {!roleDescription && keyResponsibilities.length === 0 ? (
                 <p className="text-sm leading-relaxed text-charcoal-muted">No job description or responsibilities were provided for this listing.</p>
               ) : null}
@@ -146,10 +182,10 @@ export default async function JobDetailPage({ params }: Props) {
             <section className="rounded-2xl border border-sand bg-white p-5 shadow-subtle sm:p-7" aria-labelledby="eligibility-heading">
               <h2 id="eligibility-heading" className="mb-4 border-b border-sand pb-3 font-serif text-xl font-medium tracking-tight text-charcoal sm:text-2xl">Eligibility Criteria</h2>
               <dl className="grid gap-4 text-sm sm:grid-cols-2">
+                <div><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">Eligible Degrees</dt><dd className="mt-1 break-words text-charcoal">{job.eligibility || "Not disclosed"}</dd></div>
                 <div><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">Target Batches</dt><dd className="mt-1 break-words font-medium text-charcoal">{job.batch.length ? `${job.batch.join(", ")} Passing Out` : "Not disclosed"}</dd></div>
                 <div><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">Academic Cutoff</dt><dd className="mt-1 break-words text-charcoal">{job.educationCutoff || "Not disclosed"}</dd></div>
                 <div><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">Active Backlogs</dt><dd className="mt-1 break-words text-charcoal">{job.backlogsAllowed || "Not disclosed"}</dd></div>
-                <div><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">Eligible Degrees</dt><dd className="mt-1 break-words text-charcoal">{job.eligibility || "Not disclosed"}</dd></div>
               </dl>
             </section>
 
@@ -170,6 +206,13 @@ export default async function JobDetailPage({ params }: Props) {
               ) : (
                 <span aria-disabled="true" className="inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center rounded-lg border border-sand bg-sand-light px-6 py-3 text-sm font-medium text-charcoal-muted sm:w-auto sm:min-w-56">Application link unavailable</span>
               )}
+              <p className="mt-3 text-xs text-charcoal-muted">
+                Spotted an issue with this listing?{" "}
+                <Link href="/contact#report-a-listing" className="font-medium text-forest underline underline-offset-2 hover:text-forest-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest">
+                  Report this listing
+                </Link>
+                .
+              </p>
             </div>
           </div>
 

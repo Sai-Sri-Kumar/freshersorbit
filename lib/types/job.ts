@@ -5,6 +5,7 @@ export type Job = {
   company_name: string;
   role_description: string | null;
   key_responsibilities: string | null;
+  additional_qualifications: string | null;
 
   location: string;
   employment_type: string;
@@ -16,6 +17,7 @@ export type Job = {
   salary_currency: string | null;
   salary_disclosed: boolean;
 
+  date_posted: string | null; // Employer's original publication date, DATE (YYYY-MM-DD)
   deadline: string | null; // DATE stored as "YYYY-MM-DD"
   source_url: string | null;
   application_url: string | null;
@@ -28,6 +30,7 @@ export type Job = {
     | 'rejected';
 
   verified_at: string | null; // ISO timestamp
+  published_at: string | null; // First public publication timestamp
   expires_at: string | null; // TIMESTAMPTZ ISO (may be null)
   created_at: string;
   updated_at: string;

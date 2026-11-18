@@ -15,14 +15,16 @@ export type PublicListing = {
   compensationLabel: string;
   compensationValue: string;
   compensationDetails?: string;
+  datePosted?: string | null;
   deadline?: string;
   source?: string;
-  reviewDate?: string;
+  listedDate?: string;
   badge?: string;
   tags: string[];
   skills: string[];
   roleDescription?: string;
   keyResponsibilities?: string;
+  additionalQualifications?: string | null;
   responsibilities?: string[];
   selectionProcess?: string[];
   officialApplicationUrl: string | null;
@@ -31,6 +33,30 @@ export type PublicListing = {
   isIllustrative: boolean;
   highlighted?: boolean;
 };
+
+const EMPLOYMENT_TYPE_URL_LABELS = {
+  full_time: "Full-Time",
+  part_time: "Part-Time",
+  internship: "Internship",
+  contract: "Contract",
+  graduate_trainee: "Graduate Trainee",
+} as const satisfies Record<string, PublicListing["employmentType"]>;
+
+export function parseEmploymentTypeUrl(value: string | null | undefined): "all" | PublicListing["employmentType"] {
+  if (!value || !Object.hasOwn(EMPLOYMENT_TYPE_URL_LABELS, value)) return "all";
+  return EMPLOYMENT_TYPE_URL_LABELS[value as keyof typeof EMPLOYMENT_TYPE_URL_LABELS];
+}
+
+export function syncEmploymentTypeSearchParam(
+  params: URLSearchParams,
+  employmentType: "all" | PublicListing["employmentType"],
+): void {
+  const entry = Object.entries(EMPLOYMENT_TYPE_URL_LABELS)
+    .find(([, label]) => label === employmentType);
+
+  if (entry) params.set("employment_type", entry[0]);
+  else params.delete("employment_type");
+}
 
 export const PUBLIC_JOBS_PAGE_SIZE = 12;
 
@@ -52,14 +78,14 @@ export const PUBLIC_CATEGORIES = [
   {
     id: "internships",
     title: "Graduate Internships",
-    description: "Direct stipend positions with documented PPO conversion paths.",
+    description: "Explore internship opportunities for students and recent graduates.",
     icon: "briefcase" as const,
   },
   {
-    id: "drives",
-    title: "2026/2027 Drives",
-    description: "National qualifiers, off-campus challenges, and bulk assessments.",
-    icon: "megaphone" as const,
+    id: "data-analyst",
+    title: "Data Analyst Roles",
+    description: "Explore Data Analyst and Business Analyst opportunities.",
+    icon: "code" as const,
   },
   {
     id: "remote",

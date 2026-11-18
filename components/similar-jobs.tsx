@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { JobCard } from "@/components/job-card";
 import type { PublicListing } from "@/lib/public-listings";
-import { fetchSimilarJobsPage, type PublicJobsPage } from "@/lib/supabase/client";
-import { matchRoleFamily } from "@/lib/role-matching";
+import { fetchSimilarJobsForSourcePage } from "@/lib/supabase/similar-jobs";
+import type { PublicJobsPage } from "@/lib/supabase/client";
 
 function SimilarJobsFrame({ children }: { children: React.ReactNode }) {
   return (
@@ -33,20 +33,14 @@ export function SimilarJobsLoading() {
 }
 
 export async function SimilarJobs({ job }: { job: PublicListing }) {
-  const family = matchRoleFamily(job.title);
-  if (!family) {
-    return (
-      <SimilarJobsFrame>
-        <p role="status" className="rounded-xl border border-sand bg-white p-6 text-sm text-charcoal-muted">
-          We don&apos;t have a confident title match for this role yet.
-        </p>
-      </SimilarJobsFrame>
-    );
-  }
-
   let page: PublicJobsPage;
   try {
-    page = await fetchSimilarJobsPage(family.id, 0, 3, job.id);
+    page = await fetchSimilarJobsForSourcePage({
+      id: job.id,
+      slug: job.slug,
+      title: job.title,
+      skills: job.skills,
+    }, 0, 3);
   } catch (error) {
     console.error("Error loading similar jobs:", error);
     return (
@@ -78,11 +72,11 @@ export async function SimilarJobs({ job }: { job: PublicListing }) {
       {page.count > 3 ? (
         <div className="mt-5 flex justify-center">
           <Link
-            href={`/jobs/similar?role=${family.id}`}
+            href={`/jobs/similar?job=${encodeURIComponent(job.slug)}`}
             prefetch={false}
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-sand bg-white px-5 py-2.5 text-xs font-semibold text-forest shadow-subtle transition-colors hover:bg-sand-light"
           >
-            Show more {family.heading.replace(/ Jobs$/, "").toLowerCase()}
+            Show more jobs like this
             <span aria-hidden="true">→</span>
           </Link>
         </div>

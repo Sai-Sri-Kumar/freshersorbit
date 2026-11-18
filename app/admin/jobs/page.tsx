@@ -14,6 +14,8 @@ import { createAppServerClient } from "@/lib/supabase/server";
 import { AdminSidebar } from "@/components/admin-sidebar";
 import { AdminJobsManager, AdminJobRecord } from "@/components/admin-jobs-manager";
 import { AdminLogoutButton } from "@/components/admin-logout-button";
+import { isDeadlinePassed } from "@/lib/helpers/date";
+import { fetchAdminJobsMetrics } from "@/lib/admin-job-metrics";
 
 export const dynamic = "force-dynamic";
 
@@ -73,34 +75,11 @@ export default async function AdminAllJobsPage({ searchParams }: PageProps) {
     );
   }
 
-  // 2. Fetch overview counts across all records for header badges
-  const { data: metricsData } = await supabase
-    .from("jobs")
-    .select("publication_status, verification_status, deadline, expires_at");
-
-  const allRecords = metricsData || [];
+  // 2. Fetch database-wide exact counts for header badges and metric cards.
   const now = new Date();
-  const todayStr = now.toISOString().slice(0, 10);
-
-  const totalMetric = allRecords.length;
-  const publishedMetric = allRecords.filter(
-    (j) => j.publication_status === "published"
-  ).length;
-  const unverifiedMetric = allRecords.filter(
-    (j) => j.verification_status === "unverified"
-  ).length;
-  const draftMetric = allRecords.filter(
-    (j) => j.publication_status === "draft"
-  ).length;
-  const closedMetric = allRecords.filter(
-    (j) => j.publication_status === "closed"
-  ).length;
-  const expiredMetric = allRecords.filter((j) => {
-    if (j.publication_status === "expired") return true;
-    const isPastDeadline = j.deadline && j.deadline < todayStr;
-    const isPastExpires = j.expires_at && new Date(j.expires_at) < now;
-    return Boolean(isPastDeadline || isPastExpires);
-  }).length;
+  const metrics = await fetchAdminJobsMetrics(supabase, now);
+  const { total: totalMetric, published: publishedMetric, unverified: unverifiedMetric,
+    drafts: draftMetric, closed: closedMetric, expired: expiredMetric } = metrics;
 
   // 3. Build query with server-side filters & pagination
   let query = supabase
@@ -173,8 +152,8 @@ export default async function AdminAllJobsPage({ searchParams }: PageProps) {
 
   // Transform rows to AdminJobRecord
   const jobs: AdminJobRecord[] = (jobsData || []).map((row) => {
-    const isPastDeadline = row.deadline && row.deadline < todayStr;
-    const isPastExpires = row.expires_at && new Date(row.expires_at) < now;
+    const isPastDeadline = isDeadlinePassed(row.deadline, now);
+    const isPastExpires = row.expires_at !== null && new Date(row.expires_at).getTime() < now.getTime();
     const isExpired = isPastDeadline || isPastExpires;
 
     const isPublic =
@@ -200,7 +179,7 @@ export default async function AdminAllJobsPage({ searchParams }: PageProps) {
   return (
     <div className="min-h-screen bg-ivory font-sans text-charcoal">
       {/* Sidebar Navigation */}
-      <AdminSidebar userEmail={user.email} unverifiedCount={unverifiedMetric} />
+      <AdminSidebar userEmail={user.email} unverifiedCount={unverifiedMetric ?? undefined} />
 
       {/* Main Workspace (offset for fixed sidebar on lg) */}
       <div className="lg:pl-64 flex flex-col min-h-screen">
@@ -225,7 +204,7 @@ export default async function AdminAllJobsPage({ searchParams }: PageProps) {
                 Catalogue Size
               </span>
               <span className="text-xs text-charcoal font-bold">
-                {totalMetric} Total Units
+                {totalMetric?.toString() ?? "—"} Total Units
               </span>
             </div>
             <Link
@@ -250,7 +229,7 @@ export default async function AdminAllJobsPage({ searchParams }: PageProps) {
               <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-charcoal-muted font-bold mb-1">
                 <span>Repository Master Desk</span>
                 <span className="text-sand">•</span>
-                <span>{totalMetric} Total Records</span>
+                <span>{totalMetric?.toString() ?? "—"} Total Records</span>
               </div>
               <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-medium tracking-tight text-forest">
                 All Job Records
@@ -286,6 +265,18 @@ export default async function AdminAllJobsPage({ searchParams }: PageProps) {
                 <span>Error Querying Repository</span>
               </div>
               <p className="mt-1 text-xs">{fetchError.message}</p>
+            </div>
+          )}
+
+          {metrics.errors.length > 0 && (
+            <div
+              role="alert"
+              className="mb-6 rounded-lg border border-terracotta/30 bg-terracotta-soft p-4 text-xs sm:text-sm text-terracotta-dark"
+            >
+              <div className="flex items-center gap-2 font-semibold">
+                <span>Some repository metrics are unavailable</span>
+              </div>
+              <p className="mt-1 text-xs">{metrics.errors.join("; ")}</p>
             </div>
           )}
 

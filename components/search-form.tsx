@@ -2,6 +2,26 @@
 
 import { FormEvent, useId } from "react";
 import { useJobDiscovery } from "@/components/job-discovery";
+import { CustomSelect } from "@/components/ui/custom-select";
+
+const LOCATION_OPTIONS = [
+  { value: "all", label: "All Locations / Pan-India" },
+  { value: "bengaluru", label: "Bengaluru, KA" },
+  { value: "hyderabad", label: "Hyderabad, TG" },
+  { value: "pune", label: "Pune, MH" },
+  { value: "chennai", label: "Chennai, TN" },
+  { value: "vijayawada", label: "Vijayawada, AP" },
+  { value: "remote", label: "Remote / Flexible" },
+] as const;
+
+const EMPLOYMENT_TYPE_OPTIONS = [
+  { value: "all", label: "All Employment Types" },
+  { value: "Full-Time", label: "Full-time" },
+  { value: "Part-Time", label: "Part-time" },
+  { value: "Internship", label: "Internship" },
+  { value: "Contract", label: "Contract" },
+  { value: "Graduate Trainee", label: "Graduate Trainee" },
+] as const;
 
 export function SearchForm() {
   const helpId = useId();
@@ -109,23 +129,14 @@ export function SearchForm() {
             d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
           />
         </svg>
-        <label htmlFor="location-select" className="sr-only">
-          Filter by location
-        </label>
-        <select
-          id="location-select"
-          name="location"
+        <CustomSelect
+          label="Filter by location"
           value={locationFilter}
-          onChange={(e) => setLocationFilter(e.target.value)}
-          className="h-11 w-full cursor-pointer bg-transparent text-xs text-charcoal focus:outline-none md:text-sm"
-        >
-          <option value="all">All Locations / Pan-India</option>
-          <option value="bengaluru">Bengaluru, KA</option>
-          <option value="hyderabad">Hyderabad, TG</option>
-          <option value="pune">Pune, MH</option>
-          <option value="chennai">Chennai, TN</option>
-          <option value="remote">Remote / Flexible</option>
-        </select>
+          onChange={setLocationFilter}
+          options={LOCATION_OPTIONS}
+          className="min-w-0 flex-1"
+          buttonClassName="border-0 hover:border-transparent hover:bg-sand-light/50"
+        />
       </div>
 
       {/* Employment Type Selector */}
@@ -140,23 +151,14 @@ export function SearchForm() {
         >
           <path strokeLinecap="round" strokeLinejoin="round" d="M20 7H4m13 5H7m9 5H9" />
         </svg>
-        <label htmlFor="employment-type-select" className="sr-only">
-          Filter by employment type
-        </label>
-        <select
-          id="employment-type-select"
-          name="employment_type"
+        <CustomSelect
+          label="Filter by employment type"
           value={employmentTypeFilter}
-          onChange={(e) => setEmploymentTypeFilter(e.target.value as typeof employmentTypeFilter)}
-          className="h-11 w-full cursor-pointer bg-transparent text-xs text-charcoal focus:outline-none md:text-sm"
-        >
-          <option value="all">All Employment Types</option>
-          <option value="Full-Time">Full-time</option>
-          <option value="Part-Time">Part-time</option>
-          <option value="Internship">Internship</option>
-          <option value="Contract">Contract</option>
-          <option value="Graduate Trainee">Graduate Trainee</option>
-        </select>
+          onChange={(value) => setEmploymentTypeFilter(value as typeof employmentTypeFilter)}
+          options={EMPLOYMENT_TYPE_OPTIONS}
+          className="min-w-0 flex-1"
+          buttonClassName="border-0 hover:border-transparent hover:bg-sand-light/50"
+        />
       </div>
 
       {/* Search Submit Button */}

@@ -1,49 +1,51 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AdminSidebar } from "@/components/admin-sidebar";
 import VerificationQueueMetrics from "@/components/VerificationQueueMetrics";
 import VerificationQueueFilterBar from "@/components/VerificationQueueFilterBar";
 import JobReviewCard from "@/components/JobReviewCard";
 import JobDetailDrawer from "@/components/JobDetailDrawer";
 import { Job } from "@/lib/types/job";
+import type { VerificationQueueMetrics as QueueMetrics } from "../queries";
 import {
-  isDeadlineApproaching,
-  isJobExpired,
-} from "@/lib/helpers/date";
-import {
-  jobsNeedingAttention,
-  countNeedsVerification,
-  countDeadlineApproaching,
-  countExpiredJobs,
-} from "@/lib/helpers/metrics";
+  isVerificationQueueCategory,
+  type VerificationQueueCategory,
+} from "@/lib/verification-queue";
 
-// Props receive the jobs fetched server‑side
 interface VerificationQueueClientProps {
   initialJobs: Job[];
+  metrics: QueueMetrics;
+  totalCount: number;
+  currentPage: number;
+  pageSize: number;
+}
+
+function queueHref(query: string, category: VerificationQueueCategory, page: number): string {
+  const params = new URLSearchParams();
+  const normalizedQuery = query.trim();
+  if (normalizedQuery) params.set("q", normalizedQuery);
+  if (category !== "all") params.set("category", category);
+  if (page > 1) params.set("page", String(page));
+  const serialized = params.toString();
+  return `/admin/verification-queue${serialized ? `?${serialized}` : ""}`;
 }
 
 export default function VerificationQueueClient({
   initialJobs,
+  metrics,
+  totalCount,
+  currentPage,
+  pageSize,
 }: VerificationQueueClientProps) {
-  const [jobs, setJobs] = useState<Job[]>(initialJobs);
-
-  // Helper to update a job in local state after any mutation (later)
-  const updateJob = (updated: Job) => {
-    setJobs((prev) =>
-      prev.map((j) => (j.id === updated.id ? updated : j))
-    );
-    setSelectedJob((prev) => (prev?.id === updated.id ? updated : prev));
-  };
-
-  const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<
-    | "All Jobs"
-    | "Needs Verification"
-    | "Needs Recheck"
-    | "Deadline Approaching"
-    | "Expired Jobs"
-  >("All Jobs");
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const query = searchParams.get("q")?.trim() ?? "";
+  const urlCategory = searchParams.get("category") ?? undefined;
+  const selected = isVerificationQueueCategory(urlCategory) ? urlCategory : "all";
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
@@ -57,52 +59,39 @@ export default function VerificationQueueClient({
     setSelectedJob(null);
   };
 
-  const resetFilters = () => {
-    setSelected("All Jobs");
-    setQuery("");
+  const updateJob = (updated: Job) => {
+    setSelectedJob(updated);
+    // Refreshes the current server-filtered page and its global exact metrics.
+    router.refresh();
   };
 
-  // Filtering based on selected category and search query
-  const filteredData = jobs.filter((job) => {
-    const matchesCategory = (() => {
-      switch (selected) {
-        case "All Jobs":
-          return true;
-        case "Needs Verification":
-          return job.verification_status === "unverified";
-        case "Needs Recheck":
-          return job.verification_status === "needs_recheck";
-        case "Deadline Approaching":
-          return isDeadlineApproaching(job.deadline);
-        case "Expired Jobs":
-          return isJobExpired(job);
-        default:
-          return true;
-      }
-    })();
+  const changeCategory = (category: VerificationQueueCategory, currentQuery: string) => {
+    router.push(queueHref(currentQuery, category, 1), { scroll: false });
+  };
 
-    const matchesSearch = query
-      ? job.title.toLowerCase().includes(query.toLowerCase()) ||
-        job.company_name.toLowerCase().includes(query.toLowerCase())
-      : true;
+  const changeQuery = (nextQuery: string) => {
+    const normalizedQuery = nextQuery.trim();
+    const params = new URLSearchParams(searchParams.toString());
+    if (normalizedQuery) params.set("q", normalizedQuery);
+    else params.delete("q");
+    params.delete("page");
+    const serialized = params.toString();
+    router.replace(`${pathname}${serialized ? `?${serialized}` : ""}`, { scroll: false });
+  };
 
-    return matchesCategory && matchesSearch;
-  });
+  const resetFilters = () => {
+    router.push("/admin/verification-queue", { scroll: false });
+  };
 
-  // Metric values derived from the current job list
-  const attentionCount = jobsNeedingAttention(jobs);
-  const verificationCount = countNeedsVerification(jobs);
-  const deadlineCount = countDeadlineApproaching(jobs);
-  const expiredCount = countExpiredJobs(jobs);
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+  const firstResult = totalCount === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+  const lastResult = Math.min(currentPage * pageSize, totalCount);
 
   return (
     <div className="min-h-screen bg-ivory font-sans text-charcoal">
-      {/* Sidebar Navigation */}
       <AdminSidebar />
 
-      {/* Main Content Pane */}
       <div className="lg:pl-64 flex flex-col min-h-screen">
-        {/* Top Operational Header */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
           <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-medium text-forest">
             Verification &amp; Expiry Operations
@@ -111,25 +100,24 @@ export default function VerificationQueueClient({
             Review job verification, monitor deadlines, and manage listing status.
           </p>
 
-          {/* Pass computed metrics to the Metrics component */}
           <VerificationQueueMetrics
-            attentionCount={attentionCount}
-            verificationCount={verificationCount}
-            deadlineCount={deadlineCount}
-            expiredCount={expiredCount}
+            attentionCount={metrics.attentionCount}
+            verificationCount={metrics.verificationCount}
+            deadlineCount={metrics.deadlineCount}
+            expiredCount={metrics.expiredCount}
           />
           <VerificationQueueFilterBar
             selected={selected}
-            setSelected={setSelected}
+            setSelected={changeCategory}
             query={query}
-            setQuery={setQuery}
+            setQuery={changeQuery}
             resetFilters={resetFilters}
+            key={`${query}:${selected}:${currentPage}`}
           />
 
-          {/* Job cards list */}
           <div className="mt-8 space-y-6">
-            {filteredData.length > 0 ? (
-              filteredData.map((job) => (
+            {initialJobs.length > 0 ? (
+              initialJobs.map((job) => (
                 <JobReviewCard
                   key={job.id}
                   id={job.id}
@@ -175,10 +163,44 @@ export default function VerificationQueueClient({
               </div>
             )}
           </div>
+
+          {totalCount > 0 && (
+            <div className="mt-8 flex flex-col gap-4 border-t border-sand pt-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-charcoal-muted" aria-live="polite">
+                Showing {firstResult}–{lastResult} of {totalCount} jobs
+              </p>
+              <nav className="flex items-center gap-3" aria-label="Verification queue pagination">
+                {currentPage > 1 ? (
+                  <Link
+                    href={queueHref(query, selected, currentPage - 1)}
+                    className="rounded-md border border-sand bg-white px-3 py-2 text-sm text-charcoal hover:border-forest"
+                  >
+                    Previous
+                  </Link>
+                ) : (
+                  <span className="rounded-md border border-sand bg-sand-light px-3 py-2 text-sm text-charcoal-muted" aria-disabled="true">
+                    Previous
+                  </span>
+                )}
+                <span className="text-sm text-charcoal-muted">Page {currentPage} of {totalPages}</span>
+                {currentPage < totalPages ? (
+                  <Link
+                    href={queueHref(query, selected, currentPage + 1)}
+                    className="rounded-md border border-sand bg-white px-3 py-2 text-sm text-charcoal hover:border-forest"
+                  >
+                    Next
+                  </Link>
+                ) : (
+                  <span className="rounded-md border border-sand bg-sand-light px-3 py-2 text-sm text-charcoal-muted" aria-disabled="true">
+                    Next
+                  </span>
+                )}
+              </nav>
+            </div>
+          )}
         </main>
       </div>
 
-      {/* Drawer */}
       {isDrawerOpen && selectedJob && (
         <JobDetailDrawer
           job={selectedJob}
@@ -190,4 +212,3 @@ export default function VerificationQueueClient({
     </div>
   );
 }
-

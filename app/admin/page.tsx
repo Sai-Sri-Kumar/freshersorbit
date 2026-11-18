@@ -12,22 +12,9 @@ import { redirect } from "next/navigation";
 import { createAppServerClient } from "@/lib/supabase/server";
 import { AdminSidebar } from "@/components/admin-sidebar";
 import { AdminLogoutButton } from "@/components/admin-logout-button";
+import { fetchAdminDashboardData } from "@/lib/admin-job-metrics";
 
 export const dynamic = "force-dynamic";
-
-interface JobRecord {
-  id: string;
-  slug: string;
-  title: string;
-  company_name: string;
-  location: string | null;
-  employment_type: string;
-  publication_status: string;
-  verification_status: string;
-  deadline: string | null;
-  expires_at: string | null;
-  created_at: string;
-}
 
 export default async function AdminDashboardOverviewPage() {
   // 1. Verify session & admin role on the server
@@ -63,54 +50,13 @@ export default async function AdminDashboardOverviewPage() {
     );
   }
 
-  // 2. Fetch jobs data for statistics & recent list
-  let fetchError: string | null = null;
-  let allJobs: JobRecord[] = [];
-
-  const { data, error } = await supabase
-    .from("jobs")
-    .select(
-      "id, slug, title, company_name, location, employment_type, publication_status, verification_status, deadline, expires_at, created_at"
-    )
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    fetchError = error.message;
-  } else {
-    allJobs = (data as JobRecord[]) || [];
-  }
-
-  // 3. Compute statistics accurately from real records
+  // 2. Fetch exact database-wide metrics and only the records used by the UI.
   const now = new Date();
-  const todayStr = now.toISOString().slice(0, 10);
-
-  const totalJobs = allJobs.length;
-  const publishedJobs = allJobs.filter(
-    (j) => j.publication_status === "published"
-  ).length;
-  const draftJobs = allJobs.filter(
-    (j) => j.publication_status === "draft"
-  ).length;
-  const unverifiedJobs = allJobs.filter(
-    (j) => j.verification_status === "unverified"
-  ).length;
-  const expiredJobs = allJobs.filter((j) => {
-    const isPastDeadline = j.deadline && j.deadline < todayStr;
-    const isPastExpires = j.expires_at && new Date(j.expires_at) < now;
-    return isPastDeadline || isPastExpires;
-  }).length;
-
-  const recentJobs = allJobs.slice(0, 6);
-
-  // High priority items (unverified or expiring soon)
-  const attentionJobs = allJobs.filter((j) => {
-    const isUnverified = j.verification_status === "unverified";
-    const isExpiringSoon =
-      j.deadline &&
-      j.deadline >= todayStr &&
-      new Date(j.deadline).getTime() - now.getTime() < 48 * 60 * 60 * 1000;
-    return isUnverified || isExpiringSoon;
-  }).slice(0, 3);
+  const dashboardData = await fetchAdminDashboardData(supabase, now);
+  const { metrics, recentJobs, attentionJobs } = dashboardData;
+  const { total: totalJobs, published: publishedJobs, drafts: draftJobs, unverified: unverifiedJobs, expired: expiredJobs } = metrics;
+  const fetchError = dashboardData.errors.length > 0 ? dashboardData.errors.join("; ") : null;
+  const displayMetric = (value: number | null) => value?.toString() ?? "—";
 
   // Formatted date for header (e.g., 26 October 2026 (IST))
   const formattedToday = new Intl.DateTimeFormat("en-IN", {
@@ -123,7 +69,7 @@ export default async function AdminDashboardOverviewPage() {
   return (
     <div className="min-h-screen bg-ivory font-sans text-charcoal">
       {/* Sidebar Navigation (Desktop Fixed & Mobile Drawer) */}
-      <AdminSidebar userEmail={user.email} unverifiedCount={unverifiedJobs} />
+      <AdminSidebar userEmail={user.email} unverifiedCount={unverifiedJobs ?? undefined} />
 
       {/* Main Content Pane (Shifted right by 16rem / 64 on desktop) */}
       <div className="lg:pl-64 flex flex-col min-h-screen">
@@ -150,7 +96,7 @@ export default async function AdminDashboardOverviewPage() {
                 Total Live Postings
               </span>
               <span className="text-xs text-charcoal font-bold">
-                {publishedJobs} Published
+                {displayMetric(publishedJobs)} Published
               </span>
             </div>
             <Link
@@ -182,7 +128,7 @@ export default async function AdminDashboardOverviewPage() {
                 <span>Database Connection Warning</span>
               </div>
               <p className="mt-1 text-xs">
-                Could not retrieve real-time job counts: {fetchError}. Ensure you are signed in with an authorized admin account.
+                Could not retrieve all dashboard data: {fetchError}. Ensure you are signed in with an authorized admin account.
               </p>
             </div>
           )}
@@ -213,9 +159,9 @@ export default async function AdminDashboardOverviewPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                 </svg>
                 <span>Verification Queue</span>
-                {unverifiedJobs > 0 && (
+                {(unverifiedJobs ?? 0) > 0 && (
                   <span className="px-1.5 py-0.5 rounded-full bg-terracotta-soft text-terracotta-dark font-bold text-[10px]">
-                    {unverifiedJobs}
+                    {displayMetric(unverifiedJobs)}
                   </span>
                 )}
               </Link>
@@ -244,7 +190,7 @@ export default async function AdminDashboardOverviewPage() {
               </div>
               <div className="mt-4">
                 <div className="font-serif text-3xl font-medium text-forest tracking-tight">
-                  {totalJobs}
+                  {displayMetric(totalJobs)}
                 </div>
                 <p className="text-[11px] text-charcoal-muted mt-1">
                   All recorded vacancies
@@ -262,7 +208,7 @@ export default async function AdminDashboardOverviewPage() {
               </div>
               <div className="mt-4">
                 <div className="font-serif text-3xl font-medium text-forest tracking-tight">
-                  {publishedJobs}
+                  {displayMetric(publishedJobs)}
                 </div>
                 <p className="text-[11px] text-sage font-medium mt-1 flex items-center gap-1">
                   <span className="h-1.5 w-1.5 rounded-full bg-sage" />
@@ -283,7 +229,7 @@ export default async function AdminDashboardOverviewPage() {
               </div>
               <div className="mt-4">
                 <div className="font-serif text-3xl font-medium text-charcoal tracking-tight">
-                  {draftJobs}
+                  {displayMetric(draftJobs)}
                 </div>
                 <p className="text-[11px] text-charcoal-muted mt-1">
                   Awaiting review or dispatch
@@ -303,7 +249,7 @@ export default async function AdminDashboardOverviewPage() {
               </div>
               <div className="mt-4">
                 <div className="font-serif text-3xl font-medium text-terracotta tracking-tight">
-                  {unverifiedJobs}
+                  {displayMetric(unverifiedJobs)}
                 </div>
                 <p className="text-[11px] text-terracotta-dark font-medium mt-1">
                   Source verification required
@@ -323,7 +269,7 @@ export default async function AdminDashboardOverviewPage() {
               </div>
               <div className="mt-4">
                 <div className="font-serif text-3xl font-medium text-charcoal-muted tracking-tight">
-                  {expiredJobs}
+                  {displayMetric(expiredJobs)}
                 </div>
                 <p className="text-[11px] text-charcoal-muted mt-1">
                   Past deadline or expires_at
@@ -435,7 +381,7 @@ export default async function AdminDashboardOverviewPage() {
                     href="/admin/jobs"
                     className="text-xs font-semibold text-forest hover:underline inline-flex items-center gap-1 self-start sm:self-auto"
                   >
-                    <span>Full Job Ledger ({totalJobs})</span>
+                    <span>Full Job Ledger ({displayMetric(totalJobs)})</span>
                     <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                     </svg>
@@ -572,7 +518,7 @@ export default async function AdminDashboardOverviewPage() {
                           View All Jobs
                         </p>
                         <p className="text-[11px] text-charcoal-muted">
-                          Browse &amp; filter {totalJobs} records
+                          Browse &amp; filter {displayMetric(totalJobs)} records
                         </p>
                       </div>
                     </div>
@@ -594,7 +540,7 @@ export default async function AdminDashboardOverviewPage() {
                           Review Verification Queue
                         </p>
                         <p className="text-[11px] text-charcoal-muted">
-                          {unverifiedJobs} pending audits
+                          {displayMetric(unverifiedJobs)} pending audits
                         </p>
                       </div>
                     </div>

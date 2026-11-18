@@ -24,6 +24,13 @@ function CategoryIcon({
 }
 
 export function CategoryGrid() {
+  const categoryHref: Record<string, string> = {
+    "it-software": "/?category=it-software#jobs",
+    internships: "/?employment_type=internship#jobs",
+    "data-analyst": "/?role=data-analyst#jobs",
+    remote: "/?remote=true#jobs",
+  };
+
   return (
     <section
       className="border-y border-sand bg-white px-4 py-6 sm:px-6 lg:px-8 lg:py-10"
@@ -51,7 +58,7 @@ export function CategoryGrid() {
           {PUBLIC_CATEGORIES.map((category) => (
             <a
               key={category.id}
-              href="#jobs"
+              href={categoryHref[category.id] ?? "/#jobs"}
               className="group flex flex-col justify-between rounded-xl border border-sand bg-white p-3.5 sm:p-5 shadow-subtle hover:border-forest/50 hover:shadow-paper transition-all"
             >
               <div>

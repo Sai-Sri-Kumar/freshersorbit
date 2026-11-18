@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
@@ -15,6 +15,15 @@ import {
   getInitialJobFormData,
 } from "@/lib/job-schema";
 import { formatEmploymentType } from "@/components/admin-jobs-manager";
+import { isDeadlinePassed, isExpiryPassed, isJobPublishEligible } from "@/lib/helpers/date";
+import { getPublicationLifecycleUpdate, requiresExplicitExpiry } from "@/lib/job-publication";
+import {
+  BulkImportSummary,
+  ParsedImportEntry,
+  parseJobImportJson,
+  runBulkJobImport,
+  runWithImportLock,
+} from "@/lib/admin-job-import";
 
 interface AdminJobFormProps {
   mode: "create" | "edit";
@@ -36,6 +45,7 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
         slug: initialJob.slug || "",
         role_description: initialJob.role_description || "",
         key_responsibilities: initialJob.key_responsibilities || "",
+        additional_qualifications: initialJob.additional_qualifications || "",
         location: initialJob.location || "",
         employment_type: initialJob.employment_type || "full_time",
         eligibility: initialJob.eligibility || "",
@@ -44,6 +54,7 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
         salary_min: initialJob.salary_min,
         salary_max: initialJob.salary_max,
         salary_currency: initialJob.salary_currency || "INR",
+        date_posted: initialJob.date_posted || "",
         deadline: initialJob.deadline ? initialJob.deadline.slice(0, 10) : "",
         expires_at: initialJob.expires_at || "",
         source_url: initialJob.source_url || "",
@@ -67,6 +78,11 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
   const [jsonValidationResult, setJsonValidationResult] = useState<ReturnType<
     typeof validateJobData
   > | null>(null);
+  const [batchValidation, setBatchValidation] = useState<ParsedImportEntry[] | null>(null);
+  const [bulkProgress, setBulkProgress] = useState({ completed: 0, total: 0 });
+  const [bulkImportResult, setBulkImportResult] = useState<BulkImportSummary | null>(null);
+  const [isBulkImporting, setIsBulkImporting] = useState(false);
+  const bulkImportLock = useRef(false);
   const [jsonParseError, setJsonParseError] = useState<string | null>(null);
 
   // Status & Submission states
@@ -114,20 +130,31 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
     setJsonText(text);
     setJsonParseError(null);
     setJsonValidationResult(null);
+    setBatchValidation(null);
+    setBulkImportResult(null);
 
     if (!text.trim()) {
       return;
     }
 
     try {
+      const result = parseJobImportJson(text);
+      if (!result.ok) {
+        setJsonParseError(result.error);
+        return;
+      }
+      if (result.mode === "bulk") {
+        setBatchValidation(result.entries);
+        return;
+      }
+
       const parsed = JSON.parse(text);
       if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
         const fields = parsed as Record<string, unknown>;
         setRoleDescription(typeof fields.role_description === "string" ? fields.role_description : "");
         setKeyResponsibilities(typeof fields.key_responsibilities === "string" ? fields.key_responsibilities : "");
       }
-      const res = validateJobData(parsed);
-      setJsonValidationResult(res);
+      setJsonValidationResult(result.entries[0].validation);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Invalid JSON syntax";
       setJsonParseError(message);
@@ -153,7 +180,11 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
 
   const handleApplyJsonToForm = () => {
     if (jsonValidationResult?.isValid) {
-      setFormData(jsonValidationResult.data);
+      setFormData({
+        ...jsonValidationResult.data,
+        date_posted: jsonValidationResult.data.date_posted
+          || (mode === "edit" ? formData.date_posted : ""),
+      });
       setActiveTab("manual");
       setSuccessBanner("Loaded imported data into manual form for review.");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -161,8 +192,15 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
   };
 
   // Submission Handler
-  const handleSubmit = async (overrideData?: JobFormData) => {
+  const handleSubmit = async (
+    overrideData?: JobFormData,
+    options: { bulk?: boolean } = {},
+  ): Promise<{ status: "created" | "failed" | "duplicate"; error?: string }> => {
+    const bulk = options.bulk === true;
     const dataToSave = overrideData || formData;
+    const datePostedToSave = mode === "edit" && overrideData && !overrideData.date_posted
+      ? initialJob?.date_posted?.slice(0, 10) ?? ""
+      : dataToSave.date_posted;
     const roleDescriptionToSave = overrideData?.role_description ?? roleDescription;
     const keyResponsibilitiesToSave = overrideData?.key_responsibilities ?? keyResponsibilities;
     setErrorBanner(null);
@@ -175,12 +213,61 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
       key_responsibilities: keyResponsibilitiesToSave,
     });
     if (!validation.isValid) {
-      setFieldErrors(validation.errors);
-      setErrorBanner("Please resolve the required fields marked below.");
-      return;
+      if (!bulk) {
+        setFieldErrors(validation.errors);
+        setErrorBanner("Please resolve the required fields marked below.");
+      }
+      return { status: "failed", error: Object.entries(validation.errors).map(([field, error]) => `${field}: ${error}`).join("; ") };
     }
 
     setIsSubmitting(true);
+
+    const publicationUpdate = getPublicationLifecycleUpdate(
+      {
+        publication_status: initialJob?.publication_status ?? null,
+        verification_status: initialJob?.verification_status ?? null,
+        published_at: initialJob?.published_at ?? null,
+        deadline: initialJob?.deadline ?? null,
+      },
+      {
+        publication_status: dataToSave.publication_status,
+        verification_status: dataToSave.verification_status,
+        deadline: dataToSave.deadline || null,
+        expires_at: dataToSave.expires_at || null,
+      },
+    );
+    const resultingPublishedAt = publicationUpdate.published_at ?? initialJob?.published_at ?? null;
+    const resultingExpiry = publicationUpdate.expires_at ?? (dataToSave.expires_at || null);
+    const becomesPublic = dataToSave.publication_status === "published"
+      && dataToSave.verification_status === "verified";
+    const publicationTarget = {
+      publication_status: dataToSave.publication_status,
+      verification_status: dataToSave.verification_status,
+      deadline: dataToSave.deadline || null,
+      expires_at: resultingExpiry,
+    };
+
+    if (requiresExplicitExpiry(publicationTarget, resultingPublishedAt)) {
+      setIsSubmitting(false);
+      const error = "This listing has no recorded first-publication date. Add an application deadline or admin expiry before saving it without an expiry.";
+      if (!bulk) setErrorBanner(error);
+      return { status: "failed", error };
+    }
+
+    if (becomesPublic && !isJobPublishEligible({
+      verification_status: publicationTarget.verification_status,
+      deadline: publicationTarget.deadline,
+      expires_at: publicationTarget.expires_at,
+    })) {
+      setIsSubmitting(false);
+      const error = isDeadlinePassed(publicationTarget.deadline)
+        ? "This employer application deadline has passed. Update the deadline or keep this listing unpublished."
+        : isExpiryPassed(publicationTarget.expires_at)
+          ? "This listing expiry has passed. Set a future admin expiry before publishing or keeping this listing public."
+          : "This listing does not meet the public publication requirements.";
+      if (!bulk) setErrorBanner(error);
+      return { status: "failed", error };
+    }
 
     try {
       const supabase = createBrowserSupabaseClient();
@@ -191,14 +278,20 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
         generateSlug(dataToSave.title, dataToSave.company_name);
 
       if (mode === "create") {
-        // Check if slug exists, append random suffix if collision
-        const { data: existing } = await supabase
+        // Preserve single-import collision behavior; bulk imports report slug duplicates instead.
+        const { data: existing, error: duplicateCheckError } = await supabase
           .from("jobs")
           .select("id")
           .eq("slug", finalSlug)
           .maybeSingle();
 
+        if (duplicateCheckError) throw duplicateCheckError;
+
         if (existing) {
+          if (bulk) {
+            const error = `A job with slug "${finalSlug}" already exists.`;
+            return { status: "duplicate", error };
+          }
           finalSlug = `${finalSlug}-${Math.random().toString(36).substring(2, 6)}`;
         }
       }
@@ -207,6 +300,9 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
         title: dataToSave.title.trim(),
         company_name: dataToSave.company_name.trim(),
         slug: finalSlug,
+        additional_qualifications: dataToSave.additional_qualifications.trim().length > 0
+          ? dataToSave.additional_qualifications
+          : null,
         ...(mode === "edit"
           ? {
               role_description: roleDescriptionToSave.length > 0 ? roleDescriptionToSave : null,
@@ -227,6 +323,7 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
         salary_min: dataToSave.salary_disclosed ? dataToSave.salary_min : null,
         salary_max: dataToSave.salary_disclosed ? dataToSave.salary_max : null,
         salary_currency: dataToSave.salary_currency || "INR",
+        date_posted: datePostedToSave || null,
         deadline: dataToSave.deadline || null,
         expires_at: dataToSave.expires_at || null,
         source_url: dataToSave.source_url.trim() || null,
@@ -236,6 +333,7 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
         ...(dataToSave.verification_status === "verified"
           ? { verified_at: initialJob?.verified_at || new Date().toISOString() }
           : {}),
+        ...publicationUpdate,
       };
 
       if (mode === "create") {
@@ -249,11 +347,14 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
           throw error;
         }
 
-        setSuccessBanner("Job listing successfully created!");
-        setTimeout(() => {
-          router.push(`/admin/jobs`);
-          router.refresh();
-        }, 1200);
+        if (!bulk) {
+          setSuccessBanner("Job listing successfully created!");
+          setTimeout(() => {
+            router.push(`/admin/jobs`);
+            router.refresh();
+          }, 1200);
+        }
+        return { status: "created" };
       } else if (mode === "edit" && initialJob) {
         const { error } = await supabase
           .from("jobs")
@@ -272,14 +373,42 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
           router.push(`/admin/jobs`);
           router.refresh();
         }, 1200);
+        return { status: "created" };
       }
+      return { status: "failed", error: "The job was not saved." };
     } catch (err: unknown) {
       console.error("Save error:", err);
       const msg = err instanceof Error ? err.message : "Failed to save job record.";
-      setErrorBanner(msg);
+      if (!bulk) setErrorBanner(msg);
+      return { status: "failed", error: msg };
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleBulkImport = async () => {
+    if (bulkImportLock.current || isBulkImporting || mode !== "create" || !batchValidation) return;
+    if (batchValidation.some((entry) => !entry.validation.isValid)) return;
+
+    await runWithImportLock(bulkImportLock, async () => {
+      setIsBulkImporting(true);
+      setErrorBanner(null);
+      setSuccessBanner(null);
+      setBulkImportResult(null);
+      setBulkProgress({ completed: 0, total: batchValidation.length });
+
+      try {
+        const summary = await runBulkJobImport(
+          batchValidation,
+          (job) => handleSubmit(job, { bulk: true }),
+          (completed, total) => setBulkProgress({ completed, total }),
+        );
+        setBulkImportResult(summary);
+        setSuccessBanner(`${summary.created} of ${summary.submitted} submitted job${summary.submitted === 1 ? "" : "s"} created.`);
+      } finally {
+        setIsBulkImporting(false);
+      }
+    });
   };
 
   return (
@@ -578,6 +707,79 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
                 )}
               </div>
             )}
+
+            {batchValidation && (
+              <section className="mt-4 rounded border border-sand bg-white p-4" aria-live="polite">
+                <h3 className="font-serif text-base font-bold text-forest">Bulk import preview</h3>
+                <p className="mt-1 text-xs text-charcoal-muted">
+                  Detected {batchValidation.length} job{batchValidation.length === 1 ? "" : "s"}. {batchValidation.filter((entry) => entry.validation.isValid).length} valid; {batchValidation.filter((entry) => !entry.validation.isValid).length} with validation errors.
+                </p>
+                {mode !== "create" && (
+                  <p className="mt-3 rounded bg-amber-50 p-3 text-xs text-amber-800">
+                    Bulk import is available only when creating jobs. Single-object JSON editing remains available.
+                  </p>
+                )}
+                <ol className="mt-3 max-h-64 space-y-2 overflow-y-auto text-xs">
+                  {batchValidation.map((entry) => (
+                    <li key={entry.index} className="rounded border border-sand p-3">
+                      <p className="font-semibold text-charcoal">
+                        Job {entry.index}: {entry.validation.data.title || "Untitled job"}
+                        {entry.validation.isValid ? " — valid" : " — invalid"}
+                      </p>
+                      {!entry.validation.isValid && (
+                        <ul className="mt-1 list-disc space-y-0.5 pl-5 text-red-700">
+                          {Object.entries(entry.validation.errors).map(([field, error]) => (
+                            <li key={field}><span className="font-mono">{field}</span>: {error}</li>
+                          ))}
+                        </ul>
+                      )}
+                      {entry.validation.warnings.length > 0 && (
+                        <p className="mt-1 text-amber-800">Warnings: {entry.validation.warnings.join(" ")}</p>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+                {isBulkImporting && (
+                  <p className="mt-3 text-xs font-medium text-forest" role="status">
+                    Creating jobs: {bulkProgress.completed} of {bulkProgress.total} processed…
+                  </p>
+                )}
+                {bulkImportResult && (
+                  <div className="mt-4 rounded border border-sand bg-sand-light/30 p-3 text-xs" role="status">
+                    <p className="font-semibold text-charcoal">Import complete</p>
+                    <p className="mt-1 text-charcoal-muted">
+                      Total submitted: {bulkImportResult.submitted} · Successfully created: {bulkImportResult.created} · Failed: {bulkImportResult.failed} · Skipped/duplicate: {bulkImportResult.skipped}
+                    </p>
+                    {(bulkImportResult.failed > 0 || bulkImportResult.skipped > 0) && (
+                      <ul className="mt-2 space-y-1 text-red-700">
+                        {bulkImportResult.outcomes.filter((outcome) => outcome.status !== "created").map((outcome) => (
+                          <li key={outcome.index}>
+                            Job {outcome.index} ({outcome.status}): {outcome.error || "No additional details."}
+                            {!batchValidation[outcome.index - 1]?.validation.isValid && (
+                              <ul className="ml-4 list-disc">
+                                {Object.entries(batchValidation[outcome.index - 1].validation.errors).map(([field, error]) => (
+                                  <li key={field}><span className="font-mono">{field}</span>: {error}</li>
+                                ))}
+                              </ul>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={handleBulkImport}
+                  disabled={mode !== "create" || isBulkImporting || isSubmitting || batchValidation.some((entry) => !entry.validation.isValid)}
+                  className="mt-4 rounded bg-forest px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-forest-light disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isBulkImporting
+                    ? `Importing ${bulkProgress.completed}/${bulkProgress.total}…`
+                    : `Import ${batchValidation.length} Jobs`}
+                </button>
+              </section>
+            )}
           </div>
 
           {/* Structured Preview Card from JSON */}
@@ -803,6 +1005,18 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
                     value={keyResponsibilities}
                     onChange={(e) => setKeyResponsibilities(e.target.value)}
                     placeholder="Enter each responsibility on a new line..."
+                    className="w-full px-3 py-2 rounded bg-white border border-sand text-sm text-charcoal focus:outline-none focus:border-forest focus:ring-1 focus:ring-forest resize-y"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="additional_qualifications" className="block text-xs font-semibold text-charcoal mb-1">Additional Qualifications</label>
+                  <p className="mb-1 text-xs text-charcoal-muted">Include programming knowledge, project experience, coursework, certifications or other requirements beyond academic eligibility.</p>
+                  <textarea
+                    id="additional_qualifications"
+                    rows={5}
+                    value={formData.additional_qualifications}
+                    onChange={(e) => setFormData({ ...formData, additional_qualifications: e.target.value })}
+                    placeholder="Add optional qualifications beyond academic eligibility..."
                     className="w-full px-3 py-2 rounded bg-white border border-sand text-sm text-charcoal focus:outline-none focus:border-forest focus:ring-1 focus:ring-forest resize-y"
                   />
                 </div>
@@ -1059,6 +1273,21 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
               </h3>
 
               <div className="flex flex-col gap-4">
+                <div>
+                  <label htmlFor="date-posted" className="block text-xs font-semibold text-charcoal mb-1">
+                    Original Posting Date
+                  </label>
+                  <input
+                    id="date-posted"
+                    type="date"
+                    value={formData.date_posted}
+                    onChange={(e) => setFormData({ ...formData, date_posted: e.target.value })}
+                    className="w-full px-3 py-2 rounded bg-white border border-sand text-xs text-charcoal focus:outline-none focus:border-forest"
+                  />
+                  <span className="text-[10px] text-charcoal-muted mt-1 block">
+                    Enter the date shown on the employer&apos;s original job posting. Leave blank if unavailable.
+                  </span>
+                </div>
                 <div>
                   <label htmlFor="deadline" className="block text-xs font-semibold text-charcoal mb-1">
                     Application Deadline Date

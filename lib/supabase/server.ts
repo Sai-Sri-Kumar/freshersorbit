@@ -5,7 +5,7 @@
  * using @supabase/ssr@0.5.2 with the correct cookies adapter
  * (getAll / setAll) for each Next.js 16 context:
  *
- *  - createMiddlewareClient  → for middleware.ts
+ *  - createMiddlewareClient  → for proxy.ts
  *  - createAppServerClient   → for Server Components, Route Handlers, Server Actions
  *
  * @see https://github.com/supabase/ssr
@@ -24,28 +24,36 @@ const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
 //     Reads cookies from the incoming NextRequest.
 //     Propagates refreshed cookies to the outgoing NextResponse.
 // ---------------------------------------------------------------------------
-export function createMiddlewareClient(
-  request: NextRequest,
-  response: NextResponse
-) {
-  return createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+export function createMiddlewareClient(request: NextRequest) {
+  let response = NextResponse.next({
+    request: { headers: request.headers },
+  });
+
+  const supabase = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     cookies: {
       getAll() {
         // Read all cookies from the incoming request
         return request.cookies.getAll();
       },
       setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
-        // Write each cookie to both the request and response.
-        // Writing to the request is needed so subsequent reads in the same
-        // middleware invocation see the refreshed value.
-        // Writing to the response sends the Set-Cookie header to the browser.
-        cookiesToSet.forEach(({ name, value, options }) => {
+        // Make refreshed cookies available to downstream server components,
+        // then attach them to the browser response with their cookie options.
+        cookiesToSet.forEach(({ name, value }) => {
           request.cookies.set(name, value);
+        });
+        const previousCookies = response.cookies.getAll();
+        response = NextResponse.next({
+          request: { headers: request.headers },
+        });
+        previousCookies.forEach((cookie) => response.cookies.set(cookie));
+        cookiesToSet.forEach(({ name, value, options }) => {
           response.cookies.set(name, value, options);
         });
       },
     },
   });
+
+  return { supabase, getResponse: () => response };
 }
 
 // ---------------------------------------------------------------------------

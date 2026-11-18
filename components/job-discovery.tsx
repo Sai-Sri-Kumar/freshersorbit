@@ -1,10 +1,24 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { PUBLIC_JOBS_PAGE_SIZE, type PublicListing } from "@/lib/public-listings";
+import { usePathname, useSearchParams } from "next/navigation";
+import {
+  parseEmploymentTypeUrl,
+  PUBLIC_JOBS_PAGE_SIZE,
+  syncEmploymentTypeSearchParam,
+  type PublicListing,
+} from "@/lib/public-listings";
 import { JobCard } from "@/components/job-card";
-import type { JobDiscoveryFilters } from "@/lib/supabase/client";
-import type { RoleFamilyId } from "@/lib/role-matching";
+import { CustomSelect } from "@/components/ui/custom-select";
+import type { JobDiscoveryFilters, PublicJobsPage } from "@/lib/supabase/client";
+import { getRoleFamily, type RoleFamilyId } from "@/lib/role-matching";
+
+const LOCATION_FILTERS = ["bengaluru", "hyderabad", "chennai", "pune", "vijayawada", "remote"] as const;
+
+function normalizeLocationFilter(value: string | null) {
+  const normalized = value?.toLowerCase() ?? "";
+  return LOCATION_FILTERS.includes(normalized as (typeof LOCATION_FILTERS)[number]) ? normalized : "all";
+}
 
 async function fetchJobPage(filters: JobDiscoveryFilters, offset: number) {
   const { fetchPublicJobsPage } = await import("@/lib/supabase/client");
@@ -22,6 +36,8 @@ type JobDiscoveryContextType = {
   setActiveFilter: (filter: string) => void;
   sortBy: string;
   setSortBy: (sort: string) => void;
+  roleFamilyId: RoleFamilyId | null;
+  recommendationSourceSlug?: string;
   resetFilters: () => void;
   isFiltered: boolean;
   filteredListings: PublicListing[];
@@ -48,29 +64,144 @@ export function useJobDiscovery() {
 export function JobDiscoveryProvider({
   children,
   roleFamilyId = null,
+  recommendationSourceSlug,
+  initialSearchQuery = "",
+  initialLocationFilter = "all",
+  initialEmploymentTypeFilter = "all",
+  initialActiveFilter = "All Roles",
+  initialSortBy = "newest",
+  initialPage = null,
+  initialQueryKey = "",
+  initialLoadError = false,
 }: {
   children: React.ReactNode;
   roleFamilyId?: RoleFamilyId | null;
+  recommendationSourceSlug?: string;
+  initialSearchQuery?: string;
+  initialLocationFilter?: string;
+  initialEmploymentTypeFilter?: "all" | PublicListing["employmentType"];
+  initialActiveFilter?: string;
+  initialSortBy?: string;
+  initialPage?: PublicJobsPage | null;
+  initialQueryKey?: string;
+  initialLoadError?: boolean;
 }) {
   // The browser holds only the requested page window; all filtering and sorting is applied by Supabase.
-  const [listings, setListings] = useState<PublicListing[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [hasLoadError, setHasLoadError] = useState(false);
+  const [listings, setListings] = useState<PublicListing[]>(() => initialPage?.jobs ?? []);
+  const [isLoading, setIsLoading] = useState(!initialPage && !initialLoadError);
+  const [hasLoadError, setHasLoadError] = useState(initialLoadError);
   const [loadingMoreQueryKey, setLoadingMoreQueryKey] = useState("");
-  const [hasMore, setHasMore] = useState(false);
+  const [hasMore, setHasMore] = useState(Boolean(initialPage && initialPage.jobs.length < initialPage.count));
   const [loadMoreError, setLoadMoreError] = useState(false);
-  const [totalCount, setTotalCount] = useState(0);
-  const [nextOffset, setNextOffset] = useState(0);
-  const [loadedQueryKey, setLoadedQueryKey] = useState("");
+  const [totalCount, setTotalCount] = useState(initialPage?.count ?? 0);
+  const [nextOffset, setNextOffset] = useState(initialPage?.jobs.length ?? 0);
+  const [loadedQueryKey, setLoadedQueryKey] = useState(initialPage || initialLoadError ? initialQueryKey : "");
   const [refreshVersion, setRefreshVersion] = useState(0);
   const requestIdRef = useRef(0);
   const loadMoreLockRef = useRef<number | null>(null);
+  const initialSeedQueryKeyRef = useRef(initialPage || initialLoadError ? initialQueryKey : "");
+  const initialSeedInvalidatedRef = useRef(false);
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [locationFilter, setLocationFilter] = useState("all");
-  const [employmentTypeFilter, setEmploymentTypeFilter] = useState<"all" | PublicListing["employmentType"]>("all");
-  const [activeFilter, setActiveFilter] = useState("All Roles");
-  const [sortBy, setSortBy] = useState("newest");
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
+  const [locationFilter, setLocationFilter] = useState(initialLocationFilter);
+  const [employmentTypeFilter, setEmploymentTypeFilter] = useState<"all" | PublicListing["employmentType"]>(initialEmploymentTypeFilter);
+  const [activeFilter, setActiveFilter] = useState(initialActiveFilter);
+  const [selectedRoleFamilyId, setSelectedRoleFamilyId] = useState<RoleFamilyId | null>(roleFamilyId);
+  const [sortBy, setSortBy] = useState(initialSortBy);
+  const lastUrlParamsRef = useRef(searchParams.toString());
+  const pendingUrlStateRef = useRef("");
+
+  // Keep URL-driven state in sync when a user opens, refreshes, or navigates
+  // through a shared search/filter URL. Compare individual parameters so
+  // unrelated local filters are not reset when another parameter changes.
+  useEffect(() => {
+    if (pathname !== "/") return;
+    const previous = new URLSearchParams(lastUrlParamsRef.current);
+    const current = new URLSearchParams(searchParams.toString());
+    const currentSerialized = current.toString();
+    const previousQuery = previous.get("q") ?? "";
+    const currentQuery = current.get("q") ?? "";
+    if (previousQuery !== currentQuery) setSearchQuery(currentQuery.trim());
+
+    const previousEmployment = previous.get("employment_type") ?? "";
+    const currentEmployment = current.get("employment_type") ?? "";
+    if (previousEmployment !== currentEmployment) {
+      setEmploymentTypeFilter(parseEmploymentTypeUrl(currentEmployment));
+    }
+
+    const previousRemote = previous.get("remote") === "true";
+    const currentRemote = current.get("remote") === "true";
+    const previousCategory = previous.get("category") ?? "";
+    const currentCategory = current.get("category") ?? "";
+    if (previousRemote !== currentRemote || previousCategory !== currentCategory) {
+      setActiveFilter(currentRemote
+        ? "Remote Entry"
+        : currentCategory === "it-software" ? "IT & Software" : "All Roles");
+    }
+
+    const previousLocation = previous.get("location") ?? "";
+    const currentLocation = current.get("location") ?? "";
+    if (previousLocation !== currentLocation) setLocationFilter(normalizeLocationFilter(currentLocation));
+
+    const previousRole = previous.get("role") ?? "";
+    const currentRole = current.get("role") ?? "";
+    if (previousRole !== currentRole) setSelectedRoleFamilyId(getRoleFamily(currentRole)?.id ?? null);
+
+    if (previousQuery !== currentQuery || previousEmployment !== currentEmployment || previousRemote !== currentRemote
+      || previousCategory !== currentCategory
+      || previousLocation !== currentLocation || previousRole !== currentRole) {
+      pendingUrlStateRef.current = currentSerialized;
+    }
+    lastUrlParamsRef.current = current.toString();
+  }, [pathname, searchParams]);
+
+  // Mirror supported discovery state into the URL without causing a route
+  // reload or a second search implementation. Other query parameters survive.
+  useEffect(() => {
+    if (pathname !== "/") return;
+    const params = new URLSearchParams(searchParams.toString());
+    if (pendingUrlStateRef.current) {
+      const urlQuery = (params.get("q") ?? "").trim();
+      const urlEmployment = parseEmploymentTypeUrl(params.get("employment_type"));
+      const urlRemote = params.get("remote") === "true";
+      const urlCategory = params.get("category") === "it-software" && !urlRemote;
+      const urlLocation = normalizeLocationFilter(params.get("location"));
+      const urlRole = getRoleFamily(params.get("role"))?.id ?? null;
+      const stateMatchesUrl = urlQuery === searchQuery.trim()
+        && urlEmployment === employmentTypeFilter
+        && urlRemote === (activeFilter === "Remote Entry")
+        && urlCategory === (activeFilter === "IT & Software")
+        && urlLocation === locationFilter
+        && urlRole === selectedRoleFamilyId;
+      if (!stateMatchesUrl) return;
+      pendingUrlStateRef.current = "";
+    }
+    const trimmedQuery = searchQuery.trim();
+    if (trimmedQuery) params.set("q", trimmedQuery);
+    else params.delete("q");
+
+    syncEmploymentTypeSearchParam(params, employmentTypeFilter);
+
+    if (activeFilter === "Remote Entry") params.set("remote", "true");
+    else params.delete("remote");
+
+    if (activeFilter === "IT & Software") params.set("category", "it-software");
+    else params.delete("category");
+
+    if (locationFilter !== "all") params.set("location", locationFilter);
+    else params.delete("location");
+
+    if (selectedRoleFamilyId) params.set("role", selectedRoleFamilyId);
+    else params.delete("role");
+
+    const nextSearch = params.toString();
+    if (nextSearch === searchParams.toString()) return;
+    const hash = window.location.hash;
+    const nextUrl = `${pathname}${nextSearch ? `?${nextSearch}` : ""}${hash}`;
+    window.history.replaceState(window.history.state, "", nextUrl);
+  }, [pathname, searchParams, searchQuery, locationFilter, employmentTypeFilter, activeFilter, selectedRoleFamilyId]);
 
   const queryFilters = useMemo<JobDiscoveryFilters>(() => ({
     searchQuery,
@@ -78,14 +209,28 @@ export function JobDiscoveryProvider({
     employmentTypeFilter,
     activeFilter,
     sortBy,
-    roleFamilyId,
-  }), [searchQuery, locationFilter, employmentTypeFilter, activeFilter, sortBy, roleFamilyId]);
+    roleFamilyId: selectedRoleFamilyId,
+    recommendationSourceSlug,
+  }), [searchQuery, locationFilter, employmentTypeFilter, activeFilter, sortBy, selectedRoleFamilyId, recommendationSourceSlug]);
   const queryKey = useMemo(() => JSON.stringify(queryFilters), [queryFilters]);
 
   useEffect(() => {
     const requestId = ++requestIdRef.current;
     const currentQueryKey = queryKey;
     loadMoreLockRef.current = null;
+
+    // The server already fetched this exact query. Keep that seed in place
+    // through hydration (including Strict Mode effect replays) instead of
+    // sending the same request again from the browser.
+    if (initialSeedQueryKeyRef.current === currentQueryKey
+      && !initialSeedInvalidatedRef.current
+      && refreshVersion === 0) {
+      return () => {
+        if (requestId === requestIdRef.current) requestIdRef.current += 1;
+      };
+    }
+
+    if (initialSeedQueryKeyRef.current) initialSeedInvalidatedRef.current = true;
 
     fetchJobPage(queryFilters, 0)
       .then((page) => {
@@ -157,17 +302,19 @@ export function JobDiscoveryProvider({
     return (
       searchQuery.trim().length > 0 ||
       locationFilter !== "all" ||
+      (pathname === "/" && selectedRoleFamilyId !== null) ||
       employmentTypeFilter !== "all" ||
       activeFilter !== "All Roles"
     );
-  }, [searchQuery, locationFilter, employmentTypeFilter, activeFilter]);
+  }, [searchQuery, locationFilter, selectedRoleFamilyId, employmentTypeFilter, activeFilter, pathname]);
 
   const resetFilters = () => {
     setSearchQuery("");
     setLocationFilter("all");
+    if (pathname === "/") setSelectedRoleFamilyId(null);
     setEmploymentTypeFilter("all");
     setActiveFilter("All Roles");
-    setSortBy("newest");
+    setSortBy(recommendationSourceSlug ? "relevance" : "newest");
   };
 
   const isCurrentQueryLoaded = loadedQueryKey === queryKey;
@@ -184,6 +331,8 @@ export function JobDiscoveryProvider({
     setActiveFilter,
     sortBy,
     setSortBy,
+    roleFamilyId: selectedRoleFamilyId,
+    recommendationSourceSlug,
     resetFilters,
     isFiltered,
     filteredListings: displayedListings,
@@ -208,6 +357,7 @@ export function JobDiscoveryProvider({
  * Interactive Job Feed component rendered in the #jobs section.
  */
 export function JobFeed({ heading = "Recently Reviewed Opportunities" }: { heading?: string }) {
+  const pathname = usePathname();
   const {
     filteredListings,
     totalCount,
@@ -218,6 +368,8 @@ export function JobFeed({ heading = "Recently Reviewed Opportunities" }: { headi
     employmentTypeFilter,
     activeFilter,
     sortBy,
+    roleFamilyId,
+    recommendationSourceSlug,
     setSortBy,
     isLoading,
     hasLoadError,
@@ -287,9 +439,9 @@ export function JobFeed({ heading = "Recently Reviewed Opportunities" }: { headi
           ) : null}
 
           {/* Desktop Sort Selector */}
-          <div className="hidden sm:flex min-h-11 items-center gap-1.5 rounded-lg border border-sand bg-white px-3 py-1.5 text-xs text-charcoal shadow-subtle">
+          <div className="flex min-h-11 min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-sand bg-white px-2 py-1.5 text-xs text-charcoal shadow-subtle sm:flex-none sm:px-3">
             <svg
-              className="h-3.5 w-3.5 text-charcoal-muted"
+              className="hidden h-3.5 w-3.5 shrink-0 text-charcoal-muted sm:block"
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
@@ -298,19 +450,20 @@ export function JobFeed({ heading = "Recently Reviewed Opportunities" }: { headi
             >
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 4h18M3 8h12M3 12h8" />
             </svg>
-            <label htmlFor="sort-select" className="text-charcoal-muted font-medium">
-              Sort:
-            </label>
-            <select
-              id="sort-select"
+            <CustomSelect
+              label="Sort:"
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="bg-transparent font-medium text-charcoal cursor-pointer focus:outline-none text-xs"
-            >
-              <option value="newest">Newest First</option>
-              <option value="deadline">Deadline (Ascending)</option>
-              <option value="ctc">CTC (High to Low)</option>
-            </select>
+              onChange={setSortBy}
+              options={[
+                ...(recommendationSourceSlug ? [{ value: "relevance", label: "Most Relevant" }] : []),
+                { value: "newest", label: "Newest First" },
+                { value: "deadline", label: "Deadline (Ascending)" },
+                { value: "ctc", label: "CTC (High to Low)" },
+              ]}
+              className="min-w-0 flex-1 sm:flex-none"
+              labelClassName="sr-only sm:not-sr-only sm:text-charcoal-muted sm:font-medium"
+              buttonClassName="h-11 w-full min-w-0 shrink border-0 bg-transparent px-0 py-0 text-xs font-medium shadow-none hover:border-transparent hover:bg-transparent focus-visible:ring-offset-0 sm:h-auto sm:w-auto sm:shrink-0"
+            />
           </div>
 
           {/* Filter & Sort Button (Mobile) */}
@@ -351,6 +504,11 @@ export function JobFeed({ heading = "Recently Reviewed Opportunities" }: { headi
           {locationFilter !== "all" ? (
             <span className="inline-flex items-center gap-1 rounded bg-sand-light border border-sand px-2 py-0.5 text-[11px] text-charcoal capitalize">
               Location: {locationFilter}
+            </span>
+          ) : null}
+          {pathname === "/" && roleFamilyId ? (
+            <span className="inline-flex items-center gap-1 rounded bg-sand-light border border-sand px-2 py-0.5 text-[11px] text-charcoal">
+              Role family: {getRoleFamily(roleFamilyId)?.heading.replace(/ Jobs$/, "")}
             </span>
           ) : null}
           {employmentTypeFilter !== "all" ? (

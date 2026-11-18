@@ -1,131 +1,163 @@
-import { BrandMark } from "@/components/brand-mark";
+import { MessageCircle } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
-const CATEGORY_LINKS = [
-  { href: "/#jobs", label: "IT & Software Roles" },
-  { href: "/#jobs", label: "Summer & Winter Internships" },
-  { href: "/#jobs", label: "Off-Campus Mega Drives" },
-  { href: "/#jobs", label: "Core Engineering Openings" },
+const LOCATION_LINKS = [
+  { href: "/?location=hyderabad#jobs", label: "Jobs in Hyderabad" },
+  { href: "/?location=bengaluru#jobs", label: "Jobs in Bengaluru" },
+  { href: "/?location=chennai#jobs", label: "Jobs in Chennai" },
+  { href: "/?location=pune#jobs", label: "Jobs in Pune" },
+  { href: "/?remote=true#jobs", label: "Remote Jobs" },
+  { href: "/?location=vijayawada#jobs", label: "Jobs in Vijayawada" },
 ] as const;
 
-const STANDARDS_LINKS = [
-  { href: "/#editorial-standards", label: "Verification Methodology" },
-  { href: "/#editorial-standards", label: "Eligibility Criteria Standards" },
-  { href: "/#editorial-standards", label: "Zero Fee & Anti-Fraud Pledge" },
-  { href: "/#editorial-standards", label: "Corrections & Updates Policy" },
-  { href: "/#editorial-standards", label: "Recruiter Guidelines" },
+const ROLE_LINKS = [
+  { href: "/?role=frontend#jobs", label: "Frontend Developer Jobs" },
+  { href: "/?role=data-analyst#jobs", label: "Data Analyst Jobs" },
+  { href: "/?role=python-backend#jobs", label: "Python Developer Jobs" },
+  { href: "/?role=java-backend#jobs", label: "Java Developer Jobs" },
+  { href: "/?role=ui-ux#jobs", label: "UI/UX Designer Jobs" },
+  { href: "/?role=software-testing#jobs", label: "Software Testing Jobs" },
 ] as const;
 
-const TRUST_LINKS = [
-  { href: "/about", label: "About Us" },
-  { href: "/contact", label: "Contact Us" },
-  { href: "/privacy", label: "Privacy Policy" },
-  { href: "/terms", label: "Terms & Conditions" },
+const INFORMATION_LINKS = [
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+  { href: "/privacy-policy", label: "Privacy Policy" },
+  { href: "/terms-and-conditions", label: "Terms and Conditions" },
 ] as const;
+
+function FooterLinkList({
+  links,
+  className = "",
+}: {
+  links: ReadonlyArray<{ href: string; label: string }>;
+  className?: string;
+}) {
+  return (
+    <ul className={className}>
+      {links.map((link) => (
+        <li key={link.href}>
+          <Link
+            href={link.href}
+            className="inline-flex min-h-10 max-w-full items-center py-2 text-sm text-sage-soft transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          >
+            {link.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SocialPlaceholder({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <span
+      role="img"
+      aria-label={`${label} — Coming soon`}
+      title={`${label} — Coming soon`}
+      className="inline-flex h-10 w-10 cursor-default items-center justify-center rounded-full border border-white/20 text-sage-soft"
+    >
+      {children}
+    </span>
+  );
+}
 
 export function SiteFooter() {
   return (
-    <footer
-      id="about"
-      className="border-t border-sand bg-ivory px-4 pt-8 pb-10 text-charcoal sm:px-6 lg:px-8 lg:pt-12"
-      data-purpose="main-footer"
-    >
-      <div className="mx-auto max-w-[1200px]">
-        {/* Desktop 4-column, Mobile Stacked/2-column */}
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4 lg:gap-8 pb-8">
-          {/* Column 1: Brand & Publication Metadata */}
-          <div className="space-y-3">
-            <BrandMark showTagline={false} size="sm" edition="India" />
-            <p className="text-xs text-charcoal-muted leading-relaxed">
-              An editorial broadsheet curated for emerging talent, university graduates, and
-              early-career jobseekers across India. Diligently verified, noise-free recruitment dispatching.
+    <footer id="about" data-purpose="main-footer" className="text-white">
+      <section aria-labelledby="footer-explore-heading" className="bg-forest px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
+        <div className="mx-auto max-w-[1200px]">
+          <div className="mb-8 max-w-xl sm:mb-10">
+            <h2 id="footer-explore-heading" className="font-serif text-2xl font-medium tracking-tight text-white sm:text-3xl">
+              Explore Opportunities
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-sage-soft">
+              Discover opportunities by location and role.
             </p>
-            <div className="flex items-center gap-2 pt-1 text-[10px]">
-              <span className="rounded bg-sand-light border border-sand px-2 py-0.5 font-medium text-forest">
-                Est. 2026
-              </span>
-              <span className="rounded bg-sand-light border border-sand px-2 py-0.5 font-medium text-charcoal-muted">
-                Pan-India Edition
-              </span>
-            </div>
           </div>
 
-          {/* Column 2: Categories */}
-          <div className="space-y-2.5">
-            <h3 className="border-b border-sand pb-1 text-xs font-semibold uppercase tracking-wider text-charcoal">
-              Categories
-            </h3>
-            <ul className="space-y-1.5 text-xs text-charcoal-muted">
-              {CATEGORY_LINKS.map((link) => (
-                <li key={link.label}>
-                  <a
-                    href={link.href}
-                    className="hover:text-forest transition-colors py-0.5 inline-block"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-10 lg:gap-16">
+            <nav aria-labelledby="footer-locations-heading" className="min-w-0">
+              <h3 id="footer-locations-heading" className="border-b border-white/20 pb-3 text-xs font-semibold uppercase tracking-[0.14em] text-white">
+                Jobs by Location
+              </h3>
+              <FooterLinkList links={LOCATION_LINKS} className="mt-3 grid grid-cols-1 gap-x-6 sm:grid-cols-2" />
+            </nav>
 
-          {/* Column 3: Editorial Standards */}
-          <div className="space-y-2.5">
-            <h3 className="border-b border-sand pb-1 text-xs font-semibold uppercase tracking-wider text-charcoal">
-              Editorial Standards
-            </h3>
-            <ul className="space-y-1.5 text-xs text-charcoal-muted">
-              {STANDARDS_LINKS.map((link) => (
-                <li key={link.label}>
-                  <a
-                    href={link.href}
-                    className="hover:text-forest transition-colors py-0.5 inline-block"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Column 4: Trust & Governance */}
-          <div className="space-y-2.5">
-            <h3 className="border-b border-sand pb-1 text-xs font-semibold uppercase tracking-wider text-charcoal">
-              Trust &amp; Governance
-            </h3>
-            <p className="text-xs leading-relaxed text-charcoal-muted">
-              Job applications are handled on employer portals. FreshersOrbit does not collect application fees or process applications.
-            </p>
-            <nav aria-label="About, contact, privacy and terms">
-              <ul className="space-y-1.5 text-xs text-charcoal-muted">
-                {TRUST_LINKS.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="inline-flex min-h-10 items-center py-1 hover:text-forest transition-colors"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+            <nav aria-labelledby="footer-roles-heading" className="min-w-0">
+              <h3 id="footer-roles-heading" className="border-b border-white/20 pb-3 text-xs font-semibold uppercase tracking-[0.14em] text-white">
+                Jobs by Role
+              </h3>
+              <FooterLinkList links={ROLE_LINKS} className="mt-3 grid grid-cols-1 gap-x-6 sm:grid-cols-2" />
             </nav>
           </div>
         </div>
+      </section>
 
-        {/* Bottom Legal & Copyright Disclaimer */}
-        <div className="border-t border-sand pt-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-[10px] text-charcoal-muted leading-normal">
-          <p className="max-w-2xl">
-            <strong className="font-semibold text-charcoal">Public Notice:</strong> FreshersOrbit is an
-            independent publication indexing public job notifications and campus hiring drives across India.
-            We never solicit placement fees, application handling charges, or refundable security deposits.
-            Verify official domain credentials before submitting personal transcripts.
-          </p>
-          <p className="whitespace-nowrap shrink-0">
-            © 2026 FreshersOrbit India. All rights reserved.
-          </p>
+      <section aria-label="Company information and social links" className="bg-[#192B23] px-4 py-9 sm:px-6 sm:py-10 lg:px-8">
+        <div className="mx-auto max-w-[1200px]">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-[1.25fr_1fr_1fr] md:gap-10 lg:gap-16">
+            <div className="min-w-0">
+              <Link
+                href="/"
+                aria-label="FreshersOrbit homepage"
+                className="inline-flex min-h-10 items-center font-sans text-lg font-semibold tracking-tight text-white transition-colors hover:text-sage-soft focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              >
+                FreshersOrbit
+              </Link>
+              <p className="mt-2 max-w-xs text-sm leading-relaxed text-sage-soft/80">
+                Helping freshers discover their next opportunity.
+              </p>
+            </div>
+
+            <nav aria-labelledby="footer-information-heading" className="min-w-0">
+              <h3 id="footer-information-heading" className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-white">
+                Quick Links
+              </h3>
+              <FooterLinkList links={INFORMATION_LINKS} className="grid grid-cols-2 gap-x-4" />
+            </nav>
+
+            <div className="min-w-0">
+              <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-white">
+                Social
+              </h3>
+              <ul aria-label="Social media — coming soon" className="flex items-center gap-3">
+                <li>
+                  <SocialPlaceholder label="WhatsApp">
+                    <MessageCircle aria-hidden="true" className="h-5 w-5" strokeWidth={1.7} />
+                  </SocialPlaceholder>
+                </li>
+                <li>
+                  <SocialPlaceholder label="LinkedIn">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
+                      <path d="M5.2 8.3H2.4V21h2.8V8.3ZM3.8 6.6a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4ZM21.6 13.7c0-3.8-2-5.6-4.7-5.6a4.1 4.1 0 0 0-3.7 2v-1.8H10.4V21h2.8v-6.3c0-1.7.3-3.4 2.5-3.4s2.3 2 2.3 3.5V21h2.8l.8-7.3Z" />
+                    </svg>
+                  </SocialPlaceholder>
+                </li>
+                <li>
+                  <SocialPlaceholder label="Instagram">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7">
+                      <rect x="3" y="3" width="18" height="18" rx="5" />
+                      <circle cx="12" cy="12" r="4" />
+                      <circle cx="17.5" cy="6.7" r=".8" fill="currentColor" stroke="none" />
+                    </svg>
+                  </SocialPlaceholder>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-8 border-t border-white/15 pt-5 sm:mt-9 sm:pt-6">
+            <p className="max-w-4xl text-xs leading-relaxed text-sage-soft/75">
+              <span className="font-semibold text-sage-soft">Public Notice:</span> FreshersOrbit is an independent publication indexing public job notifications and campus hiring drives across India. We never solicit placement fees, application handling charges, or refundable security deposits. Verify official domain credentials before submitting personal information on an external application site.
+            </p>
+            <p className="mt-4 text-xs text-sage-soft/70">
+              © 2026 FreshersOrbit. All rights reserved.
+            </p>
+          </div>
         </div>
-      </div>
+      </section>
     </footer>
   );
 }

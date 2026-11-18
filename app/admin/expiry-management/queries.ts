@@ -15,7 +15,7 @@ export async function getExpiryManagementJobs(): Promise<Job[]> {
       salary_min, salary_max, salary_currency, salary_disclosed,
       deadline, source_url, application_url,
       publication_status, verification_status,
-      verified_at, expires_at,
+      verified_at, published_at, date_posted, expires_at,
       created_at, updated_at
     `)
     .order('created_at', { ascending: false });

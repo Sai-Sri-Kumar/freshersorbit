@@ -9,18 +9,18 @@ const STANDARDS = [
   },
   {
     step: "2",
-    title: "2. Explicit Batch & Backlog Criteria",
-    shortTitle: "Explicit Batch & Backlog Criteria",
-    body: "Every card explicitly marks passing out year, cutoff percentages, and active backlogs allowance so you avoid wasting application hours on disqualified submissions.",
-    pillarTag: "Precision Filters",
+    title: "2. Eligibility Details When Available",
+    shortTitle: "Eligibility Details When Available",
+    body: "Eligibility details, such as passing-out year, cutoffs, and backlog allowances, are shown when disclosed by the employer.",
+    pillarTag: "Employer Disclosures",
     icon: "check" as const,
   },
   {
     step: "3",
-    title: "3. Manual Expiry Auditing",
-    shortTitle: "Manual Expiry Auditing",
-    body: "Expired drives are archived promptly when employer application caps are reached or verified deadlines close, preserving fresh results across all tags.",
-    pillarTag: "Daily Reconciliation",
+    title: "3. Publication & Expiry Checks",
+    shortTitle: "Publication & Expiry Checks",
+    body: "Public listings must be published and verified. Recorded application deadlines and listing expiries are checked when determining visibility.",
+    pillarTag: "Public Eligibility",
     icon: "clock" as const,
   },
 ] as const;
@@ -101,8 +101,8 @@ export function EditorialStandards() {
             Editorial Verification Standards
           </h2>
           <p className="mt-1 text-xs text-charcoal-muted md:text-sm leading-relaxed">
-            We review employer portal links and eligibility details before publishing, aiming to reduce
-            misleading listings.
+            Public listings are filtered by publication and verification status, and by recorded application
+            deadlines and listing expiries.
           </p>
         </div>
 

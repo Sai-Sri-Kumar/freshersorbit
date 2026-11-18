@@ -9,6 +9,10 @@
 import { createAppServerClient } from '@/lib/supabase/server';
 import { Job } from '@/lib/types/job';
 import { isDeadlinePassed, isExpiryPassed } from '@/lib/helpers/date';
+import {
+  getPublicationLifecycleUpdate,
+  isLegacyReverificationWithoutPublicationDate,
+} from '@/lib/job-publication';
 
 /** Simple UUID validation */
 const isValidUuid = (id: string): boolean =>
@@ -59,12 +63,39 @@ export async function verifyJob(id: string): Promise<Job> {
     return existingJob as Job;
   }
 
+  const preserveUnknownPublicationDate = isLegacyReverificationWithoutPublicationDate({
+    publication_status: existingJob.publication_status,
+    verification_status: existingJob.verification_status,
+    published_at: existingJob.published_at ?? null,
+  });
+  if (preserveUnknownPublicationDate && !existingJob.deadline && !existingJob.expires_at) {
+    throw new Error('Cannot re-verify this legacy listing without a known publication date or expiry. Set an admin expiry before verifying it.');
+  }
+
+  const publicationUpdate = getPublicationLifecycleUpdate(
+    {
+      publication_status: existingJob.publication_status,
+      verification_status: existingJob.verification_status,
+      published_at: existingJob.published_at ?? null,
+      deadline: existingJob.deadline ?? null,
+    },
+    {
+      publication_status: existingJob.publication_status,
+      verification_status: 'verified',
+      deadline: existingJob.deadline,
+      expires_at: existingJob.expires_at,
+    },
+    new Date(),
+    { preserveUnknownPublishedAt: preserveUnknownPublicationDate },
+  );
+
   // --- Perform the update -----------------------------------------------
   const { data: updatedJob, error: updateError } = await supabase
     .from('jobs')
     .update({
       verification_status: 'verified',
       verified_at: new Date().toISOString(),
+      ...publicationUpdate,
     })
     .eq('id', id)
     .select()
@@ -211,7 +242,8 @@ export async function rejectJob(id: string): Promise<Job> {
  *    2. deadline has not passed (Asia/Kolkata date)
  *    3. expires_at has not passed (timestamp)
  *  - If already published, returns the existing record.
- *  - Updates only publication_status to 'published'.
+ *  - Preserves or establishes its first public timestamp and persists the
+ *    30-day fallback expiry only when no employer deadline or admin expiry exists.
  *  - Returns the updated job record.
  */
 export async function publishJob(id: string): Promise<Job> {
@@ -265,11 +297,31 @@ export async function publishJob(id: string): Promise<Job> {
     throw new Error('Cannot publish job: Listing expiry date has passed.');
   }
 
-  // --- Perform the update (only publication_status) ---------------------
+  const publicationUpdate = getPublicationLifecycleUpdate(
+    {
+      publication_status: existingJob.publication_status,
+      verification_status: existingJob.verification_status,
+      published_at: existingJob.published_at ?? null,
+      deadline: existingJob.deadline ?? null,
+    },
+    {
+      publication_status: 'published',
+      verification_status: existingJob.verification_status,
+      deadline: existingJob.deadline,
+      expires_at: existingJob.expires_at,
+    },
+  );
+  const effectiveExpiry = publicationUpdate.expires_at ?? existingJob.expires_at;
+  if (isExpiryPassed(effectiveExpiry)) {
+    throw new Error('Cannot publish job: The original 30-day publication window has passed. Set a future admin expiry before republishing.');
+  }
+
+  // --- Perform the publication transition and persist its lifecycle dates --
   const { data: updatedJob, error: updateError } = await supabase
     .from('jobs')
     .update({
       publication_status: 'published',
+      ...publicationUpdate,
     })
     .eq('id', id)
     .select()

@@ -1,5 +1,5 @@
 /**
- * middleware.ts
+ * proxy.ts
  *
  * Protects all routes under /admin/* using Supabase Auth.
  *
@@ -36,7 +36,22 @@ function safeLocalPath(dest: string | null): string {
   return normalized;
 }
 
-export async function middleware(req: NextRequest) {
+function preserveSupabaseCookies(source: NextResponse, target: NextResponse) {
+  for (const cookie of source.cookies.getAll()) {
+    target.cookies.set(cookie);
+  }
+
+  // Preserve cache directives that may be added by the auth client when it
+  // refreshes or clears a session.
+  for (const header of ['cache-control', 'expires', 'pragma']) {
+    const value = source.headers.get(header);
+    if (value) target.headers.set(header, value);
+  }
+
+  return target;
+}
+
+export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   // -----------------------------------------------------------------------
@@ -47,28 +62,22 @@ export async function middleware(req: NextRequest) {
   }
 
   // -----------------------------------------------------------------------
-  // Build response first so the cookie adapter can write to it
-  // -----------------------------------------------------------------------
-  const res = NextResponse.next({
-    request: { headers: req.headers },
-  });
-
-  // -----------------------------------------------------------------------
   // Create the middleware Supabase client (propagates refreshed cookies)
   // -----------------------------------------------------------------------
-  const supabase = createMiddlewareClient(req, res);
+  const { supabase, getResponse } = createMiddlewareClient(req);
 
   // -----------------------------------------------------------------------
   // 1️⃣  Verify the session using getUser() – does NOT trust the JWT
   //     payload alone; validates the token with the Supabase Auth server.
   // -----------------------------------------------------------------------
   const { data: { user }, error: userError } = await supabase.auth.getUser();
+  const supabaseResponse = getResponse();
 
   if (userError || !user) {
     // No valid session → redirect to login, preserving a safe local path
     const loginUrl = new URL('/admin/login', req.url);
     loginUrl.searchParams.set('redirect_to', safeLocalPath(pathname));
-    return NextResponse.redirect(loginUrl);
+    return preserveSupabaseCookies(supabaseResponse, NextResponse.redirect(loginUrl));
   }
 
   // -----------------------------------------------------------------------
@@ -83,13 +92,16 @@ export async function middleware(req: NextRequest) {
 
   if (adminErr || !admin) {
     // Authenticated but NOT an admin → 403 Forbidden
-    return new NextResponse('Forbidden', { status: 403 });
+    return preserveSupabaseCookies(
+      supabaseResponse,
+      new NextResponse('Forbidden', { status: 403 }),
+    );
   }
 
   // -----------------------------------------------------------------------
   // Authenticated admin – return the response (with any refreshed cookies)
   // -----------------------------------------------------------------------
-  return res;
+  return supabaseResponse;
 }
 
 // Apply only to /admin/* routes

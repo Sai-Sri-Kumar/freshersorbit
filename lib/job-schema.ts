@@ -5,6 +5,8 @@
  * Supports both manual form input and raw JSON import.
  */
 
+import { isValidCalendarDate } from "@/lib/helpers/date";
+
 export const VALID_EMPLOYMENT_TYPES = [
   "full_time",
   "part_time",
@@ -40,6 +42,7 @@ export interface JobRecord {
   company_name: string;
   role_description: string | null;
   key_responsibilities: string | null;
+  additional_qualifications: string | null;
   location: string | null;
   employment_type: EmploymentType;
   eligibility: string | null;
@@ -48,12 +51,14 @@ export interface JobRecord {
   salary_max: number | null;
   salary_currency: string;
   salary_disclosed: boolean;
+  date_posted: string | null;
   deadline: string | null;
   source_url: string | null;
   application_url: string | null;
   publication_status: PublicationStatus;
   verification_status: VerificationStatus;
   verified_at: string | null;
+  published_at: string | null;
   expires_at: string | null;
   created_at: string;
   updated_at: string;
@@ -65,6 +70,7 @@ export interface JobFormData {
   slug?: string;
   role_description: string;
   key_responsibilities: string;
+  additional_qualifications: string;
   location: string;
   employment_type: EmploymentType;
   eligibility: string;
@@ -73,6 +79,7 @@ export interface JobFormData {
   salary_min: number | null;
   salary_max: number | null;
   salary_currency: string;
+  date_posted: string;
   deadline: string;
   expires_at: string;
   source_url: string;
@@ -142,6 +149,8 @@ export function validateJobData(raw: unknown): ValidationResult {
     typeof obj.role_description === "string" ? obj.role_description.trim() : "";
   const rawKeyResponsibilities =
     typeof obj.key_responsibilities === "string" ? obj.key_responsibilities : "";
+  const rawAdditionalQualifications =
+    typeof obj.additional_qualifications === "string" ? obj.additional_qualifications : "";
   if (!rawRoleDescription.trim() && !rawKeyResponsibilities.trim()) {
     warnings.push("Role description and key responsibilities are empty.");
   }
@@ -211,7 +220,21 @@ export function validateJobData(raw: unknown): ValidationResult {
     errors.salary_max = "Maximum salary cannot be less than minimum salary.";
   }
 
-  // 9. Dates (deadline & expires_at)
+  // 9. Original employer posting date (optional; never infer from record timestamps)
+  let rawDatePosted = "";
+  if (obj.date_posted !== undefined && obj.date_posted !== null && obj.date_posted !== "") {
+    if (typeof obj.date_posted !== "string") {
+      errors.date_posted = "Original posting date must use YYYY-MM-DD format.";
+    } else {
+      rawDatePosted = obj.date_posted.trim();
+      if (rawDatePosted && !isValidCalendarDate(rawDatePosted)) {
+        errors.date_posted = "Original posting date must be a valid calendar date in YYYY-MM-DD format.";
+        rawDatePosted = "";
+      }
+    }
+  }
+
+  // 10. Dates (deadline & expires_at)
   let rawDeadline = "";
   if (obj.deadline) {
     const dStr = String(obj.deadline).trim();
@@ -238,7 +261,7 @@ export function validateJobData(raw: unknown): ValidationResult {
     }
   }
 
-  // 10. URLs
+  // 11. URLs
   const rawSourceUrl =
     typeof obj.source_url === "string"
       ? obj.source_url.trim()
@@ -255,7 +278,16 @@ export function validateJobData(raw: unknown): ValidationResult {
 
   if (rawAppUrl) {
     try {
-      new URL(rawAppUrl);
+      if (!/^https?:\/\/[^/?#]+/i.test(rawAppUrl)) {
+        throw new Error("Application URL must be an absolute web URL.");
+      }
+      const applicationUrl = new URL(rawAppUrl);
+      if (
+        (applicationUrl.protocol !== "http:" && applicationUrl.protocol !== "https:") ||
+        !applicationUrl.hostname
+      ) {
+        throw new Error("Unsupported application URL protocol.");
+      }
     } catch {
       errors.application_url = "Application URL must be a valid URL (e.g. https://...)";
     }
@@ -269,14 +301,14 @@ export function validateJobData(raw: unknown): ValidationResult {
     }
   }
 
-  // 11. Publication Status (default to "draft" for safety)
+  // 12. Publication Status (default to "draft" for safety)
   let rawPubStatus = String(obj.publication_status || "draft").toLowerCase();
   if (!VALID_PUBLICATION_STATUSES.includes(rawPubStatus as PublicationStatus)) {
     warnings.push(`Status "${rawPubStatus}" not standard; defaulting to "draft".`);
     rawPubStatus = "draft";
   }
 
-  // 12. Verification Status (default to "unverified" for safety)
+  // 13. Verification Status (default to "unverified" for safety)
   let rawVerifStatus = String(obj.verification_status || "unverified").toLowerCase();
   if (!VALID_VERIFICATION_STATUSES.includes(rawVerifStatus as VerificationStatus)) {
     warnings.push(`Verification "${rawVerifStatus}" not standard; defaulting to "unverified".`);
@@ -295,6 +327,7 @@ export function validateJobData(raw: unknown): ValidationResult {
     slug: rawSlug,
     role_description: rawRoleDescription,
     key_responsibilities: rawKeyResponsibilities,
+    additional_qualifications: rawAdditionalQualifications,
     location: rawLocation,
     employment_type: rawEmpType as EmploymentType,
     eligibility: rawEligibility,
@@ -303,6 +336,7 @@ export function validateJobData(raw: unknown): ValidationResult {
     salary_min: salaryMin,
     salary_max: salaryMax,
     salary_currency: salaryCurrency,
+    date_posted: rawDatePosted,
     deadline: rawDeadline,
     expires_at: rawExpiresAt,
     source_url: rawSourceUrl,
@@ -326,6 +360,7 @@ export function getInitialJobFormData(): JobFormData {
     slug: "",
     role_description: "",
     key_responsibilities: "",
+    additional_qualifications: "",
     location: "",
     employment_type: "full_time",
     eligibility: "",
@@ -334,6 +369,7 @@ export function getInitialJobFormData(): JobFormData {
     salary_min: null,
     salary_max: null,
     salary_currency: "INR",
+    date_posted: "",
     deadline: "",
     expires_at: "",
     source_url: "",
@@ -342,4 +378,3 @@ export function getInitialJobFormData(): JobFormData {
     verification_status: "unverified",
   };
 }
-

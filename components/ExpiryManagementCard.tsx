@@ -5,8 +5,6 @@ import {
   formatKolkataDate,
   formatKolkataDateTime,
   getExpiryRemainingInfo,
-  isExpiringSoon,
-  isExpiredListing,
   isActiveJob,
 } from "@/lib/helpers/date";
 
@@ -27,10 +25,11 @@ export const ExpiryManagementCard: React.FC<ExpiryManagementCardProps> = ({
 }) => {
   // Determine primary expiry visual status
   const isClosed = job.publication_status === "closed";
-  const isExpired = isExpiredListing(job);
-  const isSoon = isExpiringSoon(job);
+  const remainingInfo = getExpiryRemainingInfo(job.expires_at, job);
+  const isExpired = remainingInfo.state === "expired";
+  const isSoon = remainingInfo.state === "expiring_soon";
   const isActive = isActiveJob(job);
-  const isNoExpiry = !job.expires_at;
+  const isNoExpiry = remainingInfo.state === "no_expiry";
 
   const expiryState = isClosed
     ? "closed"
@@ -43,8 +42,6 @@ export const ExpiryManagementCard: React.FC<ExpiryManagementCardProps> = ({
     : isActive
     ? "active"
     : "standard";
-
-  const remainingInfo = getExpiryRemainingInfo(job.expires_at, job);
 
   // Status visual accents
   const borderAccentClass = (() => {

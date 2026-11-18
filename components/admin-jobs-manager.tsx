@@ -59,12 +59,12 @@ interface AdminJobsManagerProps {
   initialEmpType: string;
   initialSort: string;
   metrics: {
-    total: number;
-    published: number;
-    needsVerification: number;
-    drafts: number;
-    closed: number;
-    expired: number;
+    total: number | null;
+    published: number | null;
+    needsVerification: number | null;
+    drafts: number | null;
+    closed: number | null;
+    expired: number | null;
   };
 }
 
@@ -240,7 +240,7 @@ export function AdminJobsManager({
               Published Live
             </span>
             <span className="font-serif text-2xl sm:text-3xl font-medium text-forest tracking-tight">
-              {metrics.published}
+              {metrics.published?.toString() ?? "—"}
             </span>
           </div>
           <span className="w-2.5 h-2.5 rounded-full bg-sage ring-2 ring-sage/20" />
@@ -252,7 +252,7 @@ export function AdminJobsManager({
               Needs Verification
             </span>
             <span className="font-serif text-2xl sm:text-3xl font-medium text-terracotta tracking-tight">
-              {metrics.needsVerification}
+              {metrics.needsVerification?.toString() ?? "—"}
             </span>
           </div>
           <span className="w-2.5 h-2.5 rounded-full bg-terracotta ring-2 ring-terracotta/20" />
@@ -264,7 +264,7 @@ export function AdminJobsManager({
               Draft Proposals
             </span>
             <span className="font-serif text-2xl sm:text-3xl font-medium text-charcoal tracking-tight">
-              {metrics.drafts}
+              {metrics.drafts?.toString() ?? "—"}
             </span>
           </div>
           <span className="w-2.5 h-2.5 rounded-full bg-sand-light border border-sand" />
@@ -277,10 +277,12 @@ export function AdminJobsManager({
             </span>
             <div className="flex items-baseline gap-1.5 mt-0.5">
               <span className="font-serif text-2xl sm:text-3xl font-medium text-charcoal-muted tracking-tight">
-                {metrics.closed + metrics.expired}
+                {metrics.closed === null || metrics.expired === null
+                  ? "—"
+                  : (metrics.closed + metrics.expired).toString()}
               </span>
               <span className="text-[10px] text-charcoal-muted">
-                ({metrics.closed} closed · {metrics.expired} expired)
+                ({metrics.closed?.toString() ?? "—"} closed · {metrics.expired?.toString() ?? "—"} expired)
               </span>
             </div>
           </div>

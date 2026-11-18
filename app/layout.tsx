@@ -19,9 +19,25 @@ const newsreader = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://freshersorbit.com"),
   title: "FreshersOrbit — Curated IT jobs and internships for Indian freshers",
   description:
     "Independent directory for early-career IT jobs and internships in India, linking candidates to official employer application portals.",
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    siteName: "FreshersOrbit",
+    title: "FreshersOrbit — Curated IT jobs and internships for Indian freshers",
+    description:
+      "Independent directory for early-career IT jobs and internships in India, linking candidates to official employer application portals.",
+    url: "https://freshersorbit.com/",
+  },
+  twitter: {
+    card: "summary",
+    title: "FreshersOrbit — Curated IT jobs and internships for Indian freshers",
+    description:
+      "Independent directory for early-career IT jobs and internships in India, linking candidates to official employer application portals.",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -29,7 +29,7 @@ export function JobCard({ listing }: { listing: PublicListing }) {
                   className="h-3.5 w-3.5 shrink-0 text-sage"
                   fill="currentColor"
                   viewBox="0 0 20 20"
-                  aria-label="Verified company"
+                  aria-label="Verified listing"
                 >
                   <path
                     fillRule="evenodd"
@@ -73,14 +73,6 @@ export function JobCard({ listing }: { listing: PublicListing }) {
               {listing.badge || "Verified Posting"}
             </span>
           )}
-        </div>
-
-        {/* Editorial Desk Review Tag */}
-        <div className="flex items-center gap-1.5 rounded border border-sage/20 bg-sage-light/70 px-2.5 py-1 text-[10px] font-medium text-sage">
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sage" />
-          <span className="truncate">
-            Last reviewed by editorial desk: {listing.reviewDate || "Date not available"}
-          </span>
         </div>
 
         {/* Role Title with Link */}

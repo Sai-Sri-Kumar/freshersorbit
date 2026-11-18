@@ -10,11 +10,36 @@ export const KOLKATA_TZ = 'Asia/Kolkata';
 // Exactly 7 days in milliseconds (7 * 24 * 60 * 60 * 1000)
 export const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
+/** Validate a date-only value without accepting rollover dates such as February 30. */
+export function isValidCalendarDate(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (year < 1 || month < 1 || month > 12 || day < 1) return false;
+
+  const date = new Date(0);
+  date.setUTCHours(0, 0, 0, 0);
+  date.setUTCFullYear(year, month - 1, day);
+  return date.toISOString().slice(0, 10) === value;
+}
+
+function daysFromTodayKolkata(dateValue: string, now = new Date()): number | null {
+  if (!isValidCalendarDate(dateValue)) return null;
+  const [year, month, day] = dateValue.split("-").map(Number);
+  const [todayYear, todayMonth, todayDay] = todayKolkata(now).split("-").map(Number);
+  const target = Date.UTC(year, month - 1, day);
+  const today = Date.UTC(todayYear, todayMonth - 1, todayDay);
+  return Math.round((target - today) / (24 * 60 * 60 * 1000));
+}
+
 /**
  * Returns today’s calendar date in Asia/Kolkata as "YYYY‑MM‑DD".
  */
-export function todayKolkata(): string {
-  return new Date().toLocaleDateString('en-CA', { timeZone: KOLKATA_TZ });
+export function todayKolkata(now = new Date()): string {
+  return now.toLocaleDateString('en-CA', { timeZone: KOLKATA_TZ });
 }
 
 /**
@@ -84,28 +109,84 @@ export function formatKolkataDateTime(isoStr: string | null): string {
 /**
  * Deadline Approaching – today or the next two calendar days in Asia/Kolkata.
  */
-export function isDeadlineApproaching(deadline: string | null): boolean {
+export function isDeadlineApproaching(deadline: string | null, now = new Date()): boolean {
   if (!deadline) return false;
-  const today = todayKolkata();
-  const maxDay = addDaysToKolkata(2);
+  const today = todayKolkata(now);
+  const [year, month, day] = today.split('-').map(Number);
+  const maxDay = new Date(Date.UTC(year, month - 1, day + 2)).toISOString().slice(0, 10);
   return deadline >= today && deadline <= maxDay;
 }
 
 /**
  * Deadline Passed – any date earlier than today in Asia/Kolkata.
  */
-export function isDeadlinePassed(deadline: string | null): boolean {
+export function isDeadlinePassed(deadline: string | null, now = new Date()): boolean {
   if (!deadline) return false;
-  return deadline < todayKolkata();
+  return deadline < todayKolkata(now);
 }
 
 /**
  * Returns true if the expiry timestamp is equal to or earlier than the current timestamp.
  * A NULL expires_at means no expiry restriction.
  */
-export function isExpiryPassed(expires_at: string | null): boolean {
+export function isExpiryPassed(expires_at: string | null, now = new Date()): boolean {
   if (!expires_at) return false;
-  return new Date(expires_at).getTime() <= Date.now();
+  return new Date(expires_at).getTime() <= now.getTime();
+}
+
+export type EffectiveExpiryCutoff = {
+  source: 'deadline' | 'expires_at';
+  timestamp: number;
+};
+
+/**
+ * Resolve the earliest applicable cutoff. DATE deadlines remain valid through
+ * the end of their Asia/Kolkata calendar day; expires_at is an exact instant.
+ */
+export function getEffectiveExpiryCutoff(
+  deadline: string | null | undefined,
+  expires_at: string | null | undefined,
+): EffectiveExpiryCutoff | null {
+  const candidates: EffectiveExpiryCutoff[] = [];
+  if (deadline && isValidCalendarDate(deadline)) {
+    const deadlineCutoff = new Date(`${deadline}T00:00:00.000+05:30`).getTime() + 24 * 60 * 60 * 1000;
+    if (Number.isFinite(deadlineCutoff)) candidates.push({ source: 'deadline', timestamp: deadlineCutoff });
+  }
+  if (expires_at) {
+    const expiryCutoff = new Date(expires_at).getTime();
+    if (Number.isFinite(expiryCutoff)) candidates.push({ source: 'expires_at', timestamp: expiryCutoff });
+  }
+  if (candidates.length === 0) return null;
+  return candidates.reduce((earliest, candidate) =>
+    candidate.timestamp < earliest.timestamp ? candidate : earliest,
+  );
+}
+
+export type EffectiveExpirySortableJob = {
+  id: string;
+  created_at: string;
+  deadline: string | null;
+  expires_at: string | null;
+};
+
+export function compareJobsByEffectiveExpiry(
+  first: EffectiveExpirySortableJob,
+  second: EffectiveExpirySortableJob,
+  direction: 'earliest' | 'latest',
+): number {
+  const firstExpiry = getEffectiveExpiryCutoff(first.deadline, first.expires_at)?.timestamp ?? null;
+  const secondExpiry = getEffectiveExpiryCutoff(second.deadline, second.expires_at)?.timestamp ?? null;
+
+  if (firstExpiry !== secondExpiry) {
+    if (firstExpiry === null) return 1;
+    if (secondExpiry === null) return -1;
+    return direction === 'earliest' ? firstExpiry - secondExpiry : secondExpiry - firstExpiry;
+  }
+
+  const recentFirst = new Date(second.created_at).getTime() - new Date(first.created_at).getTime();
+  return Number.isFinite(recentFirst) && recentFirst !== 0
+    ? recentFirst
+    : first.id.localeCompare(second.id);
 }
 
 /**
@@ -116,46 +197,52 @@ export function isExpiryPassed(expires_at: string | null): boolean {
 export function isJobExpired(job: {
   deadline: string | null;
   expires_at: string | null;
-}): boolean {
-  const deadlineExpired = isDeadlinePassed(job.deadline);
-  const expiresExpired = isExpiryPassed(job.expires_at);
-  return deadlineExpired || expiresExpired;
+}, now = new Date()): boolean {
+  const cutoff = getEffectiveExpiryCutoff(job.deadline, job.expires_at);
+  return cutoff !== null && cutoff.timestamp <= now.getTime();
 }
 
 /**
  * Expiring Soon for Expiry Management:
- * Published and verified listings whose non-null expires_at timestamp is
- * greater than the current timestamp and less than or equal to the current timestamp plus 7 days.
+ * Published and verified listings with an employer deadline or listing expiry
+ * within the next 7 days.
  */
 export function isExpiringSoon(job: {
   publication_status: string;
   verification_status: string;
+  deadline?: string | null;
   expires_at: string | null;
-}): boolean {
+}, now = new Date()): boolean {
   if (
     job.publication_status !== 'published' ||
-    job.verification_status !== 'verified' ||
-    !job.expires_at
+    job.verification_status !== 'verified'
   ) {
     return false;
   }
-  const expiryTime = new Date(job.expires_at).getTime();
-  const now = Date.now();
-  return expiryTime > now && expiryTime <= now + SEVEN_DAYS_MS;
+  const cutoff = getEffectiveExpiryCutoff(job.deadline, job.expires_at);
+  if (!cutoff) return false;
+  const nowMs = now.getTime();
+  if (cutoff.timestamp <= nowMs) return false;
+  if (cutoff.source === 'deadline' && job.deadline) {
+    const deadlineDays = daysFromTodayKolkata(job.deadline, now);
+    return deadlineDays !== null && deadlineDays <= 7;
+  }
+  return cutoff.timestamp <= nowMs + SEVEN_DAYS_MS;
 }
 
 /**
  * Expired listing for Expiry Management:
- * Listings whose non-null expires_at timestamp is less than or equal to the current timestamp.
- * Excludes closed listings so they do not populate active expired-listing categories.
+ * Listings whose employer deadline has passed or whose listing expiry timestamp
+ * has passed. Excludes closed listings from active expired-listing categories.
  */
 export function isExpiredListing(job: {
   publication_status?: string;
+  deadline?: string | null;
   expires_at: string | null;
-}): boolean {
-  if (!job.expires_at) return false;
+}, now = new Date()): boolean {
   if (job.publication_status === 'closed') return false;
-  return new Date(job.expires_at).getTime() <= Date.now();
+  const cutoff = getEffectiveExpiryCutoff(job.deadline ?? null, job.expires_at);
+  return cutoff !== null && cutoff.timestamp <= now.getTime();
 }
 
 /**
@@ -168,27 +255,28 @@ export function isActiveJob(job: {
   verification_status: string;
   deadline: string | null;
   expires_at: string | null;
-}): boolean {
+}, now = new Date()): boolean {
   return (
     job.publication_status === 'published' &&
     job.verification_status === 'verified' &&
-    !isDeadlinePassed(job.deadline) &&
-    !isExpiryPassed(job.expires_at)
+    !isJobExpired(job, now)
   );
 }
 
 /**
  * No Expiry Set for Expiry Management:
- * Published and verified listings with expires_at IS NULL.
+ * Published and verified listings with neither an employer deadline nor listing expiry.
  */
 export function isNoExpirySet(job: {
   publication_status: string;
   verification_status: string;
+  deadline?: string | null;
   expires_at: string | null;
 }): boolean {
   return (
     job.publication_status === 'published' &&
     job.verification_status === 'verified' &&
+    job.deadline == null &&
     job.expires_at === null
   );
 }
@@ -198,13 +286,15 @@ export function isNoExpirySet(job: {
  */
 export function getExpiryRemainingInfo(
   expires_at: string | null,
-  job?: { publication_status: string; verification_status: string }
+  job?: { publication_status: string; verification_status: string; deadline?: string | null },
+  now = new Date(),
 ): {
   text: string;
   state: 'active' | 'expiring_soon' | 'expired' | 'no_expiry';
   days: number | null;
 } {
-  if (!expires_at) {
+  const cutoff = getEffectiveExpiryCutoff(job?.deadline, expires_at);
+  if (!cutoff) {
     return {
       text: 'No expiry set',
       state: 'no_expiry',
@@ -212,11 +302,28 @@ export function getExpiryRemainingInfo(
     };
   }
 
-  const now = Date.now();
-  const expiryMs = new Date(expires_at).getTime();
+  const nowMs = now.getTime();
+  const isPublishedAndVerified = !job || (
+    job.publication_status === 'published' && job.verification_status === 'verified'
+  );
 
-  if (expiryMs <= now) {
-    const diffMs = now - expiryMs;
+  if (cutoff.source === 'deadline' && job?.deadline) {
+    const deadlineDays = daysFromTodayKolkata(job.deadline, now);
+    const expired = cutoff.timestamp <= now.getTime();
+    const isSoon = deadlineDays !== null && deadlineDays <= 7;
+    return {
+      text: expired
+        ? 'Application deadline passed'
+        : deadlineDays === 0
+          ? 'Application deadline today'
+          : `Application deadline in ${deadlineDays ?? 0} ${deadlineDays === 1 ? 'day' : 'days'}`,
+      state: expired ? 'expired' : isSoon && isPublishedAndVerified ? 'expiring_soon' : 'active',
+      days: deadlineDays,
+    };
+  }
+
+  if (cutoff.timestamp <= nowMs) {
+    const diffMs = nowMs - cutoff.timestamp;
     const daysAgo = Math.floor(diffMs / (24 * 60 * 60 * 1000));
     return {
       text: daysAgo === 0 ? 'Expired today' : `Expired ${daysAgo}d ago`,
@@ -225,16 +332,11 @@ export function getExpiryRemainingInfo(
     };
   }
 
-  const diffMs = expiryMs - now;
+  const diffMs = cutoff.timestamp - nowMs;
   const daysRemaining = Math.ceil(diffMs / (24 * 60 * 60 * 1000));
   const hoursRemaining = Math.floor(diffMs / (60 * 60 * 1000));
 
   const isSoon = diffMs <= SEVEN_DAYS_MS;
-  const isPublishedAndVerified =
-    !job ||
-    (job.publication_status === 'published' &&
-      job.verification_status === 'verified');
-
   const state = isSoon && isPublishedAndVerified ? 'expiring_soon' : 'active';
 
   if (hoursRemaining < 24) {
@@ -287,10 +389,9 @@ export function isJobPublishEligible(job: {
   verification_status: string;
   deadline: string | null;
   expires_at: string | null;
-}): boolean {
+}, now = new Date()): boolean {
   return (
     job.verification_status === 'verified' &&
-    !isDeadlinePassed(job.deadline) &&
-    !isExpiryPassed(job.expires_at)
+    !isJobExpired(job, now)
   );
 }

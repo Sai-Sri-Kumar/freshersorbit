@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { CategoryGrid } from "@/components/category-grid";
 import { EditorialStandards } from "@/components/editorial-standards";
 import { FilterChips } from "@/components/filter-chips";
@@ -5,9 +6,59 @@ import { JobDiscoveryProvider, JobFeed } from "@/components/job-discovery";
 import { SearchForm } from "@/components/search-form";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { parseEmploymentTypeUrl } from "@/lib/public-listings";
+import { getRoleFamily } from "@/lib/role-matching";
+import { fetchPublicJobsPage, type JobDiscoveryFilters, type PublicJobsPage } from "@/lib/supabase/client";
 
 
-export default function Home() {
+type HomeProps = {
+  searchParams: Promise<{
+    q?: string | string[];
+    employment_type?: string | string[];
+    remote?: string | string[];
+    location?: string | string[];
+    role?: string | string[];
+    category?: string | string[];
+  }>;
+};
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
+export default async function Home({ searchParams }: HomeProps) {
+  const params = await searchParams;
+  const q = typeof params.q === "string" ? params.q.trim() : "";
+  const employmentType = typeof params.employment_type === "string" ? params.employment_type : null;
+  const remote = params.remote === "true";
+  const requestedLocation = typeof params.location === "string" ? params.location.toLowerCase() : "";
+  const locationFilter = ["bengaluru", "hyderabad", "chennai", "pune", "vijayawada", "remote"].includes(requestedLocation)
+    ? requestedLocation
+    : "all";
+  const requestedRole = typeof params.role === "string" ? params.role : "";
+  const roleFamilyId = getRoleFamily(requestedRole)?.id ?? null;
+  const employmentTypeFilter = parseEmploymentTypeUrl(employmentType);
+  const category = typeof params.category === "string" ? params.category : "";
+  const activeFilter = remote ? "Remote Entry" : category === "it-software" ? "IT & Software" : "All Roles";
+  const initialFilters: JobDiscoveryFilters = {
+    searchQuery: q,
+    locationFilter,
+    employmentTypeFilter,
+    activeFilter,
+    sortBy: "newest",
+    roleFamilyId,
+  };
+  const initialQueryKey = JSON.stringify(initialFilters);
+  let initialPage: PublicJobsPage | null = null;
+  let initialLoadError = false;
+
+  try {
+    initialPage = await fetchPublicJobsPage(initialFilters, 0);
+  } catch (error) {
+    console.error("Error loading initial homepage jobs:", error);
+    initialLoadError = true;
+  }
+
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <a
@@ -22,7 +73,18 @@ export default function Home() {
 
       <main id="main-content" className="flex-grow">
         {/* Interactive Job Discovery Scope (Hero Search + Filter Chips + Opportunities Feed) */}
-        <JobDiscoveryProvider>
+        <JobDiscoveryProvider
+          key={initialQueryKey}
+          initialSearchQuery={q}
+          initialLocationFilter={locationFilter}
+          initialEmploymentTypeFilter={employmentTypeFilter}
+          initialActiveFilter={activeFilter}
+          roleFamilyId={roleFamilyId}
+          initialSortBy="newest"
+          initialPage={initialPage}
+          initialQueryKey={initialQueryKey}
+          initialLoadError={initialLoadError}
+        >
           {/* HERO SECTION */}
           <section
             className="border-b border-sand bg-ivory px-4 pt-6 pb-6 sm:px-6 sm:pt-8 sm:pb-8 lg:px-8 lg:pt-12 lg:pb-10"

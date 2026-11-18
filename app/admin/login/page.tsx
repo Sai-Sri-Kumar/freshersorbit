@@ -103,6 +103,7 @@ export default function AdminLogin() {
           appearance={{ theme: ThemeSupa }}
           providers={[]}  // add 'google' | 'github' once OAuth is configured
           redirectTo={undefined}  // we handle redirect manually
+          showLinks={false}
         />
       </div>
     </section>

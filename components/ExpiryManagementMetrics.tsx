@@ -109,7 +109,7 @@ export const ExpiryManagementMetrics: React.FC<ExpiryManagementMetricsProps> = (
       <MetricCard
         title="Expiring Soon"
         value={expiringSoonCount}
-        supporting="Expires within 7 calendar days"
+        supporting="Deadline or listing expiry within 7 days"
         Icon={Clock}
         bgClass="bg-[#F8EDE7]"
         textClass="text-[#B66A45]"
@@ -120,7 +120,7 @@ export const ExpiryManagementMetrics: React.FC<ExpiryManagementMetricsProps> = (
       <MetricCard
         title="Expired Jobs"
         value={expiredCount}
-        supporting="Non-null expires_at <= current time"
+        supporting="Application deadline or listing expiry has passed"
         Icon={CalendarX}
         bgClass="bg-[#F5E0DC]"
         textClass="text-[#733514]"
@@ -131,7 +131,7 @@ export const ExpiryManagementMetrics: React.FC<ExpiryManagementMetricsProps> = (
       <MetricCard
         title="No Expiry Set"
         value={noExpiryCount}
-        supporting="Published & verified with no expiry"
+        supporting="No employer deadline or listing expiry"
         Icon={CalendarOff}
         bgClass="bg-[#E9E4D9]"
         textClass="text-[#343A35]"
