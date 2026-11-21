@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    {
+      "path": "/api/cron/expired-job-cleanup?mode=delete",
+      "schedule": "0 0 * * *"
+    }
+  ]
+}
