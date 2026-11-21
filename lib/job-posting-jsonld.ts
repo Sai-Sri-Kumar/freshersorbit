@@ -145,7 +145,7 @@ export function buildJobPostingJsonLd(job: PublicListing): JobPostingJsonLd | nu
     "@type": "JobPosting",
     title,
     description,
-    url: `https://freshersorbit.com/jobs/${encodeURIComponent(job.slug)}`,
+    url: `https://www.freshersorbit.com/jobs/${encodeURIComponent(job.slug)}`,
     datePosted,
     hiringOrganization: {
       "@type": "Organization",

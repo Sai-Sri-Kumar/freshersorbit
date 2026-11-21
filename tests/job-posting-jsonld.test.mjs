@@ -59,7 +59,7 @@ test("valid original datePosted generates JSON-LD with unchanged posting propert
   assert.equal(result.employmentType, "FULL_TIME");
   assert.equal(result.validThrough, "2026-12-15");
   assert.equal(result.jobLocation.address.addressLocality, "Bengaluru");
-  assert.equal(result.url, "https://freshersorbit.com/jobs/example-company-software-engineer");
+  assert.equal(result.url, "https://www.freshersorbit.com/jobs/example-company-software-engineer");
   assert.match(result.description, /Build software for customers/);
   assert.equal(result.baseSalary, undefined);
 });

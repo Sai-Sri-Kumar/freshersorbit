@@ -19,7 +19,7 @@ const newsreader = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://freshersorbit.com"),
+  metadataBase: new URL("https://www.freshersorbit.com"),
   title: "FreshersOrbit — Curated IT jobs and internships for Indian freshers",
   description:
     "Independent directory for early-career IT jobs and internships in India, linking candidates to official employer application portals.",
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     title: "FreshersOrbit — Curated IT jobs and internships for Indian freshers",
     description:
       "Independent directory for early-career IT jobs and internships in India, linking candidates to official employer application portals.",
-    url: "https://freshersorbit.com/",
+    url: "https://www.freshersorbit.com/",
   },
   twitter: {
     card: "summary",

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { fetchPublicJobSitemapEntries } from "@/lib/supabase/client";
 
-const SITE_ORIGIN = "https://freshersorbit.com";
+const SITE_ORIGIN = "https://www.freshersorbit.com";
 
 export const dynamic = "force-dynamic";
 
