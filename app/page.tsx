@@ -3,6 +3,7 @@ import { CategoryGrid } from "@/components/category-grid";
 import { EditorialStandards } from "@/components/editorial-standards";
 import { FilterChips } from "@/components/filter-chips";
 import { JobDiscoveryProvider, JobFeed } from "@/components/job-discovery";
+import { HomeCareerGuides } from "@/components/home-career-guides";
 import { SearchForm } from "@/components/search-form";
 import { SocialMediaCta } from "@/components/social-media-cta";
 import { SiteFooter } from "@/components/site-footer";
@@ -141,6 +142,7 @@ export default async function Home({ searchParams }: HomeProps) {
           </section>
         </JobDiscoveryProvider>
 
+        <HomeCareerGuides />
         <SocialMediaCta />
 
         {/* POPULAR CATEGORIES */}
