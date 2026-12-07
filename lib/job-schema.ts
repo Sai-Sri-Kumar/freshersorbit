@@ -37,6 +37,7 @@ export type VerificationStatus = (typeof VALID_VERIFICATION_STATUSES)[number];
 
 export interface JobRecord {
   id: string;
+  role_family_id: string | null;
   slug: string;
   title: string;
   company_name: string;
@@ -68,6 +69,7 @@ export interface JobFormData {
   title: string;
   company_name: string;
   slug?: string;
+  role_family_id?: string | null;
   role_description: string;
   key_responsibilities: string;
   additional_qualifications: string;
@@ -94,6 +96,8 @@ export interface ValidationResult {
   warnings: string[];
   data: JobFormData;
 }
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * Generate a clean URL-friendly slug from title and company name.
@@ -126,6 +130,17 @@ export function validateJobData(raw: unknown): ValidationResult {
   }
 
   const obj = raw as Record<string, unknown>;
+
+  // Optional Role Family relationship. Empty form values normalize to NULL;
+  // absent and explicit NULL values remain compatible with older imports.
+  let rawRoleFamilyId: string | null = null;
+  if (obj.role_family_id !== undefined && obj.role_family_id !== null && obj.role_family_id !== "") {
+    if (typeof obj.role_family_id !== "string" || !UUID_PATTERN.test(obj.role_family_id.trim())) {
+      errors.role_family_id = "Role Family must be a valid UUID or left unassigned.";
+    } else {
+      rawRoleFamilyId = obj.role_family_id.trim();
+    }
+  }
 
   // 1. Title
   const rawTitle = typeof obj.title === "string" ? obj.title.trim() : "";
@@ -325,6 +340,7 @@ export function validateJobData(raw: unknown): ValidationResult {
     title: rawTitle,
     company_name: rawCompany,
     slug: rawSlug,
+    role_family_id: rawRoleFamilyId,
     role_description: rawRoleDescription,
     key_responsibilities: rawKeyResponsibilities,
     additional_qualifications: rawAdditionalQualifications,
@@ -358,6 +374,7 @@ export function getInitialJobFormData(): JobFormData {
     title: "",
     company_name: "",
     slug: "",
+    role_family_id: null,
     role_description: "",
     key_responsibilities: "",
     additional_qualifications: "",

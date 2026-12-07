@@ -1,0 +1,1170 @@
+{
+  "base": {
+    "id": "f4a51c38-2de3-42c9-9c84-4f6dff017017",
+    "title": "QA Engineer Guide",
+    "slug": "qa-engineer-guide",
+    "role_family_id": "9ddd2874-6414-4def-9c6b-e51f9e73cc05",
+    "role_family": "software-testing",
+    "short_description": "A practical guide for preparing for QA roles.",
+    "content": {
+      "role_overview": {
+        "introduction": "QA engineers assess software quality and help teams find defects.",
+        "subsections": [
+          {
+            "title": "What QA engineers do",
+            "description": "They **assess software quality** and help teams find defects."
+          }
+        ]
+      },
+      "skills_required": [
+        {
+          "category": "Testing",
+          "skills": [
+            "Test design",
+            "Bug reporting"
+          ]
+        },
+        {
+          "category": "Automation",
+          "skills": [
+            "Automation basics"
+          ]
+        }
+      ],
+      "programming_languages_and_tools": {
+        "languages": [
+          "JavaScript"
+        ],
+        "tools": [
+          "Playwright"
+        ]
+      },
+      "core_concepts": [
+        "Test cases",
+        "Regression testing",
+        "Bug lifecycle"
+      ],
+      "practical_projects": [
+        {
+          "title": "Test a sample app",
+          "description": "Create and run a test plan.",
+          "skills": [
+            "Playwright"
+          ]
+        },
+        {
+          "title": "Automate a form",
+          "description": "Add checks for a sample form."
+        }
+      ],
+      "interview_preparation": [
+        "Review testing basics.",
+        "Practice scenarios.",
+        "Explain project decisions."
+      ],
+      "interview_questions": [
+        {
+          "question": "What is regression testing?",
+          "answer_outline": "Retest existing behavior after changes."
+        },
+        {
+          "question": "How do you report a bug?"
+        },
+        {
+          "question": "What is a test case?"
+        },
+        {
+          "question": "How would you prioritize tests?"
+        },
+        {
+          "question": "What is smoke testing?"
+        }
+      ],
+      "resume_preparation": [
+        "Describe project work.",
+        "List relevant skills.",
+        "Check dates and details."
+      ],
+      "learning_roadmap": [
+        {
+          "stage": "Foundations",
+          "outcome": "Understand testing terms.",
+          "steps": [
+            "Write test cases"
+          ]
+        },
+        {
+          "stage": "Practice",
+          "steps": [
+            "Test a sample application"
+          ]
+        },
+        {
+          "stage": "Automation",
+          "steps": [
+            "Automate a workflow"
+          ]
+        }
+      ],
+      "interview_checklist": [
+        "Review testing foundations."
+      ],
+      "recommended_resources": [
+        {
+          "name": "Testing Guide",
+          "description": "A practical testing reference.",
+          "url": "https://example.com/testing"
+        }
+      ],
+      "career_growth": {
+        "introduction": "QA careers can grow into quality leadership.",
+        "paths": [
+          "QA Lead"
+        ],
+        "quick_advice": "Keep learning."
+      },
+      "final_advice": "Practice with real examples."
+    },
+    "content_version": 1,
+    "publication_status": "published",
+    "meta_title": null,
+    "meta_description": null,
+    "created_at": "2026-11-21T00:00:00.000Z",
+    "updated_at": "2026-11-22T00:00:00+00:00",
+    "published_at": "2026-11-21T05:30:00+05:30"
+  },
+  "cases": [
+    {
+      "name": "fully valid guide",
+      "expected": true
+    },
+    {
+      "name": "null role family ID is valid",
+      "expected": true,
+      "set": {
+        "role_family_id": null
+      }
+    },
+    {
+      "name": "missing role family ID",
+      "expected": false,
+      "delete": [
+        "role_family_id"
+      ]
+    },
+    {
+      "name": "invalid role family ID",
+      "expected": false,
+      "set": {
+        "role_family_id": "not-a-uuid"
+      }
+    },
+    {
+      "name": "valid leap day and fractional timestamp",
+      "expected": true,
+      "set": {
+        "published_at": "2024-02-29T23:59:59.123456Z"
+      }
+    },
+    {
+      "name": "empty optional strings remain valid",
+      "expected": true,
+      "set": {
+        "meta_title": "",
+        "meta_description": "",
+        "content.practical_projects.0.skills": [
+          ""
+        ],
+        "content.interview_questions.0.answer_outline": "",
+        "content.learning_roadmap.0.outcome": ""
+      }
+    },
+    {
+      "name": "missing short description",
+      "expected": false,
+      "set": {
+        "short_description": "  "
+      }
+    },
+    {
+      "name": "missing role overview subsections",
+      "expected": false,
+      "set": {
+        "content.role_overview.subsections": []
+      }
+    },
+    {
+      "name": "missing optional role overview introduction",
+      "expected": true,
+      "delete": [
+        "content.role_overview.introduction"
+      ]
+    },
+    {
+      "name": "empty optional role overview introduction",
+      "expected": true,
+      "set": {
+        "content.role_overview.introduction": ""
+      }
+    },
+    {
+      "name": "role overview subsection title is blank",
+      "expected": false,
+      "set": {
+        "content.role_overview.subsections.0.title": " "
+      }
+    },
+    {
+      "name": "role overview subsection description is blank",
+      "expected": false,
+      "set": {
+        "content.role_overview.subsections.0.description": " "
+      }
+    },
+    {
+      "name": "role overview introduction has invalid type",
+      "expected": false,
+      "set": {
+        "content.role_overview.introduction": 42
+      }
+    },
+    {
+      "name": "role overview subsection has unsupported key",
+      "expected": false,
+      "set": {
+        "content.role_overview.subsections.0.extra": "value"
+      }
+    },
+    {
+      "name": "role overview subsection array contains scalar",
+      "expected": false,
+      "set": {
+        "content.role_overview.subsections.0": 42
+      }
+    },
+    {
+      "name": "role overview subsections is not array",
+      "expected": false,
+      "set": {
+        "content.role_overview.subsections": "not-an-array"
+      }
+    },
+    {
+      "name": "role overview has unsupported key",
+      "expected": false,
+      "set": {
+        "content.role_overview.extra": "value"
+      }
+    },
+    {
+      "name": "legacy string role overview rejected",
+      "expected": false,
+      "set": {
+        "content.role_overview": "Legacy text"
+      }
+    },
+    {
+      "name": "missing skills section",
+      "expected": false,
+      "delete": [
+        "content.skills_required"
+      ]
+    },
+    {
+      "name": "skills below minimum",
+      "expected": false,
+      "set": {
+        "content.skills_required": [
+          {
+            "category": "Testing",
+            "skills": [
+              "One",
+              "Two"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "blank required skill",
+      "expected": false,
+      "set": {
+        "content.skills_required": [
+          {
+            "category": "Testing",
+            "skills": [
+              "One",
+              "Two",
+              " "
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty skill category",
+      "expected": false,
+      "set": {
+        "content.skills_required.0.category": " "
+      }
+    },
+    {
+      "name": "empty skill group",
+      "expected": false,
+      "set": {
+        "content.skills_required": [
+          {
+            "category": "Testing",
+            "skills": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "skill group has unsupported key",
+      "expected": false,
+      "set": {
+        "content.skills_required.0.extra": "value"
+      }
+    },
+    {
+      "name": "skill group missing category",
+      "expected": false,
+      "delete": [
+        "content.skills_required.0.category"
+      ]
+    },
+    {
+      "name": "skill group missing skills",
+      "expected": false,
+      "delete": [
+        "content.skills_required.0.skills"
+      ]
+    },
+    {
+      "name": "skill group category has invalid type",
+      "expected": false,
+      "set": {
+        "content.skills_required.0.category": 42
+      }
+    },
+    {
+      "name": "skill group skills is not array",
+      "expected": false,
+      "set": {
+        "content.skills_required.0.skills": "not-an-array"
+      }
+    },
+    {
+      "name": "skill item has invalid type",
+      "expected": false,
+      "set": {
+        "content.skills_required.0.skills.0": 42
+      }
+    },
+    {
+      "name": "legacy flat skills rejected",
+      "expected": false,
+      "set": {
+        "content.skills_required": [
+          "One",
+          "Two",
+          "Three"
+        ]
+      }
+    },
+    {
+      "name": "missing programming and tools section",
+      "expected": false,
+      "delete": [
+        "content.programming_languages_and_tools"
+      ]
+    },
+    {
+      "name": "no non-empty language or tool",
+      "expected": false,
+      "set": {
+        "content.programming_languages_and_tools": {
+          "languages": [
+            " "
+          ],
+          "tools": []
+        }
+      }
+    },
+    {
+      "name": "invalid programming tools object",
+      "expected": false,
+      "set": {
+        "content.programming_languages_and_tools": []
+      }
+    },
+    {
+      "name": "unsupported programming and tools key",
+      "expected": false,
+      "set": {
+        "content.programming_languages_and_tools.extra": "value"
+      }
+    },
+    {
+      "name": "missing core concepts",
+      "expected": false,
+      "delete": [
+        "content.core_concepts"
+      ]
+    },
+    {
+      "name": "core concepts below minimum",
+      "expected": false,
+      "set": {
+        "content.core_concepts": [
+          "One",
+          "Two"
+        ]
+      }
+    },
+    {
+      "name": "missing interview preparation",
+      "expected": false,
+      "delete": [
+        "content.interview_preparation"
+      ]
+    },
+    {
+      "name": "interview preparation below minimum",
+      "expected": false,
+      "set": {
+        "content.interview_preparation": [
+          "One",
+          "Two"
+        ]
+      }
+    },
+    {
+      "name": "missing resume preparation",
+      "expected": false,
+      "delete": [
+        "content.resume_preparation"
+      ]
+    },
+    {
+      "name": "resume preparation below minimum",
+      "expected": false,
+      "set": {
+        "content.resume_preparation": [
+          "One",
+          "Two"
+        ]
+      }
+    },
+    {
+      "name": "missing practical projects",
+      "expected": false,
+      "delete": [
+        "content.practical_projects"
+      ]
+    },
+    {
+      "name": "projects below minimum",
+      "expected": false,
+      "set": {
+        "content.practical_projects": [
+          {
+            "title": "Only project",
+            "description": "A project."
+          }
+        ]
+      }
+    },
+    {
+      "name": "project array contains scalar",
+      "expected": false,
+      "set": {
+        "content.practical_projects.0": "not an object"
+      }
+    },
+    {
+      "name": "project title is blank",
+      "expected": false,
+      "set": {
+        "content.practical_projects.0.title": " "
+      }
+    },
+    {
+      "name": "project description is blank",
+      "expected": false,
+      "set": {
+        "content.practical_projects.0.description": " "
+      }
+    },
+    {
+      "name": "project skills is not an array",
+      "expected": false,
+      "set": {
+        "content.practical_projects.0.skills": "Playwright"
+      }
+    },
+    {
+      "name": "project skills contains non-text",
+      "expected": false,
+      "set": {
+        "content.practical_projects.0.skills": [
+          42
+        ]
+      }
+    },
+    {
+      "name": "project has unsupported key",
+      "expected": false,
+      "set": {
+        "content.practical_projects.0.extra": "value"
+      }
+    },
+    {
+      "name": "missing interview questions",
+      "expected": false,
+      "delete": [
+        "content.interview_questions"
+      ]
+    },
+    {
+      "name": "questions below minimum",
+      "expected": false,
+      "set": {
+        "content.interview_questions": [
+          {
+            "question": "One?"
+          },
+          {
+            "question": "Two?"
+          },
+          {
+            "question": "Three?"
+          },
+          {
+            "question": "Four?"
+          }
+        ]
+      }
+    },
+    {
+      "name": "question array contains scalar",
+      "expected": false,
+      "set": {
+        "content.interview_questions.0": false
+      }
+    },
+    {
+      "name": "question is blank",
+      "expected": false,
+      "set": {
+        "content.interview_questions.0.question": " "
+      }
+    },
+    {
+      "name": "answer outline has invalid type",
+      "expected": false,
+      "set": {
+        "content.interview_questions.0.answer_outline": false
+      }
+    },
+    {
+      "name": "question has unsupported key",
+      "expected": false,
+      "set": {
+        "content.interview_questions.0.extra": "value"
+      }
+    },
+    {
+      "name": "missing learning roadmap",
+      "expected": false,
+      "delete": [
+        "content.learning_roadmap"
+      ]
+    },
+    {
+      "name": "roadmap stages below minimum",
+      "expected": false,
+      "set": {
+        "content.learning_roadmap": [
+          {
+            "stage": "One",
+            "steps": [
+              "Step"
+            ]
+          },
+          {
+            "stage": "Two",
+            "steps": [
+              "Step"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "roadmap array contains scalar",
+      "expected": false,
+      "set": {
+        "content.learning_roadmap.0": null
+      }
+    },
+    {
+      "name": "roadmap stage is blank",
+      "expected": false,
+      "set": {
+        "content.learning_roadmap.0.stage": " "
+      }
+    },
+    {
+      "name": "roadmap steps missing",
+      "expected": false,
+      "delete": [
+        "content.learning_roadmap.0.steps"
+      ]
+    },
+    {
+      "name": "roadmap steps are not an array",
+      "expected": false,
+      "set": {
+        "content.learning_roadmap.0.steps": "Step"
+      }
+    },
+    {
+      "name": "roadmap has no non-empty step",
+      "expected": false,
+      "set": {
+        "content.learning_roadmap.0.steps": [
+          " "
+        ]
+      }
+    },
+    {
+      "name": "roadmap outcome has invalid type",
+      "expected": false,
+      "set": {
+        "content.learning_roadmap.0.outcome": 10
+      }
+    },
+    {
+      "name": "roadmap stage has unsupported key",
+      "expected": false,
+      "set": {
+        "content.learning_roadmap.0.extra": "value"
+      }
+    },
+    {
+      "name": "content has unsupported key",
+      "expected": false,
+      "set": {
+        "content.unknown_section": "value"
+      }
+    },
+    {
+      "name": "guide has unsupported root key",
+      "expected": false,
+      "set": {
+        "internal_note": "not allowed"
+      }
+    },
+    {
+      "name": "content version is not supported",
+      "expected": false,
+      "set": {
+        "content_version": 2
+      }
+    },
+    {
+      "name": "metadata has invalid optional type",
+      "expected": false,
+      "set": {
+        "meta_title": 7
+      }
+    },
+    {
+      "name": "publication timestamp is invalid",
+      "expected": false,
+      "set": {
+        "published_at": "2026-02-30T00:00:00Z"
+      }
+    },
+    {
+      "name": "published timestamp is missing",
+      "expected": false,
+      "set": {
+        "published_at": null
+      }
+    },
+    {
+      "name": "invalid leap day",
+      "expected": false,
+      "set": {
+        "published_at": "2025-02-29T00:00:00Z"
+      }
+    },
+    {
+      "name": "invalid calendar month",
+      "expected": false,
+      "set": {
+        "published_at": "2026-13-01T00:00:00Z"
+      }
+    },
+    {
+      "name": "invalid calendar day",
+      "expected": false,
+      "set": {
+        "published_at": "2026-04-31T00:00:00Z"
+      }
+    },
+    {
+      "name": "invalid hour",
+      "expected": false,
+      "set": {
+        "published_at": "2026-11-21T24:00:00Z"
+      }
+    },
+    {
+      "name": "invalid minute",
+      "expected": false,
+      "set": {
+        "published_at": "2026-11-21T00:60:00Z"
+      }
+    },
+    {
+      "name": "invalid UTC offset minutes",
+      "expected": false,
+      "set": {
+        "published_at": "2026-11-21T00:00:00+05:60"
+      }
+    },
+    {
+      "name": "timezone-less timestamp",
+      "expected": false,
+      "set": {
+        "published_at": "2026-11-21T00:00:00"
+      }
+    },
+    {
+      "name": "timestamp offset rejected by Date.parse",
+      "expected": false,
+      "set": {
+        "published_at": "2026-11-21T00:00:00+05"
+      }
+    },
+    {
+      "name": "draft is never public-ready",
+      "expected": false,
+      "set": {
+        "publication_status": "draft",
+        "published_at": null
+      }
+    },
+    {
+      "name": "created timestamp is invalid",
+      "expected": false,
+      "set": {
+        "created_at": "2026-13-01T00:00:00Z"
+      }
+    },
+    {
+      "name": "updated timestamp lacks timezone",
+      "expected": false,
+      "set": {
+        "updated_at": "2026-11-22T00:00:00"
+      }
+    },
+    {
+      "name": "slug is invalid",
+      "expected": false,
+      "set": {
+        "slug": "QA Engineer"
+      }
+    },
+    {
+      "name": "role family is invalid",
+      "expected": false,
+      "set": {
+        "role_family": "Software Testing"
+      }
+    },
+    {
+      "name": "title is blank",
+      "expected": false,
+      "set": {
+        "title": "  "
+      }
+    },
+    {
+      "name": "valid practical work",
+      "expected": true,
+      "set": {
+        "content.practical_work": {
+          "title": "Practical Work",
+          "description": "Optional section introduction.",
+          "items": [
+            {
+              "title": "Project one",
+              "description": "Description one",
+              "skills": [
+                "Testing",
+                ""
+              ]
+            },
+            {
+              "title": "Project two",
+              "description": "Description two"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "missing practical work remains valid",
+      "expected": true
+    },
+    {
+      "name": "practical work set to JSON null is invalid",
+      "expected": false,
+      "set": {
+        "content.practical_work": null
+      }
+    },
+    {
+      "name": "practical work section title missing",
+      "expected": false,
+      "set": {
+        "content.practical_work": {
+          "description": "Description",
+          "items": [
+            {
+              "title": "Project one",
+              "description": "Description one"
+            },
+            {
+              "title": "Project two",
+              "description": "Description two"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "practical work section title empty",
+      "expected": false,
+      "set": {
+        "content.practical_work": {
+          "title": "  ",
+          "items": [
+            {
+              "title": "Project one",
+              "description": "Description one"
+            },
+            {
+              "title": "Project two",
+              "description": "Description two"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "practical work section description has invalid type",
+      "expected": false,
+      "set": {
+        "content.practical_work": {
+          "title": "Practical Work",
+          "description": 42,
+          "items": [
+            {
+              "title": "Project one",
+              "description": "Description one"
+            },
+            {
+              "title": "Project two",
+              "description": "Description two"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "practical work items missing",
+      "expected": false,
+      "set": {
+        "content.practical_work": {
+          "title": "Practical Work"
+        }
+      }
+    },
+    {
+      "name": "practical work items are not an array",
+      "expected": false,
+      "set": {
+        "content.practical_work": {
+          "title": "Practical Work",
+          "items": "invalid"
+        }
+      }
+    },
+    {
+      "name": "practical work item has invalid structure",
+      "expected": false,
+      "set": {
+        "content.practical_work": {
+          "title": "Practical Work",
+          "description": "Optional section introduction.",
+          "items": [
+            "invalid",
+            {
+              "title": "Project two",
+              "description": "Description two"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "practical work section has unsupported key",
+      "expected": false,
+      "set": {
+        "content.practical_work": {
+          "title": "Practical Work",
+          "description": "Optional section introduction.",
+          "items": [
+            {
+              "title": "Project one",
+              "description": "Description one"
+            },
+            {
+              "title": "Project two",
+              "description": "Description two"
+            }
+          ],
+          "extra": "unsupported"
+        }
+      }
+    },
+    {
+      "name": "practical work item has unsupported key",
+      "expected": false,
+      "set": {
+        "content.practical_work": {
+          "title": "Practical Work",
+          "description": "Optional section introduction.",
+          "items": [
+            {
+              "title": "Project one",
+              "description": "Description one",
+              "extra": "unsupported"
+            },
+            {
+              "title": "Project two",
+              "description": "Description two"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "practical work item title is empty",
+      "expected": false,
+      "set": {
+        "content.practical_work": {
+          "title": "Practical Work",
+          "description": "Optional section introduction.",
+          "items": [
+            {
+              "title": " ",
+              "description": "Description"
+            },
+            {
+              "title": "Project two",
+              "description": "Description two"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "practical work item description is empty",
+      "expected": false,
+      "set": {
+        "content.practical_work": {
+          "title": "Practical Work",
+          "description": "Optional section introduction.",
+          "items": [
+            {
+              "title": "Project",
+              "description": " "
+            },
+            {
+              "title": "Project two",
+              "description": "Description two"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "practical work item skills are not an array",
+      "expected": false,
+      "set": {
+        "content.practical_work": {
+          "title": "Practical Work",
+          "description": "Optional section introduction.",
+          "items": [
+            {
+              "title": "Project one",
+              "description": "Description one",
+              "skills": "Testing"
+            },
+            {
+              "title": "Project two",
+              "description": "Description two"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "practical work item skills contain non-string",
+      "expected": false,
+      "set": {
+        "content.practical_work": {
+          "title": "Practical Work",
+          "description": "Optional section introduction.",
+          "items": [
+            {
+              "title": "Project one",
+              "description": "Description one",
+              "skills": [
+                "Testing",
+                42
+              ]
+            },
+            {
+              "title": "Project two",
+              "description": "Description two"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "practical work requires two valid items",
+      "expected": false,
+      "set": {
+        "content.practical_work": {
+          "title": "Practical Work",
+          "description": "Optional section introduction.",
+          "items": [
+            {
+              "title": "Project one",
+              "description": "Description one"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "projects only satisfies the practical section requirement",
+      "expected": true
+    },
+    {
+      "name": "practical work only satisfies the practical section requirement",
+      "expected": true,
+      "delete": [
+        "content.practical_projects"
+      ],
+      "set": {
+        "content.practical_work": {
+          "title": "Practical Work",
+          "description": "Optional section description.",
+          "items": [
+            {
+              "title": "Work one",
+              "description": "Description one",
+              "skills": [
+                "Research"
+              ]
+            },
+            {
+              "title": "Work two",
+              "description": "Description two"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "both practical sections may be present and valid",
+      "expected": true,
+      "set": {
+        "content.practical_work": {
+          "title": "Practical Work",
+          "description": "Optional section description.",
+          "items": [
+            {
+              "title": "Work one",
+              "description": "Description one",
+              "skills": [
+                "Research"
+              ]
+            },
+            {
+              "title": "Work two",
+              "description": "Description two"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "neither practical section fails publication readiness",
+      "expected": false,
+      "delete": [
+        "content.practical_projects"
+      ]
+    },
+    {
+      "name": "invalid projects are not ignored when practical work is valid",
+      "expected": false,
+      "set": {
+        "content.practical_projects.0.title": " ",
+        "content.practical_work": {
+          "title": "Practical Work",
+          "description": "Optional section description.",
+          "items": [
+            {
+              "title": "Work one",
+              "description": "Description one",
+              "skills": [
+                "Research"
+              ]
+            },
+            {
+              "title": "Work two",
+              "description": "Description two"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "invalid practical work is not ignored when projects are valid",
+      "expected": false,
+      "set": {
+        "content.practical_work": {
+          "title": "Practical Work",
+          "description": "Optional section description.",
+          "items": [
+            {
+              "title": "Only item",
+              "description": "Not enough items"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

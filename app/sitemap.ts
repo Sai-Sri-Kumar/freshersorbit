@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { fetchPublicJobSitemapEntries } from "@/lib/supabase/client";
+import { fetchPublishedCareerGuideSitemapEntries } from "@/lib/supabase/career-guides";
 
 const SITE_ORIGIN = "https://www.freshersorbit.com";
 
@@ -18,26 +19,47 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_ORIGIN}/contact` },
     { url: `${SITE_ORIGIN}/privacy-policy` },
     { url: `${SITE_ORIGIN}/terms-and-conditions` },
+    { url: `${SITE_ORIGIN}/career-guides` },
   ];
 
-  try {
-    const jobs = await fetchPublicJobSitemapEntries();
-    const seenUrls = new Set(staticRoutes.map((route) => route.url));
-    const jobRoutes: MetadataRoute.Sitemap = [];
+  let jobs: Awaited<ReturnType<typeof fetchPublicJobSitemapEntries>> | null = null;
+  let guides: Awaited<ReturnType<typeof fetchPublishedCareerGuideSitemapEntries>> | null = null;
 
+  try {
+    jobs = await fetchPublicJobSitemapEntries();
+  } catch (error) {
+    console.error("Unable to load public job sitemap entries:", error);
+  }
+
+  try {
+    guides = await fetchPublishedCareerGuideSitemapEntries();
+  } catch (error) {
+    console.error("Unable to load published Career Guide sitemap entries:", error);
+  }
+
+  const seenUrls = new Set(staticRoutes.map((route) => route.url));
+  const dynamicRoutes: MetadataRoute.Sitemap = [];
+
+  if (jobs) {
     for (const job of jobs) {
       const url = `${SITE_ORIGIN}/jobs/${encodeURIComponent(job.slug)}`;
       if (seenUrls.has(url)) continue;
       seenUrls.add(url);
-      jobRoutes.push({
+      dynamicRoutes.push({
         url,
         lastModified: parseLastModified(job.updated_at) ?? parseLastModified(job.created_at),
       });
     }
-
-    return [...staticRoutes, ...jobRoutes];
-  } catch (error) {
-    console.error("Unable to include eligible jobs in the sitemap:", error);
-    return staticRoutes;
   }
+
+  if (guides) {
+    for (const guide of guides) {
+      const url = `${SITE_ORIGIN}/career-guides/${encodeURIComponent(guide.slug)}`;
+      if (seenUrls.has(url)) continue;
+      seenUrls.add(url);
+      dynamicRoutes.push({ url, lastModified: parseLastModified(guide.updated_at) });
+    }
+  }
+
+  return [...staticRoutes, ...dynamicRoutes];
 }

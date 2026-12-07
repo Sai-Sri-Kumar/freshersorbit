@@ -1,5 +1,6 @@
 export type PublicListing = {
   id: string;
+  roleFamilyId?: string | null;
   slug: string;
   company: string;
   initial: string;

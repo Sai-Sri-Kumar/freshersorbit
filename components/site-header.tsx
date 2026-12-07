@@ -14,6 +14,7 @@ const NAV_LINKS: readonly NavLink[] = [
   { href: "/", label: "Home" },
   { href: "/?employment_type=internship#jobs", label: "Internships" },
   { href: "/?remote=true#jobs", label: "Remote Jobs" },
+  { href: "/career-guides", label: "Career Guides" },
 ];
 
 const POPULAR_SEARCHES = [
@@ -159,9 +160,9 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-sand bg-ivory/95 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-[1270px] items-center justify-between gap-3 px-4 sm:px-6 lg:h-16 lg:gap-5 lg:px-8">
+      <div className="mx-auto flex h-14 w-full max-w-[1460px] items-center justify-between gap-3 px-5 sm:px-8 lg:h-16 lg:gap-5 lg:px-10">
         <Link href="/" className="min-w-0 shrink-0 rounded-md" aria-label="FreshersOrbit homepage">
-          <BrandMark edition="Gazette" />
+          <BrandMark showTagline={false} />
         </Link>
 
         <div className="ml-auto hidden min-w-0 items-center gap-5 lg:flex xl:gap-7">
@@ -170,13 +171,16 @@ export function SiteHeader() {
           </div>
           <nav className="flex shrink-0 items-center gap-4 xl:gap-6" aria-label="Primary">
             {NAV_LINKS.map((link) => {
-              const isHome = link.href === "/" && pathname === "/";
+              const isActive =
+                link.href === "/" ? pathname === "/" :
+                  link.href.startsWith("/career-guides") ? pathname.startsWith("/career-guides") :
+                    false;
               return (
                 <Link
                   key={link.label}
                   href={link.href}
-                  aria-current={isHome ? "page" : undefined}
-                  className={`py-1 text-sm transition-colors ${isHome
+                  aria-current={isActive ? "page" : undefined}
+                  className={`py-1 text-sm transition-colors ${isActive
                     ? "border-b-2 border-forest font-semibold text-forest"
                     : "font-medium text-charcoal-muted hover:text-charcoal"
                     }`}
@@ -229,8 +233,8 @@ export function SiteHeader() {
       </div>
 
       {mobileSearchOpen ? (
-        <div id="mobile-header-search" className="border-t border-sand px-4 py-3 sm:px-6 lg:hidden">
-          <div className="mx-auto flex max-w-[1270px] items-start gap-2">
+        <div id="mobile-header-search" className="border-t border-sand px-5 py-3 sm:px-7 lg:hidden">
+          <div className="flex w-full items-start gap-2">
             <div className="min-w-0 flex-1" data-header-search>
               {renderSearchForm("desktop")}
             </div>
@@ -258,20 +262,26 @@ export function SiteHeader() {
           aria-label="Mobile Navigation"
         >
           <ul className="flex flex-col gap-1">
-            {NAV_LINKS.map((link) => (
-              <li key={link.label}>
-                <Link
-                  href={link.href}
-                  className={`flex min-h-11 items-center rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-forest ${link.href === "/" && pathname === "/"
-                    ? "bg-white font-semibold text-forest"
-                    : "text-ivory hover:bg-white/10 hover:text-white"
-                    }`}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const isActive =
+                link.href === "/" ? pathname === "/" :
+                  link.href.startsWith("/career-guides") ? pathname.startsWith("/career-guides") :
+                    false;
+              return (
+                <li key={link.label}>
+                  <Link
+                    href={link.href}
+                    className={`flex min-h-11 items-center rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-forest ${isActive
+                      ? "bg-white font-semibold text-forest"
+                      : "text-ivory hover:bg-white/10 hover:text-white"
+                      }`}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </nav>
       ) : null}

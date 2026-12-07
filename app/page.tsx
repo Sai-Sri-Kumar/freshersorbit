@@ -4,10 +4,11 @@ import { EditorialStandards } from "@/components/editorial-standards";
 import { FilterChips } from "@/components/filter-chips";
 import { JobDiscoveryProvider, JobFeed } from "@/components/job-discovery";
 import { SearchForm } from "@/components/search-form";
+import { SocialMediaCta } from "@/components/social-media-cta";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { parseEmploymentTypeUrl } from "@/lib/public-listings";
-import { getRoleFamily } from "@/lib/role-matching";
+import { parseRoleFamilyFilter } from "@/lib/role-matching";
 import { fetchPublicJobsPage, type JobDiscoveryFilters, type PublicJobsPage } from "@/lib/supabase/client";
 
 
@@ -36,10 +37,12 @@ export default async function Home({ searchParams }: HomeProps) {
     ? requestedLocation
     : "all";
   const requestedRole = typeof params.role === "string" ? params.role : "";
-  const roleFamilyId = getRoleFamily(requestedRole)?.id ?? null;
+  const roleFamilyId = parseRoleFamilyFilter(requestedRole);
   const employmentTypeFilter = parseEmploymentTypeUrl(employmentType);
   const category = typeof params.category === "string" ? params.category : "";
-  const activeFilter = remote ? "Remote Entry" : category === "it-software" ? "IT & Software" : "All Roles";
+  const activeFilter = remote
+    ? "Remote Entry"
+    : category === "non-it" ? "Non IT" : category === "it-software" ? "IT & Software" : "All Roles";
   const initialFilters: JobDiscoveryFilters = {
     searchQuery: q,
     locationFilter,
@@ -87,43 +90,40 @@ export default async function Home({ searchParams }: HomeProps) {
         >
           {/* HERO SECTION */}
           <section
-            className="border-b border-sand bg-ivory px-4 pt-6 pb-6 sm:px-6 sm:pt-8 sm:pb-8 lg:px-8 lg:pt-12 lg:pb-10"
+            className="border-b border-sand bg-forest px-5 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-12"
             aria-labelledby="hero-heading"
             data-purpose="hero-section"
           >
-            <div className="mx-auto max-w-[1200px]">
-              {/* Curated Editorial Badge */}
-              <div className="mb-3 inline-flex items-center gap-1.5 rounded-md border border-sage/20 bg-sage-soft px-2.5 py-1 text-[11px] font-medium text-forest">
-                <span
-                  className="h-1.5 w-1.5 rounded-full bg-forest"
-                  aria-hidden="true"
-                />
-                <span>Curated IT Jobs &amp; Internships for Freshers</span>
-              </div>
+            <div className="mx-auto w-full max-w-[1375px]">              {/* Hero eyebrow */}
+              <p className="mb-2 text-[11px] font-medium tracking-wide text-ivory/90 sm:text-xs">
+                Curated Jobs &amp; Internships for Freshers
+              </p>
 
-              {/* Hero Heading */}
+              {/* Hero heading */}
               <h1
                 id="hero-heading"
-                className="mb-3 font-serif text-[28px] leading-[1.2] font-medium tracking-tight text-charcoal sm:text-4xl lg:text-[52px] lg:leading-[1.15]"
+                className="mb-3 max-w-6xl font-serif text-[32px] leading-[1.12] font-medium tracking-tight text-ivory sm:text-4xl lg:text-[52px] lg:leading-[1.12]"
               >
-                Find Your Next{" "}
-                <span className="text-forest italic">Verified Opportunity.</span>
+                Find Your Next Verified Opportunity.
               </h1>
 
-              {/* Subhead Description */}
-              <p className="mb-5 max-w-3xl text-[13px] sm:text-base lg:text-lg leading-relaxed text-charcoal-muted">
+              {/* Supporting description */}
+              <p className="mb-2 max-w-2xl text-sm leading-relaxed text-ivory/95 sm:text-base">
                 Independent discovery platform linking Indian engineering &amp; degree freshers directly to
                 official employer application portals.
               </p>
+              <p className="mb-4 text-xs leading-relaxed text-ivory/90 sm:text-sm">
+                Search by job title, role, company or skills, and filter by location or employment type.
+              </p>
 
-              {/* Responsive Search Box */}
-              <div className="mb-4 max-w-4xl">
+              {/* Search and filters retain their existing behaviour */}
+              <div className="mb-3 w-full max-w-6xl">
                 <SearchForm />
               </div>
 
-              {/* Quick Filter Chips Row */}
-              <div className="pt-1">
-                <FilterChips />
+              {/* Quick browse filters */}
+              <div className="pt-0.5">
+                <FilterChips includeNonIt />
               </div>
             </div>
           </section>
@@ -131,16 +131,17 @@ export default async function Home({ searchParams }: HomeProps) {
           {/* RECENTLY REVIEWED OPPORTUNITIES FEED */}
           <section
             id="jobs"
-            className="px-4 py-6 sm:px-6 lg:px-8 lg:py-10"
+            className="px-5 py-6 sm:px-8 lg:px-10 lg:py-10"
             aria-labelledby="jobs-heading"
             data-purpose="job-feed-section"
           >
-            <div className="mx-auto max-w-[1200px]">
-              <JobFeed />
+            <div className="mx-auto w-full max-w-[1375px]">              <JobFeed />
 
             </div>
           </section>
         </JobDiscoveryProvider>
+
+        <SocialMediaCta />
 
         {/* POPULAR CATEGORIES */}
         <CategoryGrid />

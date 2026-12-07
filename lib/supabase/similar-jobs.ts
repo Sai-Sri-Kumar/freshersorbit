@@ -14,7 +14,9 @@ import {
   type SupabaseJobRow,
 } from "@/lib/supabase/client";
 
-export type SimilaritySource = Pick<PublicListing, "id" | "slug" | "title" | "skills">;
+export type SimilaritySource = Pick<PublicListing, "id" | "slug" | "title" | "skills"> & {
+  roleFamilyId?: string | null;
+};
 
 export const SIMILAR_CANDIDATE_BATCH_SIZE = 200;
 
@@ -32,7 +34,7 @@ type SimilarityCandidateRow = SimilarityCandidate & Pick<
  > & Pick<
   SupabaseJobRow,
   "salary_max" | "salary_currency"
->;
+> & { role_family_id: string | null };
 
 type PublicEligibilityContext = { today: string; now: string };
 
@@ -43,7 +45,7 @@ async function fetchSimilaritySource(
   if (!supabase) throw new Error("Supabase public environment variables are not configured.");
   const { data, error } = await supabase
     .from("jobs")
-    .select("id, slug, title, skills")
+    .select("id, slug, title, skills, role_family_id")
     .eq("slug", slug)
     .eq("publication_status", "published")
     .eq("verification_status", "verified")
@@ -57,6 +59,7 @@ async function fetchSimilaritySource(
     slug: data.slug,
     title: data.title,
     skills: data.skills ?? [],
+    roleFamilyId: data.role_family_id ?? null,
   } : null;
 }
 
@@ -88,9 +91,14 @@ async function fetchRankedSimilarPage(
   let matchingCount: number | null = null;
 
   for (let from = 0; matchingCount === null || from < matchingCount; from += SIMILAR_CANDIDATE_BATCH_SIZE) {
+    const baseQuery = createPublicJobsQuery(SIMILAR_CANDIDATE_COLUMNS, eligibility);
+    // Existing assignments remain eligible even when their family is inactive.
+    const candidateQuery = source.roleFamilyId
+      ? baseQuery.eq("role_family_id", source.roleFamilyId)
+      : baseQuery;
     const query = applySort(
       applyDiscoveryFilters(
-        createPublicJobsQuery(SIMILAR_CANDIDATE_COLUMNS, eligibility) as never,
+        candidateQuery as never,
         sourceQueryFilters,
       ).neq("id", source.id),
       "newest",
@@ -105,8 +113,13 @@ async function fetchRankedSimilarPage(
   }
 
   const ranked = rankSimilarCandidates(
-    { ...source, skills: source.skills ?? [] },
-    [...rows.values()],
+    {
+      id: source.id,
+      title: source.title,
+      skills: source.skills ?? [],
+      role_family_id: source.roleFamilyId ?? null,
+    },
+    [...rows.values()].map((row) => ({ ...row, role_family_id: row.role_family_id ?? null })),
     filters.sortBy as SimilaritySort,
   );
   const start = Math.max(0, Math.floor(offset));
@@ -125,7 +138,7 @@ export async function fetchSimilarJobsForSourcePage(
   filters?: Partial<JobDiscoveryFilters>,
 ): Promise<PublicJobsPage> {
   const eligibility = { today: todayKolkata(), now: new Date().toISOString() };
-  return fetchRankedSimilarPage({ ...source, skills: source.skills ?? [] }, {
+  return fetchRankedSimilarPage({ ...source, skills: source.skills ?? [], roleFamilyId: source.roleFamilyId ?? null }, {
     searchQuery: "",
     locationFilter: "all",
     employmentTypeFilter: "all",

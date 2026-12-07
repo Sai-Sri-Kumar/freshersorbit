@@ -5,45 +5,38 @@ import { useJobDiscovery } from "@/components/job-discovery";
 
 type FilterChipsProps = {
   layout?: "horizontal" | "stacked";
+  includeNonIt?: boolean;
 };
 
-export function FilterChips({ layout = "horizontal" }: FilterChipsProps) {
+export function FilterChips({ layout = "horizontal", includeNonIt = false }: FilterChipsProps) {
   const { activeFilter, setActiveFilter } = useJobDiscovery();
   const isStacked = layout === "stacked";
+  const filters = includeNonIt ? [...QUICK_FILTERS.slice(0, 2), "Non IT", ...QUICK_FILTERS.slice(2)] : QUICK_FILTERS;
 
   return (
     <div
-      className={
-        isStacked
-          ? "flex flex-col gap-2"
-          : "no-scrollbar -mx-4 flex items-center gap-1.5 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
-      }
+      className={isStacked ? "flex flex-col gap-2" : "flex flex-wrap items-center gap-1.5 sm:gap-2"}
       role="group"
       aria-label="Filter roles by category or batch"
     >
-      <span
-        className={`text-[10px] font-semibold tracking-wider text-charcoal-muted uppercase ${
-          isStacked ? "mb-1 block" : "mr-1 shrink-0"
-        }`}
-      >
+      <span className={`shrink-0 text-[10px] font-medium text-ivory/90 ${isStacked ? "mb-1 block" : "mr-1"}`}>
         <span className="sm:hidden">Filter:</span>
         <span className="hidden sm:inline">Quick Browse:</span>
       </span>
 
-      {QUICK_FILTERS.map((label) => {
+      {filters.map((label) => {
         const isSelected = activeFilter === label;
         return (
           <button
             key={label}
             type="button"
             onClick={() => setActiveFilter(label)}
-            className={`min-h-11 rounded-md border px-3 py-1.5 text-xs transition-all cursor-pointer ${
-              isStacked ? "w-full text-left" : "shrink-0"
-            } ${
-              isSelected
-                ? "border-forest bg-forest text-white font-medium shadow-subtle"
-                : "border-sand bg-white font-normal text-charcoal hover:border-charcoal hover:bg-sand-light shadow-subtle"
-            }`}
+            aria-pressed={isSelected}
+            className={`min-h-8 rounded-full border px-3 py-1.5 text-[11px] transition-colors cursor-pointer ${isStacked ? "w-full text-left" : "shrink-0"
+              } ${isSelected
+                ? "border-sage-soft bg-sage-soft text-forest font-semibold"
+                : "border-white/35 bg-transparent text-ivory hover:border-ivory hover:bg-white/10"
+              }`}
           >
             {label}
           </button>

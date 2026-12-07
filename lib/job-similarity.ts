@@ -109,7 +109,13 @@ export function recordedSkillSimilarity(
   return jaccard(source, candidate);
 }
 
-export function roleSimilarity(sourceTitle: string, candidateTitle: string): number {
+export function roleSimilarity(
+  sourceTitle: string,
+  candidateTitle: string,
+  sourceRoleFamilyId?: string | null,
+  candidateRoleFamilyId?: string | null,
+): number {
+  if (sourceRoleFamilyId) return candidateRoleFamilyId === sourceRoleFamilyId ? 1 : 0;
   const sourceFamily = matchRoleFamily(sourceTitle);
   const candidateFamily = matchRoleFamily(candidateTitle);
   if (!sourceFamily || !candidateFamily) return 0;
@@ -125,11 +131,11 @@ export type SimilarityScore = {
 };
 
 export function scoreJobSimilarity(
-  source: { title: string; skills?: readonly string[] | null },
-  candidate: { title: string; skills?: readonly string[] | null },
+  source: { title: string; skills?: readonly string[] | null; role_family_id?: string | null },
+  candidate: { title: string; skills?: readonly string[] | null; role_family_id?: string | null },
 ): SimilarityScore {
   const titleScore = titleSimilarity(source.title, candidate.title);
-  const roleScore = roleSimilarity(source.title, candidate.title);
+  const roleScore = roleSimilarity(source.title, candidate.title, source.role_family_id, candidate.role_family_id);
   const skillScore = recordedSkillSimilarity(source.skills, candidate.skills);
   const availableWeight = skillScore === null
     ? SIMILARITY_WEIGHTS.title + SIMILARITY_WEIGHTS.role
@@ -149,6 +155,7 @@ export function scoreJobSimilarity(
 export type SimilarityCandidate = {
   id: string;
   title: string;
+  role_family_id?: string | null;
   skills: readonly string[] | null;
   created_at: string;
   deadline: string | null;
@@ -179,7 +186,7 @@ function compareSalary(left: SimilarityCandidate, right: SimilarityCandidate): n
 
 /** Filter, deduplicate, threshold and deterministically sort a complete candidate set. */
 export function rankSimilarCandidates<T extends SimilarityCandidate>(
-  source: { id: string; title: string; skills?: readonly string[] | null },
+  source: { id: string; title: string; skills?: readonly string[] | null; role_family_id?: string | null },
   candidates: readonly T[],
   sortBy: SimilaritySort = "relevance",
   minimumScore = MIN_RECOMMENDATION_SCORE,

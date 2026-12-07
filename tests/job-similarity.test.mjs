@@ -18,7 +18,9 @@ function loadTypeScriptModule(relativePath, dependencies = {}) {
   return loadedModule.exports;
 }
 
-const roleMatching = loadTypeScriptModule("lib/role-matching.ts");
+const roleMatching = loadTypeScriptModule("lib/role-matching.ts", {
+  "@/lib/role-families": { isUuid: (value) => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value) },
+});
 const similarity = loadTypeScriptModule("lib/job-similarity.ts", {
   "@/lib/role-matching": roleMatching,
 });
@@ -57,6 +59,15 @@ test("role similarity recognizes same, explicitly related and unknown families",
   assert.equal(similarity.roleSimilarity("Python Backend Developer", "Java Backend Engineer"), 0.25);
   assert.equal(similarity.roleSimilarity("Cloud Architect", "Platform Specialist"), 0);
   assert.equal(similarity.roleSimilarity("Data Analyst", "Cloud Architect"), 0);
+});
+
+test("canonical Role Family UUIDs override title classification only when the source is assigned", () => {
+  const familyId = "9ddd2874-6414-4def-9c6b-e51f9e73cc05";
+  const otherFamilyId = "11111111-2222-4333-8444-555555555555";
+  assert.equal(similarity.roleSimilarity("QA Engineer", "Manual Tester", familyId, familyId), 1);
+  assert.equal(similarity.roleSimilarity("QA Engineer", "QA Engineer", familyId, otherFamilyId), 0);
+  assert.equal(similarity.roleSimilarity("QA Engineer", "QA Engineer", familyId, null), 0);
+  assert.equal(similarity.roleSimilarity("QA Engineer", "Test Engineer"), 1);
 });
 
 test("recorded skills normalize aliases and use Jaccard overlap", () => {

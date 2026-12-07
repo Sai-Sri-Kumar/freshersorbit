@@ -1,3 +1,5 @@
+import { isUuid } from "@/lib/role-families";
+
 export const ROLE_FAMILIES = [
   {
     id: "frontend",
@@ -55,6 +57,13 @@ export function normalizeJobTitle(title: string): string {
 
 export function getRoleFamily(roleId: string | null | undefined): RoleFamily | null {
   return ROLE_FAMILIES.find((family) => family.id === roleId) ?? null;
+}
+
+/** Accept legacy title-matching slugs and canonical registry UUIDs from the homepage URL. */
+export function parseRoleFamilyFilter(value: string | null | undefined): string | null {
+  if (!value) return null;
+  if (getRoleFamily(value)) return value;
+  return isUuid(value) ? value : null;
 }
 
 export function matchRoleFamily(title: string): RoleFamily | null {

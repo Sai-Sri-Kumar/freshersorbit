@@ -3,12 +3,13 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 
 const root = process.cwd();
 const require = createRequire(import.meta.url);
 const ts = require("typescript");
 const formSource = readFileSync(resolve(root, "components/admin-job-form.tsx"), "utf8");
-const pageSource = readFileSync(resolve(root, "app/jobs/[slug]/page.tsx"), "utf8");
 
 function loadTypeScriptModule(relativePath, dependencies = {}) {
   const source = readFileSync(resolve(root, relativePath), "utf8");
@@ -23,6 +24,22 @@ function loadTypeScriptModule(relativePath, dependencies = {}) {
     if (Object.hasOwn(dependencies, id)) return dependencies[id];
     return require(id);
   };
+  new Function("module", "exports", "require", outputText)(loadedModule, loadedModule.exports, localRequire);
+  return loadedModule.exports;
+}
+
+function loadTsxComponent(relativePath, dependencies = {}) {
+  const source = readFileSync(resolve(root, relativePath), "utf8");
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+      jsx: ts.JsxEmit.ReactJSX,
+      esModuleInterop: true,
+    },
+  });
+  const loadedModule = { exports: {} };
+  const localRequire = (id) => Object.hasOwn(dependencies, id) ? dependencies[id] : require(id);
   new Function("module", "exports", "require", outputText)(loadedModule, loadedModule.exports, localRequire);
   return loadedModule.exports;
 }
@@ -53,6 +70,7 @@ const supabaseClient = loadTypeScriptModule("lib/supabase/client.ts", {
     ROLE_FAMILIES: [],
     roleFamilyTitleRegex: () => "",
   },
+  "@/lib/role-families": { isUuid: () => false },
 });
 if (previousUrl === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
 else process.env.NEXT_PUBLIC_SUPABASE_URL = previousUrl;
@@ -111,10 +129,67 @@ test("public detail mapping passes through additional qualifications and support
   assert.equal(olderMapped.eligibility, "B.E./B.Tech");
 });
 
-test("detail page displays Additional Qualifications only when content exists", () => {
-  assert.match(pageSource, /const additionalQualificationParagraphs = \(job\.additionalQualifications \?\? ""\)/);
-  assert.match(pageSource, /additionalQualificationParagraphs\.length > 0/);
-  assert.match(pageSource, /<h3 className="mb-3 text-base font-semibold text-charcoal">Additional Qualifications<\/h3>/);
-  assert.match(pageSource, /className="whitespace-pre-line"/);
-  assert.match(pageSource, /job\.eligibility \|\| "Not disclosed"/);
+test("detail page displays Additional Qualifications only when content exists", async () => {
+  let currentJob = {
+    id: "job-1",
+    slug: "example-role",
+    title: "QA Engineer",
+    company: "Example Employer",
+    initial: "E",
+    location: "Hyderabad",
+    employmentType: "Full-Time",
+    compensationValue: "Not disclosed",
+    compensationLabel: "Salary",
+    skills: [],
+    roleDescription: "",
+    keyResponsibilities: "",
+    additionalQualifications: "Programming knowledge\nProject experience",
+    eligibility: "B.E. / B.Tech",
+    batch: [],
+    educationCutoff: undefined,
+    backlogsAllowed: undefined,
+    deadline: undefined,
+    source: "Employer website",
+    officialApplicationUrl: null,
+    isOpen: false,
+    isIllustrative: false,
+    highlighted: false,
+    selectionProcess: [],
+    responsibilities: [],
+    isVerified: true,
+  };
+  const EmptyComponent = () => null;
+  const { default: JobDetailPage } = loadTsxComponent("app/jobs/[slug]/page.tsx", {
+    react: { ...React, cache: (callback) => callback },
+    "next/link": {
+      __esModule: true,
+      default: ({ href, children, ...props }) => React.createElement("a", { href, ...props }, children),
+    },
+    "next/navigation": { notFound: () => { throw new Error("not found"); } },
+    "@/lib/supabase/client": { fetchPublicJobBySlug: async () => currentJob },
+    "@/components/site-header": { SiteHeader: EmptyComponent },
+    "@/components/site-footer": { SiteFooter: EmptyComponent },
+    "@/components/job-social-card": { JobSocialCard: EmptyComponent },
+    "@/components/similar-jobs": { SimilarJobs: EmptyComponent, SimilarJobsLoading: EmptyComponent },
+    "@/components/share-job-button": { ShareJobButton: EmptyComponent },
+    "@/lib/helpers/date": { formatKolkataDate: () => "Not disclosed" },
+    "@/lib/job-posting-jsonld": { buildJobPostingJsonLd: () => null, serializeJobPostingJsonLd: () => "" },
+    "@/lib/supabase/public-role-family": { fetchPublicRoleFamilyContext: async () => null },
+  });
+
+  async function renderJob() {
+    const element = await JobDetailPage({ params: Promise.resolve({ slug: currentJob.slug }) });
+    return renderToStaticMarkup(element);
+  }
+
+  const populatedMarkup = await renderJob();
+  assert.match(populatedMarkup, /Additional Qualifications/);
+  assert.match(populatedMarkup, /Programming knowledge/);
+  assert.match(populatedMarkup, /Project experience/);
+
+  for (const value of [null, "", " \n\n  "]) {
+    currentJob = { ...currentJob, additionalQualifications: value };
+    const emptyMarkup = await renderJob();
+    assert.doesNotMatch(emptyMarkup, /Additional Qualifications/);
+  }
 });

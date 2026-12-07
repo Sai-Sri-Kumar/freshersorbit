@@ -36,6 +36,26 @@ export function AdminSidebar({ userEmail, unverifiedCount = 0 }: AdminSidebarPro
       active: pathname.startsWith("/admin/jobs") && !pathname.includes("/create"),
     },
     {
+      label: "Career Guides",
+      href: "/admin/career-guides",
+      icon: (
+        <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 014 16.5v-11zm0 0V18a3 3 0 013-3h13M8 7h8M8 10h8" />
+        </svg>
+      ),
+      active: pathname.startsWith("/admin/career-guides"),
+    },
+    {
+      label: "Role Families",
+      href: "/admin/role-families",
+      icon: (
+        <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h10M4 18h7m7-6v6m-3-3h6" />
+        </svg>
+      ),
+      active: pathname.startsWith("/admin/role-families"),
+    },
+    {
       label: "Create Job",
       href: "/admin/jobs/create",
       icon: (

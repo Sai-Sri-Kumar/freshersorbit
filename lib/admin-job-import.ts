@@ -5,6 +5,49 @@ export interface ParsedImportEntry {
   validation: ValidationResult;
 }
 
+export type RoleFamilyAssignmentOption = { id: string; name: string; slug?: string; is_active: boolean };
+
+export function validateRoleFamilyAssignment(
+  validation: ValidationResult,
+  families: RoleFamilyAssignmentOption[],
+  options: { familiesError?: string | null; allowInactiveId?: string | null } = {},
+): ValidationResult {
+  const familyId = validation.data.role_family_id ?? null;
+  if (!familyId) return validation;
+
+  let roleFamilyError: string | null = null;
+  if (options.familiesError) {
+    if (familyId !== options.allowInactiveId) {
+      roleFamilyError = "Role Family could not be verified because the registry is unavailable. Retry after it loads, or leave this job unassigned.";
+    }
+  } else {
+    const family = families.find((option) => option.id === familyId);
+    if (!family) {
+      roleFamilyError = "This Role Family does not exist. Choose an available family or leave this job unassigned.";
+    } else if (!family.is_active && familyId !== options.allowInactiveId) {
+      roleFamilyError = `Role Family “${family.name}” is inactive. Choose an active family or leave this job unassigned.`;
+    }
+  }
+
+  if (!roleFamilyError) return validation;
+  return {
+    ...validation,
+    isValid: false,
+    errors: { ...validation.errors, role_family_id: roleFamilyError },
+  };
+}
+
+export function validateRoleFamilyImportEntries(
+  entries: ParsedImportEntry[],
+  families: RoleFamilyAssignmentOption[],
+  familiesError?: string | null,
+): ParsedImportEntry[] {
+  return entries.map((entry) => ({
+    ...entry,
+    validation: validateRoleFamilyAssignment(entry.validation, families, { familiesError }),
+  }));
+}
+
 export type ParsedJobImport =
   | { ok: true; mode: "single" | "bulk"; entries: ParsedImportEntry[] }
   | { ok: false; error: string };

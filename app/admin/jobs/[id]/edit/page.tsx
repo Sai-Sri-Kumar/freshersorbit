@@ -10,6 +10,8 @@ import { createAppServerClient } from "@/lib/supabase/server";
 import { AdminSidebar } from "@/components/admin-sidebar";
 import { AdminJobForm } from "@/components/admin-job-form";
 import { JobRecord } from "@/lib/job-schema";
+import { fetchRoleFamiliesForAdmin } from "@/lib/supabase/role-families";
+import type { RoleFamily } from "@/lib/role-families";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +57,16 @@ export default async function AdminEditJobPage({ params }: EditJobPageProps) {
     notFound();
   }
 
+  let roleFamilies: RoleFamily[] = [];
+  let roleFamiliesError: string | null = null;
+  try {
+    // Include inactive entries as metadata so the form can preserve and label
+    // this job's existing inactive assignment while offering active choices.
+    roleFamilies = await fetchRoleFamiliesForAdmin();
+  } catch (error) {
+    roleFamiliesError = error instanceof Error ? error.message : "Unable to load Role Families.";
+  }
+
   // Count unverified jobs for sidebar badge
   const { count: unverifiedCount } = await supabase
     .from("jobs")
@@ -72,7 +84,12 @@ export default async function AdminEditJobPage({ params }: EditJobPageProps) {
       {/* Main Content Area */}
       <div className="lg:pl-64 flex flex-col min-h-screen">
         <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6">
-          <AdminJobForm mode="edit" initialJob={job as JobRecord} />
+          <AdminJobForm
+            mode="edit"
+            initialJob={job as JobRecord}
+            roleFamilies={roleFamilies}
+            roleFamiliesError={roleFamiliesError}
+          />
         </main>
       </div>
     </div>

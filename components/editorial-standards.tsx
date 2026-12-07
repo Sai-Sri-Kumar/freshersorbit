@@ -25,125 +25,76 @@ const STANDARDS = [
   },
 ] as const;
 
-function StandardIcon({ name }: { name: (typeof STANDARDS)[number]["icon"] }) {
-  if (name === "link") {
-    return (
-      <svg
-        className="h-4 w-4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
-        <path
-          d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
-  }
-  if (name === "check") {
-    return (
-      <svg
-        className="h-4 w-4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
-        <path
-          d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
-  }
-  return (
-    <svg
-      className="h-4 w-4"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-    >
-      <path
-        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 export function EditorialStandards() {
   return (
     <section
       id="editorial-standards"
-      className="px-4 py-6 sm:px-6 lg:px-8 lg:py-10"
+      className="bg-[#DCE6DA] px-4 py-10 sm:px-6 lg:px-8 lg:py-16"
       aria-labelledby="standards-heading"
       data-purpose="editorial-standards"
     >
-      <div className="mx-auto max-w-[1200px]">
-        {/* Section Header */}
-        <div className="mb-4 max-w-2xl lg:mb-6">
-          <span className="text-[10px] font-semibold tracking-wider text-charcoal-muted uppercase">
+      <div className="mx-auto max-w-[1375px]">
+        {/* Section header */}
+        <div className="mb-8 max-w-2xl lg:mb-10">
+          <p className="mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-terracotta">
             Integrity Standard
-          </span>
+          </p>
           <h2
             id="standards-heading"
-            className="mt-0.5 font-serif text-lg font-medium tracking-tight text-charcoal md:text-2xl lg:text-3xl"
+            className="font-serif text-2xl font-semibold tracking-tight text-forest lg:text-3xl"
           >
             Editorial Verification Standards
           </h2>
-          <p className="mt-1 text-xs text-charcoal-muted md:text-sm leading-relaxed">
+          <p className="mt-2 text-sm leading-relaxed text-charcoal/75">
             Public listings are filtered by publication and verification status, and by recorded application
             deadlines and listing expiries.
           </p>
         </div>
 
-        {/* 3-Column Grid on Desktop, Stack on Mobile */}
-        <div className="grid gap-3 sm:gap-4 md:grid-cols-3 lg:gap-6">
+        {/* 3-column card grid */}
+        <div className="grid gap-4 sm:gap-5 md:grid-cols-3 lg:gap-6">
           {STANDARDS.map((item) => (
             <div
               key={item.title}
-              className="flex flex-col justify-between rounded-xl border border-sand bg-white p-4 sm:p-5 shadow-subtle hover:border-forest/40 transition-colors"
+              className="flex flex-col justify-between rounded-xl border border-[#C7D5C5] bg-ivory p-5 sm:p-6 transition-colors hover:border-terracotta"
             >
-              <div className="space-y-2.5">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sage-light text-sage font-bold text-sm shadow-subtle">
+              <div className="space-y-3">
+                {/* Step number + icon */}
+                {/* Step number + Title */}
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F2EFE8] text-forest font-semibold text-base">
                     {item.step}
                   </div>
-                  <h3 className="text-xs sm:text-sm font-semibold text-charcoal leading-snug">
+
+                  <h3 className="text-sm font-semibold leading-snug text-forest sm:text-base">
                     {item.shortTitle}
                   </h3>
                 </div>
-                <p className="text-[11px] sm:text-xs text-charcoal-muted leading-relaxed">
+
+                {/* Body */}
+                <p className="text-xs leading-relaxed text-charcoal/80 sm:text-sm">
                   {item.body}
                 </p>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-sand/60 flex items-center gap-1.5 text-[11px] font-semibold text-forest uppercase tracking-wider">
-                <StandardIcon name={item.icon} />
-                <span>{item.pillarTag}</span>
+              {/* Pillar tag */}
+              <div className="mt-5 flex items-center gap-2 border-t border-[#E9E4D9] pt-4 text-[11px] font-semibold uppercase tracking-wider text-forest">
+                <span className="h-1.5 w-1.5 rounded-full bg-terracotta" aria-hidden="true" />
+                {item.pillarTag}
               </div>
             </div>
           ))}
         </div>
 
-        {/* Legal / Notice Callout */}
-        <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-lg border border-sand bg-sand-light/60 p-3 text-center sm:text-left text-xs text-charcoal-muted">
-          <p className="text-[11px]">
-            <strong className="font-semibold text-charcoal">Notice:</strong>{" "}
+        {/* Legal / Notice callout */}
+        <div className="mt-6 flex flex-col gap-2 rounded-xl border border-[#D8D0C2] bg-[#E9E4D9] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-charcoal/80">
+            <strong className="font-semibold text-forest">Notice:</strong>{" "}
             Independent editorial directory. Not affiliated with or endorsed by employers.
           </p>
           <a
             href="#editorial-standards"
-            className="text-[11px] font-semibold text-forest hover:underline inline-flex items-center justify-center gap-1 shrink-0"
+            className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-terracotta hover:text-[#8F4D32] transition-colors"
           >
             <span>Read Verification Methodology</span>
             <span aria-hidden="true">→</span>

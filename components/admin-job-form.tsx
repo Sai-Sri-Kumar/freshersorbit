@@ -23,15 +23,46 @@ import {
   parseJobImportJson,
   runBulkJobImport,
   runWithImportLock,
+  validateRoleFamilyAssignment,
+  validateRoleFamilyImportEntries,
 } from "@/lib/admin-job-import";
+import type { RoleFamily } from "@/lib/role-families";
 
 interface AdminJobFormProps {
   mode: "create" | "edit";
   initialJob?: JobRecord | null;
+  roleFamilies?: RoleFamily[];
+  roleFamiliesError?: string | null;
 }
 
-export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
+function formatJobSaveError(error: unknown): string {
+  if (typeof error === "object" && error !== null) {
+    const value = error as { code?: unknown; message?: unknown; constraint?: unknown };
+    const message = typeof value.message === "string" ? value.message : "";
+    const constraint = typeof value.constraint === "string" ? value.constraint : "";
+    if (value.code === "23514" && /role famil/i.test(message)) {
+      return "New Role Family assignments must use an active family. Select an active family or leave the job unassigned.";
+    }
+    if (value.code === "23503" && (/role_family_id/i.test(message) || /role_family_id/i.test(constraint))) {
+      return "The selected Role Family no longer exists. Select an available family or leave the job unassigned.";
+    }
+    if (message) return message;
+  }
+  return error instanceof Error ? error.message : "Failed to save job record.";
+}
+
+export function AdminJobForm({ mode, initialJob, roleFamilies = [], roleFamiliesError = null }: AdminJobFormProps) {
   const router = useRouter();
+  const currentRoleFamilyId = initialJob?.role_family_id ?? null;
+  const selectableRoleFamilies = roleFamilies.filter((family) =>
+    family.is_active || (mode === "edit" && family.id === currentRoleFamilyId),
+  );
+  const roleFamilyLabel = (roleFamilyId: string | null | undefined) => {
+    if (!roleFamilyId) return "Unassigned";
+    const family = roleFamilies.find((candidate) => candidate.id === roleFamilyId);
+    if (!family) return `Unavailable family (${roleFamilyId})`;
+    return `${family.name}${family.industry ? ` · ${family.industry}` : ""}${family.is_active ? "" : " · Inactive (existing assignment)"}`;
+  };
 
   // Tab mode for creation: "manual" vs "json"
   const [activeTab, setActiveTab] = useState<"manual" | "json">("manual");
@@ -43,6 +74,7 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
         title: initialJob.title || "",
         company_name: initialJob.company_name || "",
         slug: initialJob.slug || "",
+        role_family_id: initialJob.role_family_id ?? null,
         role_description: initialJob.role_description || "",
         key_responsibilities: initialJob.key_responsibilities || "",
         additional_qualifications: initialJob.additional_qualifications || "",
@@ -144,7 +176,7 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
         return;
       }
       if (result.mode === "bulk") {
-        setBatchValidation(result.entries);
+        setBatchValidation(validateRoleFamilyImportEntries(result.entries, roleFamilies, roleFamiliesError));
         return;
       }
 
@@ -154,7 +186,23 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
         setRoleDescription(typeof fields.role_description === "string" ? fields.role_description : "");
         setKeyResponsibilities(typeof fields.key_responsibilities === "string" ? fields.key_responsibilities : "");
       }
-      setJsonValidationResult(result.entries[0].validation);
+      const parsedRecord = parsed && typeof parsed === "object" && !Array.isArray(parsed)
+        ? parsed as Record<string, unknown>
+        : null;
+      const preserveExistingFamily = mode === "edit"
+        && parsedRecord !== null
+        && !Object.prototype.hasOwnProperty.call(parsedRecord, "role_family_id");
+      const baseValidation = result.entries[0].validation;
+      const validationForForm = preserveExistingFamily
+        ? {
+            ...baseValidation,
+            data: { ...baseValidation.data, role_family_id: initialJob?.role_family_id ?? null },
+          }
+        : baseValidation;
+      setJsonValidationResult(validateRoleFamilyAssignment(validationForForm, roleFamilies, {
+        familiesError: roleFamiliesError,
+        allowInactiveId: mode === "edit" ? initialJob?.role_family_id ?? null : null,
+      }));
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Invalid JSON syntax";
       setJsonParseError(message);
@@ -180,8 +228,13 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
 
   const handleApplyJsonToForm = () => {
     if (jsonValidationResult?.isValid) {
+      const importedRecord = JSON.parse(jsonText) as Record<string, unknown>;
+      const importedRoleFamily = Object.prototype.hasOwnProperty.call(importedRecord, "role_family_id");
       setFormData({
         ...jsonValidationResult.data,
+        role_family_id: importedRoleFamily
+          ? jsonValidationResult.data.role_family_id ?? null
+          : formData.role_family_id ?? null,
         date_posted: jsonValidationResult.data.date_posted
           || (mode === "edit" ? formData.date_posted : ""),
       });
@@ -207,10 +260,13 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
     setSuccessBanner(null);
 
     // Validate
-    const validation = validateJobData({
+    const validation = validateRoleFamilyAssignment(validateJobData({
       ...dataToSave,
       role_description: roleDescriptionToSave,
       key_responsibilities: keyResponsibilitiesToSave,
+    }), roleFamilies, {
+      familiesError: roleFamiliesError,
+      allowInactiveId: mode === "edit" ? initialJob?.role_family_id ?? null : null,
     });
     if (!validation.isValid) {
       if (!bulk) {
@@ -300,6 +356,7 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
         title: dataToSave.title.trim(),
         company_name: dataToSave.company_name.trim(),
         slug: finalSlug,
+        role_family_id: validation.data.role_family_id ?? null,
         additional_qualifications: dataToSave.additional_qualifications.trim().length > 0
           ? dataToSave.additional_qualifications
           : null,
@@ -378,7 +435,7 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
       return { status: "failed", error: "The job was not saved." };
     } catch (err: unknown) {
       console.error("Save error:", err);
-      const msg = err instanceof Error ? err.message : "Failed to save job record.";
+      const msg = formatJobSaveError(err);
       if (!bulk) setErrorBanner(msg);
       return { status: "failed", error: msg };
     } finally {
@@ -726,6 +783,9 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
                         Job {entry.index}: {entry.validation.data.title || "Untitled job"}
                         {entry.validation.isValid ? " — valid" : " — invalid"}
                       </p>
+                      <p className="mt-1 text-charcoal-muted">
+                        Role Family: {roleFamilyLabel(entry.validation.data.role_family_id)}
+                      </p>
                       {!entry.validation.isValid && (
                         <ul className="mt-1 list-disc space-y-0.5 pl-5 text-red-700">
                           {Object.entries(entry.validation.errors).map(([field, error]) => (
@@ -804,6 +864,10 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
                 <div>
                   <span className="text-charcoal-muted block">Location:</span>
                   <span className="text-charcoal">{jsonValidationResult.data.location || "Remote / Pan-India"}</span>
+                </div>
+                <div>
+                  <span className="text-charcoal-muted block">Role Family:</span>
+                  <span className="text-charcoal">{roleFamilyLabel(jsonValidationResult.data.role_family_id)}</span>
                 </div>
                 <div>
                   <span className="text-charcoal-muted block">Employment Type:</span>
@@ -926,6 +990,48 @@ export function AdminJobForm({ mode, initialJob }: AdminJobFormProps) {
                       className="w-full px-3 py-2 rounded bg-white border border-sand text-sm text-charcoal focus:outline-none focus:border-forest focus:ring-1 focus:ring-forest"
                     />
                   </div>
+                </div>
+
+                <div className="max-w-2xl">
+                  <label htmlFor="job-role-family" className="block text-xs font-semibold text-charcoal mb-1">
+                    Role Family (Optional)
+                  </label>
+                  <select
+                    id="job-role-family"
+                    value={formData.role_family_id ?? ""}
+                    onChange={(event) => {
+                      setFormData({ ...formData, role_family_id: event.target.value || null });
+                      setFieldErrors((previous) => ({ ...previous, role_family_id: "" }));
+                    }}
+                    className={`w-full px-3 py-2 rounded bg-white border text-sm text-charcoal focus:outline-none focus:border-forest focus:ring-1 focus:ring-forest ${
+                      fieldErrors.role_family_id ? "border-red-500" : "border-sand"
+                    }`}
+                  >
+                    <option value="">Unassigned</option>
+                    {formData.role_family_id &&
+                      !selectableRoleFamilies.some((family) => family.id === formData.role_family_id) && (
+                        <option value={formData.role_family_id}>
+                          Existing assignment ({formData.role_family_id})
+                        </option>
+                      )}
+                    {selectableRoleFamilies.map((family) => (
+                      <option key={family.id} value={family.id}>
+                        {family.name}{family.industry ? ` · ${family.industry}` : ""}{!family.is_active ? " · Inactive (existing assignment)" : ""}
+                      </option>
+                    ))}
+                  </select>
+                  {roleFamiliesError ? (
+                    <p className="mt-1 text-xs text-amber-800" role="status">
+                      Role Family options are unavailable. Existing assignments are preserved; new assignments cannot be verified until the registry loads.
+                    </p>
+                  ) : roleFamilies.length === 0 ? (
+                    <p className="mt-1 text-xs text-charcoal-muted">No Role Families are available. Leave this job unassigned if none applies.</p>
+                  ) : (
+                    <p className="mt-1 text-xs text-charcoal-muted">Only active families are available for new assignments.</p>
+                  )}
+                  {fieldErrors.role_family_id && (
+                    <p className="mt-1 text-xs text-red-600" role="alert">{fieldErrors.role_family_id}</p>
+                  )}
                 </div>
 
                 {/* Employment Type */}

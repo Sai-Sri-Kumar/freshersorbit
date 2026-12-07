@@ -3,10 +3,19 @@ import { createClient } from "@supabase/supabase-js";
 import { createBrowserClient } from "@supabase/ssr";
 import { PUBLIC_JOBS_PAGE_SIZE, type PublicListing } from "@/lib/public-listings";
 import { formatKolkataDateTime, todayKolkata } from "@/lib/helpers/date";
-import { ROLE_FAMILIES, roleFamilyTitleRegex, type RoleFamilyId } from "@/lib/role-matching";
+import { ROLE_FAMILIES, roleFamilyTitleRegex } from "@/lib/role-matching";
+import { isUuid } from "@/lib/role-families";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+export const NON_IT_ROLE_FAMILY_NAMES = [
+  "Digital Marketing",
+  "Human Resources",
+  "Finance & Accounting",
+  "Sales & Business Development",
+  "Operations & Supply Chain",
+] as const;
 
 /**
  * Browser client for authenticated sessions (login/logout) using SSR cookies.
@@ -28,6 +37,8 @@ export const supabase = supabaseUrl && supabaseAnonKey
 
 export type SupabaseJobRow = {
     id: string;
+    role_family_id?: string | null;
+    career_guide_id?: string | null;
     slug: string;
     title: string;
     company_name: string;
@@ -59,7 +70,7 @@ export type JobDiscoveryFilters = {
   employmentTypeFilter: "all" | PublicListing["employmentType"];
   activeFilter: string;
   sortBy: string;
-  roleFamilyId?: RoleFamilyId | null;
+  roleFamilyId?: string | null;
   recommendationSourceSlug?: string;
 };
 
@@ -93,6 +104,7 @@ function getCity(location: string | null): PublicListing["city"] {
 export function mapJob(row: SupabaseJobRow): PublicListing {
   return {
     id: row.id,
+    roleFamilyId: row.role_family_id ?? null,
     slug: row.slug,
     company: row.company_name,
     initial: row.company_name.charAt(0).toUpperCase(),
@@ -165,6 +177,7 @@ export const PUBLIC_LISTING_COLUMNS = `
 
 export const SIMILAR_CANDIDATE_COLUMNS = `
   id,
+  role_family_id,
   slug,
   title,
   company_name,
@@ -189,6 +202,7 @@ type PublicEligibilityContext = { today: string; now: string };
 export function createPublicJobsQuery(
   columns: string = PUBLIC_LISTING_COLUMNS,
   eligibility: PublicEligibilityContext = { today: todayKolkata(), now: new Date().toISOString() },
+  includeExactCount = true,
 ) {
   if (!supabase) {
     throw new Error("Supabase public environment variables are not configured.");
@@ -196,7 +210,7 @@ export function createPublicJobsQuery(
 
   return supabase
     .from("jobs")
-    .select(columns, { count: "exact" })
+    .select(columns, includeExactCount ? { count: "exact" } : undefined)
     .eq("publication_status", "published")
     .eq("verification_status", "verified")
     .or(`deadline.is.null,deadline.gte.${eligibility.today}`)
@@ -261,6 +275,8 @@ export function applyDiscoveryFilters(
 
   if (filters.activeFilter === "IT & Software") {
     query = query.neq("employment_type", "internship");
+  } else if (filters.activeFilter === "Non IT") {
+    query = query.in("role_families.name", [...NON_IT_ROLE_FAMILY_NAMES]);
   } else if (filters.activeFilter === "Graduate Internships") {
     query = query.eq("employment_type", "internship");
   } else if (filters.activeFilter === "Remote Entry") {
@@ -292,7 +308,9 @@ export function applySort(query: PublicJobsQuery, sortBy: string) {
     .order("id", { ascending: true });
 }
 
-function applyRoleFamilyFilter(query: PublicJobsQuery, roleFamilyId: RoleFamilyId): PublicJobsQuery {
+function applyRoleFamilyFilter(query: PublicJobsQuery, roleFamilyId: string): PublicJobsQuery {
+  if (isUuid(roleFamilyId)) return query.eq("role_family_id", roleFamilyId);
+
   const roleIndex = ROLE_FAMILIES.findIndex((family) => family.id === roleFamilyId);
   const selectedFamily = ROLE_FAMILIES[roleIndex];
   if (!selectedFamily) return query;
@@ -327,8 +345,11 @@ export async function fetchPublicJobsPage(
   }
 
   const from = Math.max(0, Math.floor(offset));
+  const columns = filters.activeFilter === "Non IT"
+    ? `${PUBLIC_LISTING_COLUMNS}, role_families!inner(name)`
+    : PUBLIC_LISTING_COLUMNS;
   const { data, count, error } = await applySort(
-    applyDiscoveryFilters(createPublicJobsQuery(), filters),
+    applyDiscoveryFilters(createPublicJobsQuery(columns), filters),
     filters.sortBy,
   ).range(from, from + PUBLIC_JOBS_PAGE_SIZE - 1);
 
@@ -340,6 +361,28 @@ export async function fetchPublicJobsPage(
     jobs: ((data ?? []) as unknown as SupabaseJobRow[]).map(mapJob),
     count: count ?? 0,
   };
+}
+
+/** Fetch publicly eligible jobs assigned to the exact Career Guide Role Family. */
+export async function fetchPublicJobsForRoleFamily(
+  roleFamilyId: string,
+  limit = 6,
+): Promise<PublicListing[]> {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(roleFamilyId)) {
+    return [];
+  }
+
+  const columns = `${PUBLIC_LISTING_COLUMNS}, role_family_id`;
+  const from = createPublicJobsQuery(columns, undefined, false)
+    .eq("role_family_id", roleFamilyId);
+  const safeLimit = Math.max(1, Math.min(12, Math.floor(limit)));
+  const { data, error } = await applySort(from, "newest").range(0, safeLimit - 1);
+
+  if (error) throw new Error(`Unable to load jobs for Career Guide Role Family: ${error.message}`);
+  if (!Array.isArray(data)) {
+    throw new Error("Unable to load jobs for Career Guide Role Family: Supabase returned no list data.");
+  }
+  return (data as unknown as SupabaseJobRow[]).map(mapJob);
 }
 
 export type PublicJobSitemapEntry = {
@@ -397,6 +440,7 @@ export async function fetchPublicJobBySlug(slug: string): Promise<PublicListing 
     .from("jobs")
     .select(`
       id,
+      role_family_id,
       slug,
       title,
       company_name,

@@ -2,14 +2,17 @@ import Link from "next/link";
 import type { PublicListing } from "@/lib/public-listings";
 import { formatKolkataDate } from "@/lib/helpers/date";
 
-export function JobCard({ listing }: { listing: PublicListing }) {
+export function JobCard({ listing, wrapContent = false }: { listing: PublicListing; wrapContent?: boolean }) {
   const jobUrl = `/jobs/${listing.slug}`;
 
   return (
-    <article
-      className="flex flex-col justify-between rounded-xl border border-sand bg-white p-4 sm:p-5 shadow-card transition-all hover:border-charcoal hover:shadow-paper"
+    <Link
+      href={jobUrl}
+      className="group block h-full cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2"
+      aria-label={`View details for ${listing.title} at ${listing.company}`}
       data-purpose="job-card"
     >
+      <article className="flex h-full flex-col justify-between rounded-xl border border-sand bg-white p-4 shadow-card transition-all group-hover:border-forest/40 group-hover:shadow-paper sm:p-5">
       <div className="space-y-3">
         {/* Card Header: Monogram, Company, Location, and Status Badge */}
         <div className="flex items-start justify-between gap-2">
@@ -75,14 +78,11 @@ export function JobCard({ listing }: { listing: PublicListing }) {
           )}
         </div>
 
-        {/* Role Title with Link */}
-        <h4 className="text-sm font-semibold text-charcoal leading-snug line-clamp-2 min-h-[2.5rem]">
-          <Link
-            href={jobUrl}
-            className="hover:text-forest transition-colors"
-          >
+        {/* Role Title */}
+        <h4 className={`text-sm font-semibold text-charcoal leading-snug ${wrapContent ? "break-words" : "line-clamp-2 min-h-[2.5rem]"}`}>
+          <span className="transition-colors group-hover:text-forest">
             {listing.title}
-          </Link>
+          </span>
         </h4>
 
         {/* 2-Column Key-Value Metadata Grid */}
@@ -91,7 +91,7 @@ export function JobCard({ listing }: { listing: PublicListing }) {
             <dt className="mb-0.5 block text-[10px] font-semibold tracking-wider text-charcoal-muted uppercase">
               Eligibility
             </dt>
-            <dd className="text-[11px] font-semibold text-charcoal truncate">
+            <dd className={`text-[11px] font-semibold text-charcoal ${wrapContent ? "break-words whitespace-normal" : "truncate"}`}>
               {listing.eligibility}
             </dd>
           </div>
@@ -99,7 +99,7 @@ export function JobCard({ listing }: { listing: PublicListing }) {
             <dt className="mb-0.5 block text-[10px] font-semibold tracking-wider text-charcoal-muted uppercase">
               {listing.compensationLabel}
             </dt>
-            <dd className="text-[11px] font-bold text-forest tabular-nums truncate">
+            <dd className={`text-[11px] font-bold text-forest tabular-nums ${wrapContent ? "break-words whitespace-normal" : "truncate"}`}>
               {listing.compensationValue}
             </dd>
           </div>
@@ -107,7 +107,7 @@ export function JobCard({ listing }: { listing: PublicListing }) {
             <dt className="mb-0.5 block text-[10px] font-semibold tracking-wider text-charcoal-muted uppercase">
               Deadline
             </dt>
-            <dd className="text-[11px] font-semibold text-charcoal truncate">
+            <dd className={`text-[11px] font-semibold text-charcoal ${wrapContent ? "break-words whitespace-normal" : "truncate"}`}>
               {listing.deadline ? formatKolkataDate(listing.deadline) : "Not disclosed"}
             </dd>
           </div>
@@ -115,7 +115,7 @@ export function JobCard({ listing }: { listing: PublicListing }) {
             <dt className="mb-0.5 block text-[10px] font-semibold tracking-wider text-charcoal-muted uppercase">
               Employment Type
             </dt>
-            <dd className="text-[11px] font-semibold text-charcoal truncate">
+            <dd className={`text-[11px] font-semibold text-charcoal ${wrapContent ? "break-words whitespace-normal" : "truncate"}`}>
               {listing.employmentType}
             </dd>
           </div>
@@ -123,7 +123,7 @@ export function JobCard({ listing }: { listing: PublicListing }) {
             <dt className="mb-0.5 block text-[10px] font-semibold tracking-wider text-charcoal-muted uppercase">
               Source
             </dt>
-            <dd className="text-[11px] text-charcoal-muted truncate">
+            <dd className={`text-[11px] text-charcoal-muted ${wrapContent ? "break-words whitespace-normal" : "truncate"}`}>
               {listing.source || "Not disclosed"}
             </dd>
           </div>
@@ -142,29 +142,16 @@ export function JobCard({ listing }: { listing: PublicListing }) {
         </div>
       </div>
 
-      {/* Card Action Link to Detail Page */}
-      <div className="mt-3.5 pt-3.5 border-t border-sand/60">
-        <Link
-          href={jobUrl}
-          className="flex h-11 w-full items-center justify-center gap-1.5 rounded-md bg-forest px-4 text-xs font-medium text-white shadow-subtle hover:bg-forest-light active:bg-forest-dark transition-colors"
-        >
-          <span>View Details &amp; Apply</span>
-          <svg
-            className="h-3.5 w-3.5 text-sage-soft"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path
-              d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
+      {/* Styled action prompt; the entire card is the navigation link. */}
+      <div className="mt-3.5 flex gap-2 border-t border-sand/60 pt-3.5">
+        <span className="flex h-10 flex-1 items-center justify-center gap-1 rounded-md bg-forest-light px-3 text-xs font-medium text-white shadow-subtle transition-colors group-hover:bg-forest">
+          View Details &amp; Apply
+          <svg className="h-3.5 w-3.5 text-sage-soft" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-        </Link>
+        </span>
       </div>
-    </article>
+      </article>
+    </Link>
   );
 }

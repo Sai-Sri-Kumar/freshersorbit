@@ -11,7 +11,7 @@ import {
 import { JobCard } from "@/components/job-card";
 import { CustomSelect } from "@/components/ui/custom-select";
 import type { JobDiscoveryFilters, PublicJobsPage } from "@/lib/supabase/client";
-import { getRoleFamily, type RoleFamilyId } from "@/lib/role-matching";
+import { getRoleFamily, parseRoleFamilyFilter } from "@/lib/role-matching";
 
 const LOCATION_FILTERS = ["bengaluru", "hyderabad", "chennai", "pune", "vijayawada", "remote"] as const;
 
@@ -36,7 +36,7 @@ type JobDiscoveryContextType = {
   setActiveFilter: (filter: string) => void;
   sortBy: string;
   setSortBy: (sort: string) => void;
-  roleFamilyId: RoleFamilyId | null;
+  roleFamilyId: string | null;
   recommendationSourceSlug?: string;
   resetFilters: () => void;
   isFiltered: boolean;
@@ -75,7 +75,7 @@ export function JobDiscoveryProvider({
   initialLoadError = false,
 }: {
   children: React.ReactNode;
-  roleFamilyId?: RoleFamilyId | null;
+  roleFamilyId?: string | null;
   recommendationSourceSlug?: string;
   initialSearchQuery?: string;
   initialLocationFilter?: string;
@@ -108,7 +108,7 @@ export function JobDiscoveryProvider({
   const [locationFilter, setLocationFilter] = useState(initialLocationFilter);
   const [employmentTypeFilter, setEmploymentTypeFilter] = useState<"all" | PublicListing["employmentType"]>(initialEmploymentTypeFilter);
   const [activeFilter, setActiveFilter] = useState(initialActiveFilter);
-  const [selectedRoleFamilyId, setSelectedRoleFamilyId] = useState<RoleFamilyId | null>(roleFamilyId);
+  const [selectedRoleFamilyId, setSelectedRoleFamilyId] = useState<string | null>(roleFamilyId);
   const [sortBy, setSortBy] = useState(initialSortBy);
   const lastUrlParamsRef = useRef(searchParams.toString());
   const pendingUrlStateRef = useRef("");
@@ -138,7 +138,7 @@ export function JobDiscoveryProvider({
     if (previousRemote !== currentRemote || previousCategory !== currentCategory) {
       setActiveFilter(currentRemote
         ? "Remote Entry"
-        : currentCategory === "it-software" ? "IT & Software" : "All Roles");
+        : currentCategory === "non-it" ? "Non IT" : currentCategory === "it-software" ? "IT & Software" : "All Roles");
     }
 
     const previousLocation = previous.get("location") ?? "";
@@ -147,7 +147,7 @@ export function JobDiscoveryProvider({
 
     const previousRole = previous.get("role") ?? "";
     const currentRole = current.get("role") ?? "";
-    if (previousRole !== currentRole) setSelectedRoleFamilyId(getRoleFamily(currentRole)?.id ?? null);
+    if (previousRole !== currentRole) setSelectedRoleFamilyId(parseRoleFamilyFilter(currentRole));
 
     if (previousQuery !== currentQuery || previousEmployment !== currentEmployment || previousRemote !== currentRemote
       || previousCategory !== currentCategory
@@ -166,13 +166,14 @@ export function JobDiscoveryProvider({
       const urlQuery = (params.get("q") ?? "").trim();
       const urlEmployment = parseEmploymentTypeUrl(params.get("employment_type"));
       const urlRemote = params.get("remote") === "true";
-      const urlCategory = params.get("category") === "it-software" && !urlRemote;
+      const urlCategory = params.get("category");
       const urlLocation = normalizeLocationFilter(params.get("location"));
-      const urlRole = getRoleFamily(params.get("role"))?.id ?? null;
+      const urlRole = parseRoleFamilyFilter(params.get("role"));
       const stateMatchesUrl = urlQuery === searchQuery.trim()
         && urlEmployment === employmentTypeFilter
         && urlRemote === (activeFilter === "Remote Entry")
-        && urlCategory === (activeFilter === "IT & Software")
+        && (urlCategory === "it-software") === (activeFilter === "IT & Software")
+        && (urlCategory === "non-it") === (activeFilter === "Non IT")
         && urlLocation === locationFilter
         && urlRole === selectedRoleFamilyId;
       if (!stateMatchesUrl) return;
@@ -188,6 +189,7 @@ export function JobDiscoveryProvider({
     else params.delete("remote");
 
     if (activeFilter === "IT & Software") params.set("category", "it-software");
+    else if (activeFilter === "Non IT") params.set("category", "non-it");
     else params.delete("category");
 
     if (locationFilter !== "all") params.set("location", locationFilter);
@@ -383,37 +385,36 @@ export function JobFeed({ heading = "Recently Reviewed Opportunities" }: { headi
   return (
     <div>
       {/* Section Header & Sort Controls */}
-      <div className="mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3 lg:mb-6">
-        <div>
-          <p className="mb-0.5 flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-sage uppercase">
-            <svg
-              className="h-3.5 w-3.5 shrink-0"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span>Verified Postings • Pan-India Recruitment</span>
-          </p>
-          <div className="flex items-baseline gap-2.5">
-            <h2
-              id="jobs-heading"
-              className="font-serif text-lg font-medium tracking-tight text-charcoal md:text-2xl lg:text-3xl"
-            >
-              {heading}
-            </h2>
-            <span className="text-xs font-medium text-charcoal-muted" aria-live="polite">
-              ({filteredListings.length} of {totalCount})
-            </span>
-          </div>
+      <div className="mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b-2 border-forest pb-4 lg:mb-6">        <div>
+        <p className="mb-0.5 flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-sage uppercase">
+          <svg
+            className="h-3.5 w-3.5 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span>Verified Postings • Pan-India Recruitment</span>
+        </p>
+        <div className="flex items-baseline gap-2.5">
+          <h2
+            id="jobs-heading"
+            className="font-serif text-lg font-medium tracking-tight text-charcoal md:text-2xl lg:text-3xl"
+          >
+            {heading}
+          </h2>
+          <span className="text-xs font-medium text-charcoal-muted" aria-live="polite">
+            ({filteredListings.length} of {totalCount})
+          </span>
         </div>
+      </div>
 
         {/* Controls: Desktop Sort Dropdown + Refine / Reset Controls */}
         <div className="flex flex-wrap items-center gap-2">
@@ -439,7 +440,7 @@ export function JobFeed({ heading = "Recently Reviewed Opportunities" }: { headi
           ) : null}
 
           {/* Desktop Sort Selector */}
-          <div className="flex min-h-11 min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-sand bg-white px-2 py-1.5 text-xs text-charcoal shadow-subtle sm:flex-none sm:px-3">
+          <div className="flex min-h-10 w-[52%] max-w-[11rem] min-w-0 flex-none items-center gap-1.5 rounded-lg border border-sand bg-white px-2 py-0.5 text-xs text-charcoal shadow-subtle sm:min-h-11 sm:w-auto sm:max-w-none sm:px-3 sm:py-1.5">
             <svg
               className="hidden h-3.5 w-3.5 shrink-0 text-charcoal-muted sm:block"
               fill="none"
@@ -462,7 +463,7 @@ export function JobFeed({ heading = "Recently Reviewed Opportunities" }: { headi
               ]}
               className="min-w-0 flex-1 sm:flex-none"
               labelClassName="sr-only sm:not-sr-only sm:text-charcoal-muted sm:font-medium"
-              buttonClassName="h-11 w-full min-w-0 shrink border-0 bg-transparent px-0 py-0 text-xs font-medium shadow-none hover:border-transparent hover:bg-transparent focus-visible:ring-offset-0 sm:h-auto sm:w-auto sm:shrink-0"
+              buttonClassName="!h-9 w-full min-w-0 shrink border-0 bg-transparent px-0 py-0 text-xs font-medium shadow-none hover:border-transparent hover:bg-transparent focus-visible:ring-offset-0 sm:!h-11 sm:w-auto sm:shrink-0"
             />
           </div>
 
@@ -508,7 +509,7 @@ export function JobFeed({ heading = "Recently Reviewed Opportunities" }: { headi
           ) : null}
           {pathname === "/" && roleFamilyId ? (
             <span className="inline-flex items-center gap-1 rounded bg-sand-light border border-sand px-2 py-0.5 text-[11px] text-charcoal">
-              Role family: {getRoleFamily(roleFamilyId)?.heading.replace(/ Jobs$/, "")}
+              Role family: {getRoleFamily(roleFamilyId)?.heading.replace(/ Jobs$/, "") ?? "Selected"}
             </span>
           ) : null}
           {employmentTypeFilter !== "all" ? (
@@ -586,6 +587,7 @@ export function JobFeed({ heading = "Recently Reviewed Opportunities" }: { headi
           </button>
         </div>
       )}
+
 
       {!isLoading && !hasLoadError && filteredListings.length > 0 ? (
         <div className="mt-6 flex flex-col items-center gap-3 text-center">

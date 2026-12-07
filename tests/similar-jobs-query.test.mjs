@@ -18,7 +18,9 @@ function loadTypeScriptModule(relativePath, dependencies = {}) {
   return loadedModule.exports;
 }
 
-const roleMatching = loadTypeScriptModule("lib/role-matching.ts");
+const roleMatching = loadTypeScriptModule("lib/role-matching.ts", {
+  "@/lib/role-families": { isUuid: (value) => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value) },
+});
 const similarity = loadTypeScriptModule("lib/job-similarity.ts", {
   "@/lib/role-matching": roleMatching,
 });
@@ -26,6 +28,7 @@ const similarity = loadTypeScriptModule("lib/job-similarity.ts", {
 function job(id, overrides = {}) {
   return {
     id,
+    role_family_id: null,
     slug: id,
     title: "Frontend Developer",
     company_name: `Company ${id}`,
@@ -73,7 +76,11 @@ function createClient(rows, options = {}) {
         range: async (from, to) => {
           calls.push({ ...query, filters: [...query.filters], action: "range", from, to });
           if (options.rangeError) return { data: null, count: null, error: options.rangeError };
-          return { data: rows.slice(from, to + 1), count: rows.length, error: null };
+          const familyFilter = query.filters.find(([method, column]) => method === "eq" && column === "role_family_id");
+          const eligibleRows = familyFilter
+            ? rows.filter((row) => row.role_family_id === familyFilter[2])
+            : rows;
+          return { data: eligibleRows.slice(from, to + 1), count: eligibleRows.length, error: null };
         },
       };
       return query;
@@ -97,6 +104,7 @@ async function loadPublicClient(mockClient) {
         todayKolkata: () => "2026-11-18",
       },
       "@/lib/role-matching": roleMatching,
+      "@/lib/role-families": { isUuid: (value) => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value) },
     });
   } finally {
     if (priorUrl === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -144,6 +152,160 @@ test("similar recommendations scan complete eligible candidates in bounded pages
   const candidateSelection = ranges[0].selection.toLowerCase();
   assert.doesNotMatch(candidateSelection, /role_description|key_responsibilities|additional_qualifications/);
   assert.match(candidateSelection, /skills/);
+  assert.match(candidateSelection, /role_family_id/);
+  assert.match(calls.find((call) => call.action === "maybeSingle").selection, /role_family_id/);
+});
+
+test("an assigned source is restricted to exact UUID candidates before counts and batch ranges", async () => {
+  const familyId = "9ddd2874-6414-4def-9c6b-e51f9e73cc05";
+  const otherFamilyId = "11111111-2222-4333-8444-555555555555";
+  const rows = [
+    job("same-family", { title: "Software Tester", role_family_id: familyId, skills: ["Playwright"] }),
+    job("same-family", { title: "Duplicate family row", role_family_id: familyId, skills: ["Playwright"] }),
+    job("source", { title: "QA Engineer", role_family_id: familyId, skills: ["Playwright"] }),
+    job("other-family", { title: "QA Engineer", role_family_id: otherFamilyId, skills: ["Playwright"] }),
+    job("unassigned", { title: "QA Engineer", role_family_id: null, skills: ["Playwright"] }),
+  ];
+  const source = {
+    id: "source",
+    slug: "source-role",
+    title: "QA Engineer",
+    skills: ["Playwright"],
+    role_family_id: familyId,
+  };
+  const { client, calls } = createClient(rows, { source });
+  const similarService = await loadSimilarityService(client);
+  const page = await similarService.fetchSimilarJobsForSourceSlugPage("source-role", {
+    searchQuery: "",
+    locationFilter: "all",
+    employmentTypeFilter: "all",
+    activeFilter: "All Roles",
+    sortBy: "relevance",
+  }, 0, 12);
+
+  assert.deepEqual(page.jobs.map(({ id }) => id), ["same-family"]);
+  assert.equal(page.count, 1);
+  const query = calls.find((call) => call.action === "range");
+  assert.ok(query.filters.some(([method, column, value]) => method === "eq" && column === "role_family_id" && value === familyId));
+  assert.match(query.selection, /role_family_id/);
+  assert.ok(query.filters.some(([method, column, value]) => method === "eq" && column === "publication_status" && value === "published"));
+  assert.ok(query.filters.some(([method, column, value]) => method === "eq" && column === "verification_status" && value === "verified"));
+  assert.ok(query.filters.some(([method, value]) => method === "or" && value.startsWith("deadline.is.null,")));
+  assert.ok(query.filters.some(([method, value]) => method === "or" && value.startsWith("expires_at.is.null,")));
+});
+
+test("an assigned family match supplies the canonical role score even when titles classify differently", async () => {
+  const familyId = "9ddd2874-6414-4def-9c6b-e51f9e73cc05";
+  const rows = [job("same-family", {
+    title: "Manual Tester",
+    role_family_id: familyId,
+    skills: ["Playwright"],
+  })];
+  const { client } = createClient(rows, {
+    source: {
+      id: "source",
+      slug: "qa-source",
+      title: "QA Engineer",
+      skills: ["Playwright"],
+      role_family_id: familyId,
+    },
+  });
+  const similarService = await loadSimilarityService(client);
+  const page = await similarService.fetchSimilarJobsForSourceSlugPage("qa-source", {
+    searchQuery: "", locationFilter: "all", employmentTypeFilter: "all", activeFilter: "All Roles", sortBy: "relevance",
+  }, 0, 12);
+
+  assert.deepEqual(page.jobs.map(({ id }) => id), ["same-family"]);
+});
+
+test("a family with no candidates has no title-based fallback, while an unassigned source keeps legacy matching", async () => {
+  const familyId = "9ddd2874-6414-4def-9c6b-e51f9e73cc05";
+  const otherFamilyId = "11111111-2222-4333-8444-555555555555";
+  const rows = [job("other-family", { title: "Frontend Developer", role_family_id: otherFamilyId, skills: ["React"] })];
+  const assigned = createClient(rows, {
+    source: { id: "assigned", slug: "frontend-source", title: "Frontend Developer", skills: ["React"], role_family_id: familyId },
+  });
+  const assignedService = await loadSimilarityService(assigned.client);
+  const filters = { searchQuery: "", locationFilter: "all", employmentTypeFilter: "all", activeFilter: "All Roles", sortBy: "relevance" };
+  assert.deepEqual(await assignedService.fetchSimilarJobsForSourceSlugPage("frontend-source", filters, 0, 12), { jobs: [], count: 0 });
+
+  const legacy = createClient(rows, {
+    source: { id: "legacy", slug: "legacy-source", title: "Frontend Developer", skills: ["React"], role_family_id: null },
+  });
+  const legacyService = await loadSimilarityService(legacy.client);
+  const legacyPage = await legacyService.fetchSimilarJobsForSourceSlugPage("legacy-source", filters, 0, 12);
+  assert.deepEqual(legacyPage.jobs.map(({ id }) => id), ["other-family"]);
+  assert.equal(legacy.calls.some((call) => call.action === "range" && call.filters.some(([, column]) => column === "role_family_id")), false);
+});
+
+test("inactive family assignments remain eligible and exact matching composes with discovery filters", async () => {
+  const familyId = "9ddd2874-6414-4def-9c6b-e51f9e73cc05";
+  const rows = [job("remote-internship", {
+    title: "React Frontend Engineer",
+    role_family_id: familyId,
+    location: "Remote",
+    employment_type: "internship",
+    skills: ["React"],
+  })];
+  const source = { id: "source", slug: "qa-source", title: "React Frontend Developer", skills: ["React"], role_family_id: familyId };
+  const { client, calls } = createClient(rows, { source });
+  const similarService = await loadSimilarityService(client);
+  const page = await similarService.fetchSimilarJobsForSourceSlugPage("qa-source", {
+    searchQuery: "React",
+    locationFilter: "remote",
+    employmentTypeFilter: "Internship",
+    activeFilter: "Remote Entry",
+    sortBy: "relevance",
+    roleFamilyId: "frontend",
+  }, 0, 12);
+
+  assert.deepEqual(page.jobs.map(({ id }) => id), ["remote-internship"]);
+  const query = calls.find((call) => call.action === "range");
+  assert.ok(query.filters.some(([method, column, value]) => method === "eq" && column === "role_family_id" && value === familyId));
+  assert.ok(query.filters.some(([method, column, value]) => method === "eq" && column === "employment_type" && value === "internship"));
+  assert.ok(query.filters.some(([method, column, value]) => method === "ilike" && column === "location" && value === "%remote%"));
+  assert.ok(query.filters.some(([method, value]) => method === "or" && value.includes("title.ilike") && value.includes("skills.cs")));
+  assert.ok(query.filters.some(([method, value]) => method === "or" && value.includes("title.imatch")));
+  assert.equal(calls.some((call) => call.table === "role_families"), false);
+
+  const categoryClient = createClient(rows, { source });
+  const categoryService = await loadSimilarityService(categoryClient.client);
+  const categoryPage = await categoryService.fetchSimilarJobsForSourceSlugPage("qa-source", {
+    searchQuery: "", locationFilter: "all", employmentTypeFilter: "all", activeFilter: "Graduate Internships", sortBy: "relevance",
+  }, 0, 12);
+  assert.deepEqual(categoryPage.jobs.map(({ id }) => id), ["remote-internship"]);
+  const categoryQuery = categoryClient.calls.find((call) => call.action === "range");
+  assert.ok(categoryQuery.filters.some(([method, column, value]) => method === "eq" && column === "role_family_id" && value === familyId));
+  assert.ok(categoryQuery.filters.some(([method, column, value]) => method === "eq" && column === "employment_type" && value === "internship"));
+});
+
+test("each candidate batch uses exact family filtering before range and reports scoped counts", async () => {
+  const familyId = "9ddd2874-6414-4def-9c6b-e51f9e73cc05";
+  const otherFamilyId = "11111111-2222-4333-8444-555555555555";
+  const rows = [
+    ...Array.from({ length: 205 }, (_, index) => job(`same-${index}`, {
+      role_family_id: familyId,
+      title: "Manual Tester",
+      skills: ["Playwright"],
+    })),
+    ...Array.from({ length: 12 }, (_, index) => job(`other-${index}`, {
+      role_family_id: otherFamilyId,
+      title: "QA Engineer",
+      skills: ["Playwright"],
+    })),
+  ];
+  const { client, calls } = createClient(rows, {
+    source: { id: "source", slug: "qa-source", title: "QA Engineer", skills: ["Playwright"], role_family_id: familyId },
+  });
+  const similarService = await loadSimilarityService(client);
+  const page = await similarService.fetchSimilarJobsForSourceSlugPage("qa-source", {
+    searchQuery: "", locationFilter: "all", employmentTypeFilter: "all", activeFilter: "All Roles", sortBy: "relevance",
+  }, 0, 12);
+  const ranges = calls.filter((call) => call.action === "range");
+
+  assert.equal(page.count, 205);
+  assert.deepEqual(ranges.map(({ from, to }) => [from, to]), [[0, 199], [200, 399]]);
+  assert.ok(ranges.every((query) => query.filters.some(([method, column, value]) => method === "eq" && column === "role_family_id" && value === familyId)));
 });
 
 test("search, location and employment filters are applied to the candidate set before pagination", async () => {
@@ -221,9 +383,12 @@ test("detail preview and Show More use the source slug and shared ranking path",
   const componentSource = readFileSync(resolve(process.cwd(), "components/similar-jobs.tsx"), "utf8");
   const routeSource = readFileSync(resolve(process.cwd(), "app/jobs/similar/page.tsx"), "utf8");
   assert.match(componentSource, /fetchSimilarJobsForSourcePage/);
+  assert.match(componentSource, /roleFamilyId: job\.roleFamilyId \?\? null/);
   assert.match(componentSource, /\?job=\$\{encodeURIComponent\(job\.slug\)\}/);
   assert.match(routeSource, /recommendationSourceSlug=\{source\?\.slug\}/);
   assert.match(routeSource, /fetchSimilarJobsForSourcePage\(source, 0, 12/);
+  assert.match(routeSource, /fetchPublicJobsPage\(initialFilters, 0\)/);
+  assert.match(routeSource, /getRoleFamily\(firstParam\(params\.role\)\)/);
   assert.match(routeSource, /robots: \{ index: false, follow: false \}/);
 });
 

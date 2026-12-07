@@ -37,6 +37,11 @@ const validJob = (overrides = {}) => ({
   ...overrides,
 });
 
+const roleFamilyId = "9ddd2874-6414-4def-9c6b-e51f9e73cc05";
+const activeRoleFamilies = [
+  { id: roleFamilyId, name: "Software Testing", slug: "software-testing", is_active: true },
+];
+
 test("single object import remains supported and uses the existing schema", () => {
   const parsed = importer.parseJobImportJson(JSON.stringify(validJob()));
   assert.equal(parsed.ok, true);
@@ -65,6 +70,154 @@ test("additional qualifications are preserved for create validation and optional
   const parsed = importer.parseJobImportJson(JSON.stringify(validJob()));
   assert.equal(parsed.entries[0].validation.isValid, true);
   assert.equal(parsed.entries[0].validation.data.additional_qualifications, "");
+});
+
+test("job schema normalizes omitted and null role-family IDs and accepts a UUID", () => {
+  const omitted = jobSchema.validateJobData(validJob());
+  const explicitNull = jobSchema.validateJobData(validJob({ role_family_id: null }));
+  const assigned = jobSchema.validateJobData(validJob({ role_family_id: roleFamilyId }));
+
+  assert.equal(omitted.isValid, true);
+  assert.equal(omitted.data.role_family_id, null);
+  assert.equal(explicitNull.isValid, true);
+  assert.equal(explicitNull.data.role_family_id, null);
+  assert.equal(assigned.isValid, true);
+  assert.equal(assigned.data.role_family_id, roleFamilyId);
+});
+
+test("job schema rejects malformed role-family UUIDs with a field-specific error", () => {
+  const validation = jobSchema.validateJobData(validJob({ role_family_id: "software-testing" }));
+  assert.equal(validation.isValid, false);
+  assert.match(validation.errors.role_family_id, /valid UUID/);
+});
+
+test("bulk malformed UUID errors retain their record index and block the import", async () => {
+  const parsed = importer.parseJobImportJson(JSON.stringify([
+    validJob(),
+    validJob({ title: "Malformed Family", role_family_id: "not-a-uuid" }),
+  ]));
+  assert.equal(parsed.ok, true);
+  const validated = importer.validateRoleFamilyImportEntries(parsed.entries, activeRoleFamilies);
+  assert.equal(validated[1].index, 2);
+  assert.match(validated[1].validation.errors.role_family_id, /valid UUID/);
+
+  let writes = 0;
+  const summary = await importer.runBulkJobImport(validated, async () => {
+    writes += 1;
+    return { status: "created" };
+  });
+  assert.equal(writes, 0);
+  assert.equal(summary.failed, 2);
+  assert.match(summary.outcomes[1].error, /role_family_id: Role Family must be a valid UUID/);
+});
+
+test("role-family assignment accepts active, unassigned and unchanged inactive edit values", () => {
+  const active = jobSchema.validateJobData(validJob({ role_family_id: roleFamilyId }));
+  assert.equal(importer.validateRoleFamilyAssignment(active, activeRoleFamilies).isValid, true);
+  assert.equal(importer.validateRoleFamilyAssignment(jobSchema.validateJobData(validJob()), []).isValid, true);
+
+  const inactiveId = "11111111-2222-4333-8444-555555555555";
+  const unchangedInactive = jobSchema.validateJobData(validJob({ role_family_id: inactiveId }));
+  assert.equal(importer.validateRoleFamilyAssignment(unchangedInactive, [
+    { id: inactiveId, name: "Legacy Family", is_active: false },
+  ], { allowInactiveId: inactiveId }).isValid, true);
+
+  const cleared = jobSchema.validateJobData(validJob({ role_family_id: null }));
+  assert.equal(importer.validateRoleFamilyAssignment(cleared, activeRoleFamilies, { allowInactiveId: inactiveId }).data.role_family_id, null);
+});
+
+test("new assignments reject inactive or nonexistent role families", () => {
+  const inactiveId = "11111111-2222-4333-8444-555555555555";
+  const inactive = importer.validateRoleFamilyAssignment(
+    jobSchema.validateJobData(validJob({ role_family_id: inactiveId })),
+    [{ id: inactiveId, name: "Legacy Family", is_active: false }],
+  );
+  const missing = importer.validateRoleFamilyAssignment(
+    jobSchema.validateJobData(validJob({ role_family_id: roleFamilyId })),
+    [],
+  );
+
+  assert.match(inactive.errors.role_family_id, /inactive/i);
+  assert.match(missing.errors.role_family_id, /does not exist/i);
+});
+
+test("role-family registry errors block unverifiable assignments but allow unassigned jobs", () => {
+  const unavailable = { familiesError: "registry unavailable" };
+  const assigned = importer.validateRoleFamilyAssignment(
+    jobSchema.validateJobData(validJob({ role_family_id: roleFamilyId })),
+    [],
+    unavailable,
+  );
+  const unassigned = importer.validateRoleFamilyAssignment(
+    jobSchema.validateJobData(validJob()),
+    [],
+    unavailable,
+  );
+
+  assert.match(assigned.errors.role_family_id, /registry is unavailable/i);
+  assert.equal(unassigned.isValid, true);
+});
+
+test("bulk import preserves valid role-family UUIDs and reports indexed inactive and missing IDs", async () => {
+  const missingId = "11111111-2222-4333-8444-555555555555";
+  const unknownId = "22222222-3333-4444-8555-666666666666";
+  const parsed = importer.parseJobImportJson(JSON.stringify([
+    validJob({ role_family_id: roleFamilyId }),
+    validJob({ title: "Inactive Family Role", role_family_id: missingId }),
+    validJob({ title: "Unknown Family Role", role_family_id: unknownId }),
+  ]));
+  assert.equal(parsed.ok, true);
+  const validated = importer.validateRoleFamilyImportEntries(parsed.entries, [
+    ...activeRoleFamilies,
+    { id: missingId, name: "Inactive Family", is_active: false },
+  ]);
+  assert.equal(validated[0].validation.isValid, true);
+  assert.equal(validated[0].validation.data.role_family_id, roleFamilyId);
+  assert.equal(validated[1].validation.isValid, false);
+  assert.match(validated[1].validation.errors.role_family_id, /inactive/i);
+  assert.equal(validated[2].index, 3);
+  assert.equal(validated[2].validation.isValid, false);
+  assert.match(validated[2].validation.errors.role_family_id, /does not exist/i);
+
+  let createCalls = 0;
+  const summary = await importer.runBulkJobImport(validated, async (job) => {
+    createCalls += 1;
+    assert.equal(job.role_family_id, roleFamilyId);
+    return { status: "created" };
+  });
+  assert.equal(createCalls, 0, "all records are validated before writes");
+  assert.equal(summary.failed, 3);
+  assert.match(summary.outcomes[1].error, /role_family_id: Role Family “Inactive Family” is inactive/i);
+  assert.match(summary.outcomes[2].error, /role_family_id: This Role Family does not exist/i);
+});
+
+test("valid bulk import passes the selected family UUID to the existing create callback", async () => {
+  const parsed = importer.parseJobImportJson(JSON.stringify([validJob({ role_family_id: roleFamilyId })]));
+  const validated = importer.validateRoleFamilyImportEntries(parsed.entries, activeRoleFamilies);
+  let savedRoleFamilyId;
+  const result = await importer.runBulkJobImport(validated, async (job) => {
+    savedRoleFamilyId = job.role_family_id;
+    return { status: "created" };
+  });
+
+  assert.equal(result.created, 1);
+  assert.equal(savedRoleFamilyId, roleFamilyId);
+});
+
+test("bulk import accepts omitted and null role-family IDs and keeps legacy duplicate behavior", async () => {
+  const parsed = importer.parseJobImportJson(JSON.stringify([
+    validJob(),
+    validJob({ company_name: "Second Company", role_family_id: null }),
+  ]));
+  const validated = importer.validateRoleFamilyImportEntries(parsed.entries, []);
+  assert.deepEqual(validated.map((entry) => entry.validation.data.role_family_id), [null, null]);
+
+  const summary = await importer.runBulkJobImport(validated, async (job) => ({
+    status: "created",
+    error: job.role_family_id,
+  }));
+  assert.equal(summary.created, 2);
+  assert.equal(summary.failed, 0);
 });
 
 test("bulk import remains valid when additional qualifications are omitted", () => {

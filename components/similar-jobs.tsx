@@ -40,6 +40,7 @@ export async function SimilarJobs({ job }: { job: PublicListing }) {
       slug: job.slug,
       title: job.title,
       skills: job.skills,
+      roleFamilyId: job.roleFamilyId ?? null,
     }, 0, 3);
   } catch (error) {
     console.error("Error loading similar jobs:", error);

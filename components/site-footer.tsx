@@ -1,6 +1,7 @@
 import { MessageCircle } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { SOCIAL_LINKS } from "@/lib/social-links";
 
 const LOCATION_LINKS = [
   { href: "/?location=hyderabad#jobs", label: "Jobs in Hyderabad" },
@@ -21,6 +22,7 @@ const ROLE_LINKS = [
 ] as const;
 
 const INFORMATION_LINKS = [
+  { href: "/career-guides", label: "Career Guides" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
   { href: "/privacy-policy", label: "Privacy Policy" },
@@ -50,16 +52,18 @@ function FooterLinkList({
   );
 }
 
-function SocialPlaceholder({ label, children }: { label: string; children: ReactNode }) {
+function FooterSocialLink({ href, label, children }: { href: string; label: string; children: ReactNode }) {
   return (
-    <span
-      role="img"
-      aria-label={`${label} — Coming soon`}
-      title={`${label} — Coming soon`}
-      className="inline-flex h-10 w-10 cursor-default items-center justify-center rounded-full border border-white/20 text-sage-soft"
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={label}
+      title={label}
+      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-sage-soft transition-colors hover:border-white/50 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
     >
       {children}
-    </span>
+    </a>
   );
 }
 
@@ -67,7 +71,7 @@ export function SiteFooter() {
   return (
     <footer id="about" data-purpose="main-footer" className="text-white">
       <section aria-labelledby="footer-explore-heading" className="bg-forest px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
-        <div className="mx-auto max-w-[1200px]">
+        <div className="mx-auto max-w-[1375px]">
           <div className="mb-8 max-w-xl sm:mb-10">
             <h2 id="footer-explore-heading" className="font-serif text-2xl font-medium tracking-tight text-white sm:text-3xl">
               Explore Opportunities
@@ -96,7 +100,7 @@ export function SiteFooter() {
       </section>
 
       <section aria-label="Company information and social links" className="bg-[#192B23] px-4 py-9 sm:px-6 sm:py-10 lg:px-8">
-        <div className="mx-auto max-w-[1200px]">
+        <div className="mx-auto max-w-[1375px]">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-[1.25fr_1fr_1fr] md:gap-10 lg:gap-16">
             <div className="min-w-0">
               <Link
@@ -122,27 +126,27 @@ export function SiteFooter() {
               <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-white">
                 Social
               </h3>
-              <ul aria-label="Social media — coming soon" className="flex items-center gap-3">
+              <ul aria-label="Social media" className="flex items-center gap-3">
                 <li>
-                  <SocialPlaceholder label="WhatsApp">
+                  <FooterSocialLink href={SOCIAL_LINKS.whatsapp} label="WhatsApp">
                     <MessageCircle aria-hidden="true" className="h-5 w-5" strokeWidth={1.7} />
-                  </SocialPlaceholder>
+                  </FooterSocialLink>
                 </li>
                 <li>
-                  <SocialPlaceholder label="LinkedIn">
+                  <FooterSocialLink href={SOCIAL_LINKS.linkedin} label="LinkedIn">
                     <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
                       <path d="M5.2 8.3H2.4V21h2.8V8.3ZM3.8 6.6a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4ZM21.6 13.7c0-3.8-2-5.6-4.7-5.6a4.1 4.1 0 0 0-3.7 2v-1.8H10.4V21h2.8v-6.3c0-1.7.3-3.4 2.5-3.4s2.3 2 2.3 3.5V21h2.8l.8-7.3Z" />
                     </svg>
-                  </SocialPlaceholder>
+                  </FooterSocialLink>
                 </li>
                 <li>
-                  <SocialPlaceholder label="Instagram">
+                  <FooterSocialLink href={SOCIAL_LINKS.instagram} label="Instagram">
                     <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7">
                       <rect x="3" y="3" width="18" height="18" rx="5" />
                       <circle cx="12" cy="12" r="4" />
                       <circle cx="17.5" cy="6.7" r=".8" fill="currentColor" stroke="none" />
                     </svg>
-                  </SocialPlaceholder>
+                  </FooterSocialLink>
                 </li>
               </ul>
             </div>
