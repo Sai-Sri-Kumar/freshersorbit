@@ -11,6 +11,10 @@ export type PublicListing = {
   batch: string[];
   title: string;
   eligibility: string;
+  experienceRequired?: string | null;
+  targetBatches?: number[] | null;
+  activeBacklogsAllowed?: boolean | null;
+  academicCutoff?: string | null;
   educationCutoff?: string;
   backlogsAllowed?: string;
   compensationLabel: string;

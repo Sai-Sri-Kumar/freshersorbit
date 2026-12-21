@@ -52,6 +52,53 @@ test("single object import remains supported and uses the existing schema", () =
   assert.equal(parsed.entries[0].validation.data.verification_status, "unverified");
 });
 
+test("eligibility columns validate and import with their dedicated database types", () => {
+  const parsed = importer.parseJobImportJson(JSON.stringify(validJob({
+    experience_required: "0-1 years",
+    target_batches: [2024, 2025, 2026],
+    active_backlogs_allowed: false,
+    academic_cutoff: "Minimum 60% throughout academics",
+  })));
+  assert.equal(parsed.ok, true);
+  const data = parsed.entries[0].validation.data;
+  assert.equal(data.experience_required, "0-1 years");
+  assert.deepEqual(data.target_batches, [2024, 2025, 2026]);
+  assert.equal(data.active_backlogs_allowed, false);
+  assert.equal(data.academic_cutoff, "Minimum 60% throughout academics");
+
+  const omitted = jobSchema.validateJobData(validJob());
+  const explicitNull = jobSchema.validateJobData(validJob({
+    experience_required: null,
+    target_batches: null,
+    active_backlogs_allowed: null,
+    academic_cutoff: null,
+  }));
+  for (const validation of [omitted, explicitNull]) {
+    assert.equal(validation.isValid, true);
+    assert.equal(validation.data.experience_required, "");
+    assert.deepEqual(validation.data.target_batches, []);
+    assert.equal(validation.data.active_backlogs_allowed, null);
+    assert.equal(validation.data.academic_cutoff, "");
+  }
+});
+
+test("eligibility import rejects incorrect text, batch, boolean and cutoff types", () => {
+  const invalidValues = [
+    { experience_required: 1, field: "experience_required" },
+    { target_batches: [2025, "2026"], field: "target_batches" },
+    { target_batches: "2025, 2026", field: "target_batches" },
+    { active_backlogs_allowed: "no", field: "active_backlogs_allowed" },
+    { academic_cutoff: 60, field: "academic_cutoff" },
+  ];
+
+  for (const { field, ...override } of invalidValues) {
+    const parsed = importer.parseJobImportJson(JSON.stringify(validJob(override)));
+    assert.equal(parsed.ok, true);
+    assert.equal(parsed.entries[0].validation.isValid, false, field);
+    assert.ok(parsed.entries[0].validation.errors[field], field);
+  }
+});
+
 test("additional qualifications are preserved for create validation and optional for edit/import", () => {
   const qualifications = "Build a portfolio project\nContribute to open source";
   const academicEligibility = "B.E./B.Tech with 60%; Python project experience required";

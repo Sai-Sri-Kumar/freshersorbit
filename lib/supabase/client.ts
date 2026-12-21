@@ -48,6 +48,10 @@ export type SupabaseJobRow = {
     location: string | null;
     employment_type: PublicListing["employmentType"];
     eligibility: string | null;
+    experience_required?: string | null;
+    target_batches?: number[] | null;
+    active_backlogs_allowed?: boolean | null;
+    academic_cutoff?: string | null;
     skills: string[] | null;
     deadline: string | null;
     source_url: string | null;
@@ -115,6 +119,10 @@ export function mapJob(row: SupabaseJobRow): PublicListing {
     batch: [],
     title: row.title,
     eligibility: row.eligibility ?? "Not disclosed",
+    experienceRequired: row.experience_required ?? null,
+    targetBatches: row.target_batches ?? null,
+    activeBacklogsAllowed: row.active_backlogs_allowed ?? null,
+    academicCutoff: row.academic_cutoff ?? null,
     educationCutoff: undefined,
     backlogsAllowed: undefined,
     compensationLabel: row.salary_disclosed ? "Salary" : "Not disclosed",
@@ -161,6 +169,10 @@ export const PUBLIC_LISTING_COLUMNS = `
   location,
   employment_type,
   eligibility,
+  experience_required,
+  target_batches,
+  active_backlogs_allowed,
+  academic_cutoff,
   skills,
   deadline,
   source_url,
@@ -184,6 +196,10 @@ export const SIMILAR_CANDIDATE_COLUMNS = `
   location,
   employment_type,
   eligibility,
+  experience_required,
+  target_batches,
+  active_backlogs_allowed,
+  academic_cutoff,
   skills,
   deadline,
   source_url,
@@ -450,6 +466,10 @@ export async function fetchPublicJobBySlug(slug: string): Promise<PublicListing 
       location,
       employment_type,
       eligibility,
+      experience_required,
+      target_batches,
+      active_backlogs_allowed,
+      academic_cutoff,
       skills,
       deadline,
       source_url,

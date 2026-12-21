@@ -81,6 +81,10 @@ export function AdminJobForm({ mode, initialJob, roleFamilies = [], roleFamilies
         location: initialJob.location || "",
         employment_type: initialJob.employment_type || "full_time",
         eligibility: initialJob.eligibility || "",
+        experience_required: initialJob.experience_required ?? "",
+        target_batches: initialJob.target_batches ?? [],
+        active_backlogs_allowed: initialJob.active_backlogs_allowed ?? null,
+        academic_cutoff: initialJob.academic_cutoff ?? "",
         skills: initialJob.skills || [],
         salary_disclosed: Boolean(initialJob.salary_disclosed),
         salary_min: initialJob.salary_min,
@@ -237,6 +241,18 @@ export function AdminJobForm({ mode, initialJob, roleFamilies = [], roleFamilies
           : formData.role_family_id ?? null,
         date_posted: jsonValidationResult.data.date_posted
           || (mode === "edit" ? formData.date_posted : ""),
+        experience_required: Object.prototype.hasOwnProperty.call(importedRecord, "experience_required")
+          ? jsonValidationResult.data.experience_required
+          : formData.experience_required,
+        target_batches: Object.prototype.hasOwnProperty.call(importedRecord, "target_batches")
+          ? jsonValidationResult.data.target_batches
+          : formData.target_batches,
+        active_backlogs_allowed: Object.prototype.hasOwnProperty.call(importedRecord, "active_backlogs_allowed")
+          ? jsonValidationResult.data.active_backlogs_allowed
+          : formData.active_backlogs_allowed,
+        academic_cutoff: Object.prototype.hasOwnProperty.call(importedRecord, "academic_cutoff")
+          ? jsonValidationResult.data.academic_cutoff
+          : formData.academic_cutoff,
       });
       setActiveTab("manual");
       setSuccessBanner("Loaded imported data into manual form for review.");
@@ -375,6 +391,10 @@ export function AdminJobForm({ mode, initialJob, roleFamilies = [], roleFamilies
         location: dataToSave.location.trim() || null,
         employment_type: dataToSave.employment_type,
         eligibility: dataToSave.eligibility.trim() || null,
+        experience_required: validation.data.experience_required.trim() || null,
+        target_batches: validation.data.target_batches.length > 0 ? validation.data.target_batches : null,
+        active_backlogs_allowed: validation.data.active_backlogs_allowed,
+        academic_cutoff: validation.data.academic_cutoff.trim() || null,
         skills: dataToSave.skills,
         salary_disclosed: dataToSave.salary_disclosed,
         salary_min: dataToSave.salary_disclosed ? dataToSave.salary_min : null,
@@ -682,7 +702,7 @@ export function AdminJobForm({ mode, initialJob, roleFamilies = [], roleFamilies
                 rows={12}
                 value={jsonText}
                 onChange={(e) => handleValidateJson(e.target.value)}
-                placeholder={`{\n  "title": "Graduate Engineer Trainee - Cloud Systems",\n  "company_name": "Cognizant",\n  "location": "Bengaluru, Karnataka",\n  "employment_type": "full_time",\n  "role_description": "Describe the role, its purpose and what the candidate will be doing...",\n  "key_responsibilities": "Monitor cloud systems\\nSupport cloud migrations\\nDocument operational procedures",\n  "eligibility": "B.E/B.Tech (2026/2027) with 60% aggregate",\n  "skills": ["AWS", "Linux", "Python"],\n  "salary_disclosed": true,\n  "salary_min": 400000,\n  "salary_max": 500000,\n  "salary_currency": "INR",\n  "application_url": "https://careers.cognizant.com/job/123",\n  "publication_status": "draft",\n  "verification_status": "unverified"\n}`}
+                placeholder={`{\n  "title": "Graduate Engineer Trainee - Cloud Systems",\n  "company_name": "Cognizant",\n  "location": "Bengaluru, Karnataka",\n  "employment_type": "full_time",\n  "role_description": "Describe the role, its purpose and what the candidate will be doing...",\n  "key_responsibilities": "Monitor cloud systems\\nSupport cloud migrations\\nDocument operational procedures",\n  "eligibility": "B.E/B.Tech",\n  "experience_required": "0-1 years",\n  "target_batches": [2024, 2025, 2026],\n  "active_backlogs_allowed": false,\n  "academic_cutoff": "Minimum 60% throughout academics",\n  "skills": ["AWS", "Linux", "Python"],\n  "salary_disclosed": true,\n  "salary_min": 400000,\n  "salary_max": 500000,\n  "salary_currency": "INR",\n  "application_url": "https://careers.cognizant.com/job/123",\n  "publication_status": "draft",\n  "verification_status": "unverified"\n}`}
                 className="w-full font-mono text-xs p-3.5 rounded bg-sand-light/20 border border-sand text-charcoal focus:outline-none focus:border-forest focus:ring-1 focus:ring-forest resize-y"
               />
             </div>
@@ -876,6 +896,22 @@ export function AdminJobForm({ mode, initialJob, roleFamilies = [], roleFamilies
                 <div>
                   <span className="text-charcoal-muted block">Eligibility:</span>
                   <span className="text-charcoal">{jsonValidationResult.data.eligibility || "—"}</span>
+                </div>
+                <div>
+                  <span className="text-charcoal-muted block">Experience required:</span>
+                  <span className="text-charcoal">{jsonValidationResult.data.experience_required || "Not specified"}</span>
+                </div>
+                <div>
+                  <span className="text-charcoal-muted block">Target batches:</span>
+                  <span className="text-charcoal">{jsonValidationResult.data.target_batches.length ? jsonValidationResult.data.target_batches.join(", ") : "Not specified"}</span>
+                </div>
+                <div>
+                  <span className="text-charcoal-muted block">Active backlogs allowed:</span>
+                  <span className="text-charcoal">{jsonValidationResult.data.active_backlogs_allowed === null ? "Not specified" : jsonValidationResult.data.active_backlogs_allowed ? "Yes" : "No"}</span>
+                </div>
+                <div>
+                  <span className="text-charcoal-muted block">Academic cutoff:</span>
+                  <span className="text-charcoal">{jsonValidationResult.data.academic_cutoff || "Not specified"}</span>
                 </div>
                 <div>
                   <span className="text-charcoal-muted block">Compensation:</span>
@@ -1160,6 +1196,99 @@ export function AdminJobForm({ mode, initialJob, roleFamilies = [], roleFamilies
                     placeholder="e.g. B.E / B.Tech (2025/2026/2027) with 60% or 6.5 CGPA, no backlogs"
                     className="w-full px-3 py-2 rounded bg-white border border-sand text-sm text-charcoal focus:outline-none focus:border-forest focus:ring-1 focus:ring-forest"
                   />
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <div>
+                    <label htmlFor="experience_required" className="block text-xs font-semibold text-charcoal mb-1">
+                      Experience Required
+                    </label>
+                    <input
+                      id="experience_required"
+                      type="text"
+                      value={formData.experience_required}
+                      onChange={(e) => setFormData({ ...formData, experience_required: e.target.value })}
+                      placeholder="e.g. 0-1 years"
+                      className="w-full px-3 py-2 rounded bg-white border border-sand text-sm text-charcoal focus:outline-none focus:border-forest focus:ring-1 focus:ring-forest"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="academic_cutoff" className="block text-xs font-semibold text-charcoal mb-1">
+                      Academic Cutoff
+                    </label>
+                    <input
+                      id="academic_cutoff"
+                      type="text"
+                      value={formData.academic_cutoff}
+                      onChange={(e) => setFormData({ ...formData, academic_cutoff: e.target.value })}
+                      placeholder="e.g. Minimum 60% throughout academics"
+                      className="w-full px-3 py-2 rounded bg-white border border-sand text-sm text-charcoal focus:outline-none focus:border-forest focus:ring-1 focus:ring-forest"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="active_backlogs_allowed" className="block text-xs font-semibold text-charcoal mb-1">
+                      Active Backlogs Allowed
+                    </label>
+                    <select
+                      id="active_backlogs_allowed"
+                      value={formData.active_backlogs_allowed === null ? "unspecified" : String(formData.active_backlogs_allowed)}
+                      onChange={(e) => setFormData({
+                        ...formData,
+                        active_backlogs_allowed: e.target.value === "unspecified" ? null : e.target.value === "true",
+                      })}
+                      className="w-full px-3 py-2 rounded bg-white border border-sand text-sm text-charcoal focus:outline-none focus:border-forest focus:ring-1 focus:ring-forest"
+                    >
+                      <option value="unspecified">Not specified</option>
+                      <option value="true">Yes</option>
+                      <option value="false">No</option>
+                    </select>
+                  </div>
+                  <fieldset className="min-w-0">
+                    <legend className="block text-xs font-semibold text-charcoal mb-1">
+                      Target Graduation Batches
+                    </legend>
+                    <div className="flex flex-wrap gap-2">
+                      {formData.target_batches.map((batch, index) => (
+                        <div key={index} className="flex min-w-0 flex-1 items-center gap-1">
+                          <input
+                            type="number"
+                            step="1"
+                            inputMode="numeric"
+                            aria-label={`Target graduation batch ${index + 1}`}
+                            value={Number.isInteger(batch) ? batch : ""}
+                            onChange={(e) => {
+                              const nextValue = e.target.value === "" ? Number.NaN : Number(e.target.value);
+                              setFormData({
+                                ...formData,
+                                target_batches: formData.target_batches.map((value, batchIndex) => batchIndex === index ? nextValue : value),
+                              });
+                            }}
+                            placeholder="2026"
+                            className="w-full min-w-0 px-3 py-2 rounded bg-white border border-sand text-sm text-charcoal focus:outline-none focus:border-forest focus:ring-1 focus:ring-forest"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setFormData({
+                              ...formData,
+                              target_batches: formData.target_batches.filter((_, batchIndex) => batchIndex !== index),
+                            })}
+                            aria-label={`Remove target graduation batch ${index + 1}`}
+                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded border border-sand text-charcoal-muted hover:bg-sand-light hover:text-terracotta"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => setFormData({ ...formData, target_batches: [...formData.target_batches, Number.NaN] })}
+                        className="inline-flex min-h-9 items-center rounded border border-sand bg-sand-light px-3 text-xs font-medium text-forest hover:bg-sand"
+                      >
+                        Add batch
+                      </button>
+                    </div>
+                    {fieldErrors.target_batches ? <p className="mt-1 text-xs text-red-700">{fieldErrors.target_batches}</p> : null}
+                  </fieldset>
                 </div>
 
                 <div>

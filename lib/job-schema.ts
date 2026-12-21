@@ -47,6 +47,10 @@ export interface JobRecord {
   location: string | null;
   employment_type: EmploymentType;
   eligibility: string | null;
+  experience_required: string | null;
+  target_batches: number[] | null;
+  active_backlogs_allowed: boolean | null;
+  academic_cutoff: string | null;
   skills: string[];
   salary_min: number | null;
   salary_max: number | null;
@@ -76,6 +80,10 @@ export interface JobFormData {
   location: string;
   employment_type: EmploymentType;
   eligibility: string;
+  experience_required: string;
+  target_batches: number[];
+  active_backlogs_allowed: boolean | null;
+  academic_cutoff: string;
   skills: string[];
   salary_disclosed: boolean;
   salary_min: number | null;
@@ -189,6 +197,46 @@ export function validateJobData(raw: unknown): ValidationResult {
   // 6. Eligibility
   const rawEligibility =
     typeof obj.eligibility === "string" ? obj.eligibility.trim() : "";
+
+  // Dedicated optional eligibility columns. Keep employer-provided fields separate
+  // from the general eligibility and additional qualifications text.
+  let rawExperienceRequired = "";
+  if (obj.experience_required !== undefined && obj.experience_required !== null && obj.experience_required !== "") {
+    if (typeof obj.experience_required !== "string") {
+      errors.experience_required = "Experience requirement must be text or left unspecified.";
+    } else {
+      rawExperienceRequired = obj.experience_required.trim();
+    }
+  }
+
+  let rawTargetBatches: number[] = [];
+  if (obj.target_batches !== undefined && obj.target_batches !== null) {
+    if (!Array.isArray(obj.target_batches)) {
+      errors.target_batches = "Target batches must be an array of graduation years or left unspecified.";
+    } else if (!obj.target_batches.every((batch) => typeof batch === "number" && Number.isInteger(batch))) {
+      errors.target_batches = "Each target batch must be an integer graduation year.";
+    } else {
+      rawTargetBatches = [...obj.target_batches] as number[];
+    }
+  }
+
+  let rawActiveBacklogsAllowed: boolean | null = null;
+  if (obj.active_backlogs_allowed !== undefined && obj.active_backlogs_allowed !== null) {
+    if (typeof obj.active_backlogs_allowed !== "boolean") {
+      errors.active_backlogs_allowed = "Active backlog eligibility must be true, false, or unspecified.";
+    } else {
+      rawActiveBacklogsAllowed = obj.active_backlogs_allowed;
+    }
+  }
+
+  let rawAcademicCutoff = "";
+  if (obj.academic_cutoff !== undefined && obj.academic_cutoff !== null && obj.academic_cutoff !== "") {
+    if (typeof obj.academic_cutoff !== "string") {
+      errors.academic_cutoff = "Academic cutoff must be text or left unspecified.";
+    } else {
+      rawAcademicCutoff = obj.academic_cutoff.trim();
+    }
+  }
 
   // 7. Skills array
   let rawSkills: string[] = [];
@@ -347,6 +395,10 @@ export function validateJobData(raw: unknown): ValidationResult {
     location: rawLocation,
     employment_type: rawEmpType as EmploymentType,
     eligibility: rawEligibility,
+    experience_required: rawExperienceRequired,
+    target_batches: rawTargetBatches,
+    active_backlogs_allowed: rawActiveBacklogsAllowed,
+    academic_cutoff: rawAcademicCutoff,
     skills: rawSkills,
     salary_disclosed: salaryDisclosed,
     salary_min: salaryMin,
@@ -381,6 +433,10 @@ export function getInitialJobFormData(): JobFormData {
     location: "",
     employment_type: "full_time",
     eligibility: "",
+    experience_required: "",
+    target_batches: [],
+    active_backlogs_allowed: null,
+    academic_cutoff: "",
     skills: [],
     salary_disclosed: false,
     salary_min: null,

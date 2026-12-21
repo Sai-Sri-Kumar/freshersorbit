@@ -139,7 +139,7 @@ export default async function JobDetailPage({ params }: Props) {
 
                 <div>
                   <dt className="text-[10px] font-medium text-charcoal-muted">Experience</dt>
-                  <dd className="mt-1 text-sm font-semibold">Not disclosed</dd>
+                  <dd className="mt-1 text-sm font-semibold">{job.experienceRequired || "Not disclosed"}</dd>
                 </div>
 
                 <div>
@@ -320,9 +320,9 @@ export default async function JobDetailPage({ params }: Props) {
               <h2 id="eligibility-heading" className="mb-4 border-b border-sand pb-3 font-serif text-xl font-medium tracking-tight text-charcoal sm:text-2xl">Eligibility Criteria</h2>
               <dl className="grid gap-4 text-sm sm:grid-cols-2">
                 <div><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">Eligible Degrees</dt><dd className="mt-1 break-words text-charcoal">{job.eligibility || "Not disclosed"}</dd></div>
-                <div><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">Target Batches</dt><dd className="mt-1 break-words font-medium text-charcoal">{job.batch.length ? `${job.batch.join(", ")} Passing Out` : "Not disclosed"}</dd></div>
-                <div><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">Academic Cutoff</dt><dd className="mt-1 break-words text-charcoal">{job.educationCutoff || "Not disclosed"}</dd></div>
-                <div><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">Active Backlogs</dt><dd className="mt-1 break-words text-charcoal">{job.backlogsAllowed || "Not disclosed"}</dd></div>
+                <div><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">Target Batches</dt><dd className="mt-1 break-words font-medium text-charcoal">{job.targetBatches?.length ? `${job.targetBatches.join(", ")} Passing Out` : "Not disclosed"}</dd></div>
+                <div><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">Academic Cutoff</dt><dd className="mt-1 break-words text-charcoal">{job.academicCutoff || "Not disclosed"}</dd></div>
+                <div><dt className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-muted">Active Backlogs</dt><dd className="mt-1 break-words text-charcoal">{job.activeBacklogsAllowed === null || job.activeBacklogsAllowed === undefined ? "Not specified" : job.activeBacklogsAllowed ? "Yes" : "No"}</dd></div>
               </dl>
             </section>
 

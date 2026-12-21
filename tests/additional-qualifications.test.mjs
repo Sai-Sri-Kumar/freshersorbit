@@ -93,6 +93,19 @@ test("Admin Add/Edit and bulk submission share the publication expiry lifecycle"
   assert.match(formSource, /\(job\) => handleSubmit\(job, \{ bulk: true \}\)/);
 });
 
+test("admin create/edit loads, validates and saves the dedicated eligibility columns", () => {
+  assert.match(formSource, /experience_required: initialJob\.experience_required \?\? ""/);
+  assert.match(formSource, /target_batches: initialJob\.target_batches \?\? \[\]/);
+  assert.match(formSource, /active_backlogs_allowed: initialJob\.active_backlogs_allowed \?\? null/);
+  assert.match(formSource, /academic_cutoff: initialJob\.academic_cutoff \?\? ""/);
+  assert.match(formSource, /experience_required: validation\.data\.experience_required\.trim\(\) \|\| null/);
+  assert.match(formSource, /target_batches: validation\.data\.target_batches\.length > 0 \? validation\.data\.target_batches : null/);
+  assert.match(formSource, /active_backlogs_allowed: validation\.data\.active_backlogs_allowed/);
+  assert.match(formSource, /academic_cutoff: validation\.data\.academic_cutoff\.trim\(\) \|\| null/);
+  assert.match(formSource, /Target Graduation Batches/);
+  assert.match(formSource, /Add batch/);
+});
+
 test("public detail mapping passes through additional qualifications and supports null", async () => {
   mockJobRow = {
     id: "job-1",
@@ -105,6 +118,10 @@ test("public detail mapping passes through additional qualifications and support
     location: "Bengaluru, India",
     employment_type: "full_time",
     eligibility: "B.E./B.Tech and Python project experience",
+    experience_required: "0-1 years",
+    target_batches: [2025, 2026],
+    active_backlogs_allowed: false,
+    academic_cutoff: "Minimum 60% throughout academics",
     skills: ["Python"],
     deadline: null,
     source_url: null,
@@ -120,13 +137,40 @@ test("public detail mapping passes through additional qualifications and support
   };
   const mapped = await supabaseClient.fetchPublicJobBySlug("example-role");
   assert.ok(capturedSelection.includes("additional_qualifications"));
+  for (const field of ["experience_required", "target_batches", "active_backlogs_allowed", "academic_cutoff"]) {
+    assert.ok(capturedSelection.includes(field), `${field} is selected for the public detail route`);
+  }
   assert.equal(mapped.additionalQualifications, mockJobRow.additional_qualifications);
   assert.equal(mapped.eligibility, mockJobRow.eligibility);
+  assert.equal(mapped.experienceRequired, mockJobRow.experience_required);
+  assert.deepEqual(mapped.targetBatches, mockJobRow.target_batches);
+  assert.equal(mapped.activeBacklogsAllowed, mockJobRow.active_backlogs_allowed);
+  assert.equal(mapped.academicCutoff, mockJobRow.academic_cutoff);
 
-  mockJobRow = { ...mockJobRow, eligibility: "B.E./B.Tech", additional_qualifications: null };
+  mockJobRow = {
+    ...mockJobRow,
+    eligibility: "B.E./B.Tech",
+    additional_qualifications: null,
+    experience_required: null,
+    target_batches: null,
+    active_backlogs_allowed: null,
+    academic_cutoff: null,
+  };
   const olderMapped = await supabaseClient.fetchPublicJobBySlug("older-role");
   assert.equal(olderMapped.additionalQualifications, null);
   assert.equal(olderMapped.eligibility, "B.E./B.Tech");
+  assert.equal(olderMapped.experienceRequired, null);
+  assert.equal(olderMapped.targetBatches, null);
+  assert.equal(olderMapped.activeBacklogsAllowed, null);
+  assert.equal(olderMapped.academicCutoff, null);
+});
+
+test("public detail renders dedicated experience, target batches, cutoff and backlog eligibility", () => {
+  const detailPage = readFileSync(resolve(root, "app/jobs/[slug]/page.tsx"), "utf8");
+  assert.match(detailPage, /job\.experienceRequired \|\| "Not disclosed"/);
+  assert.match(detailPage, /job\.targetBatches\?\.length[\s\S]*job\.targetBatches\.join/);
+  assert.match(detailPage, /job\.academicCutoff \|\| "Not disclosed"/);
+  assert.match(detailPage, /job\.activeBacklogsAllowed === null[\s\S]*\? "Not specified"[\s\S]*\? "Yes" : "No"/);
 });
 
 test("detail page displays Additional Qualifications only when content exists", async () => {

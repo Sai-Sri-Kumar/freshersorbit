@@ -10,6 +10,10 @@ export type Job = {
   location: string;
   employment_type: string;
   eligibility: string | null;
+  experience_required: string | null;
+  target_batches: number[] | null;
+  active_backlogs_allowed: boolean | null;
+  academic_cutoff: string | null;
   skills: string[] | null;
 
   salary_min: number | null;
